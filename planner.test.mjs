@@ -182,3 +182,26 @@ test('独立遍历每一种合法单线补测，核对所有候选分组和最�
     }
   }
 })
+
+test('默认规划与补测拒绝不符合当前焊盘间隙的 1.27 mm 针排',()=>{
+  const tight=points([[0,0],[1.27,0],[0,2.54],[1.27,2.54]])
+  assert.deepEqual(planCards(tight).rounds,[])
+  assert.equal(diagnoseCards(tight,[],[]).next,null)
+})
+
+test('40 针预算可选，换一块板对持续失联有实际增益',async()=>{
+  const {fitBudget,fitResilient}=await import('./planner.mjs')
+  const pts=snake(40), light=fitBudget(pts), full=fitResilient(pts)
+  assert.deepEqual(light.edit,{index:0,omit:[5,6],worst:'4'})
+  assert.equal(light.tested,39)
+  assert.equal(light.audit.permutations,'1')
+  assert.equal(light.audit.loss.unique,false)
+  assert.equal(light.rounds.flat().length,38)
+  assert.deepEqual(full.rounds.slice(0,2),light.rounds)
+  assert.deepEqual(full.rounds[2],[[1,40],[5,6]])
+  assert.ok(full.audit.loss.unique)
+  for(const id of pts.map(p=>p.id))assert.equal(full.rounds.flat(2).filter(n=>n===id).length,2)
+  const blocked=fitResilient(pts,{canRoute:()=>false})
+  assert.equal(blocked.audit.loss.unique,false)
+  assert.deepEqual(blocked.rounds,[])
+})

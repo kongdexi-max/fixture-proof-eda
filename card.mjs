@@ -325,9 +325,15 @@ function readPads(fp, pcb, expected) {
     requireThat(isId(uid) && !seen.has(uid) && c.angle === 0 && c.layerId === 1 && c.pinSwap === false
       && !c.layerIdReplacements && c.footprintPrimitives === true && c.locked === false
       && json(c.pinSwapInfo) === '{}' && Object.keys(c.attrs).length === 2, tag + ' 器件标识、板面、锁定或引脚设置错误')
+    requireThat(Object.entries(primitive).every(([k,v]) => c[k] === v) &&
+      Object.keys(c).length === 12, tag + ' 器件分区或附加属性改变')
     seen.add(uid)
     requireThat(c.x === target.x && c.y === target.y, `${tag} 错位，应为 (${target.x}, ${target.y}) mil，读到 (${c.x}, ${c.y})`)
     requireThat(Object.entries(labels[number-1]).every(([k,v]) => designator[k] === v), tag + ' 丝印位置或方向有误')
+    const attr = {...silk, groupID:0, parentId:id, keyVisible:false, fontSize:24}
+    requireThat(json(designator) === json({...attr, key:'Designator', value:tag, ...labels[number-1]})
+      && json(footprint) === json({...attr, key:'Footprint', value:fp.head.uuid, x:null, y:null, valueVisible:false}),
+      tag + ' 丝印或封装属性改变')
     const mapping = take(pcb, 'PAD_NET', json(['PAD_NET', id, '1', pad[0].id]))
     requireThat(json(mapping.attrsMap) === '{}' && mapping.partitionId === '', tag + ' 存在额外焊盘属性或分区')
     requireThat(mapping.padNet === target.net, `${tag}.1 错网，应为 ${target.net}，读到 ${mapping.padNet}`)
@@ -344,7 +350,7 @@ function readCopper(pcb, pads, expected) {
   for (const {body:t, where} of collect(pcb, 'LINE')) {
     const net = t.netName
     requireThat(t.layerId === 1 && t.width === WIDTH && t.locked === false && t.partitionId === ''
-      && t.groupId === 0 && pending.delete(net), where + ' 线宽、顶层或网络错误，或有多余连线或分组锁定')
+      && t.groupId === 0 && t.zIndex === -1 && Object.keys(t).length === 11 && pending.delete(net), where + ' 线宽、顶层或网络错误，或有多余连线或分组锁定')
     const a = find(t.startX, t.startY), b = find(t.endX, t.endY)
     requireThat(a && b && a !== b && a.net === net && b.net === net,
       `${where} ${net} 断线或接错焊盘，端点 (${t.startX}, ${t.startY}) → (${t.endX}, ${t.endY}) mil`)
@@ -367,9 +373,9 @@ export function verifyCard(points, pairs, card) {
     const outline = collect(pcb, 'POLY'), title = collect(pcb, 'STRING')
     requireThat(json(take(pcb,'BOARD','BOARD').path) === json([path])
       && outline.length === 1 && outline[0].body.layerId === 11 && outline[0].body.polyType === 'BOARD_OUTLINE'
-      && json(outline[0].body.path) === json(path), '板框不符或出现额外多边形')
+      && json(outline[0].body) === json({...primitive, netName:'', layerId:11, width:4, path, polyType:'BOARD_OUTLINE'}), '板框不符或出现额外多边形')
     requireThat(title.length === 1 && title[0].body.layerId === 3 && title[0].body.text === name
-      && title[0].body.x === cx && title[0].body.y === round(top-60), '轮次丝印有误')
+      && json(title[0].body) === json({...silk, groupId:0, x:cx, y:round(top-60), text:name, fontSize:30}), '轮次丝印有误')
     for (const doc of [fp, pcb]) {
       const extra = doc.items.values().next().value
       if (extra) throw new Error(extra.where + ' 存在额外或不支持的图元 ' + extra.type)

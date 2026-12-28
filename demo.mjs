@@ -1,6 +1,7 @@
 // Run with Node 22.14+ in a fresh checkout. No packages or network needed.
 import {summarizeMirror} from './mirror.mjs'
-import {planCards,diagnoseCards} from './planner.mjs'
+import {planCards,diagnoseCards,fitBudget,fitResilient} from './planner.mjs'
+import {header40} from './mirror.mjs'
 import {buildCard,canRoute,verifyCard} from './card.mjs'
 
 const points=[[7.62,-6.985],[22.86,-6.985],[7.62,-15.875],[22.86,-15.875]]
@@ -23,3 +24,9 @@ const before=verifyCard(points,rounds[0],card), after=verifyCard(points,rounds[0
 if (!before.ok || after.ok || !after.issues[0].includes('断线')) throw new Error('断线对照未复现')
 console.log('\n四针 PCB · 保留网名，把线端缩回 200 mil。独立回读拒绝该文件。')
 console.log(after.issues[0])
+
+const small=fitBudget(header40()), full=fitResilient(header40())
+console.log('\n少做一块自检板行吗？按原来的两轮试删一条线，共比较 '+small.tested+' 个方案。')
+console.log('第一轮去掉 '+small.edit.omit.join('–')+' 后，接触正常时针序唯一。一处持续失联时最坏还剩 '+small.edit.worst+' 种解释。')
+console.log('在此基础上加第三轮 '+full.rounds[2].map(p=>p.join('–')).join('、')+
+  '，无失联或单点失联的 '+full.audit.loss.cases.length+' 种情形'+(full.audit.loss.unique?'均可辨认。':'仍有多解。'))

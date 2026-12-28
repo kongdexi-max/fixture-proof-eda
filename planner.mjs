@@ -1,3 +1,5 @@
+import {canRoute as checkCopper} from './card.mjs'
+
 // Isolated passive reference cards. IDs 1..n are the nominal instrument channels.
 // A round records ALL conducting pairs after a full scan. No other paths exist.
 const ordered = (a, b) => a < b ? [a, b] : [b, a]
@@ -27,25 +29,7 @@ export function predictPairs(pairs, swap = []) {
   return predict(matching(pairs, 64), swap)
 }
 
-// Zero-width geometry only. Supply the PCB writer's canRoute to enforce clearances.
-function clearPath(points, pairs) {
-  const side = (a,b,p) => (b.x-a.x)*(p.y-a.y) - (b.y-a.y)*(p.x-a.x)
-  const lines = []
-  for (const [i,j] of pairs) {
-    const a = points[i-1], b = points[j-1]
-    for (const p of points) {
-      if (p !== a && p !== b && Math.abs(side(a,b,p)) < 1e-9 &&
-          (p.x-a.x)*(p.x-b.x) + (p.y-a.y)*(p.y-b.y) <= 0) return false
-    }
-    for (const [c,d] of lines) {
-      if (side(a,b,c)*side(a,b,d) < 0 && side(c,d,a)*side(c,d,b) < 0) return false
-    }
-    lines.push([a,b])
-  }
-  return true
-}
-
-function setup(points, {fixed = [], canRoute = clearPath}) {
+function setup(points, {fixed = [], canRoute = checkCopper}) {
   if (!Array.isArray(points) || points.length < 2 || points.length > 64)
     throw new Error('支持 2 至 64 个独立测试点')
   const n = points.length, coords = new Set()
@@ -159,6 +143,52 @@ function report(ctx, rounds, groups) {
   const localized = groups.filter(group => group.length === 1 && group[0].length).length
   return {total, detected:total-missed.length, missed, localized, ambiguous,
     unique:!ambiguous.length, permutations:String(count), witness}
+}
+
+// For an alternating path, try each possible one-edge omission. A plan
+// qualifies only if all pins still participate, and all permutations are
+// distinguishable on healthy contacts. Prefer the smallest worst-case joint
+// ambiguity after one dropout. This is not an arbitrary PCB router.
+export function fitBudget(points, options = {}) {
+  const ctx = setup(points, options)
+  const base = planCards(points, {...options, maxRounds:2, loss:false})
+  const finish = (rounds, edit, tested) =>
+    ({rounds, audit:audit(ctx, rounds, true), edit, tested})
+  const initial = base.rounds
+  if (initial.length!==2 || ctx.locked.size || initial.flat().length!==ctx.n-1 ||
+      base.audit.permutations==='1' || ctx.n<6) return finish(initial,null,0)
+  let best=null, tested=0
+  for (const [k,pairs] of initial.entries()) for (const [i,omit] of pairs.entries()) {
+    const candidate=initial.map((r,j)=>k===j?r.filter((_,t)=>t!==i):r)
+    tested++
+    if (new Set(candidate.flat(2)).size!==ctx.n ||
+        !ctx.route(candidate[k]) || symmetry(ctx,candidate).count!==1n) continue
+    const loss=lossAudit(ctx,candidate)
+    const worst=loss.cases.reduce((max,c)=>BigInt(c.permutations)>max?BigInt(c.permutations):max,1n)
+    if (!best || worst<best.worst) best={rounds:candidate,omit,index:k,worst}
+  }
+  if (!best) return finish(initial,null,tested)
+  return finish(best.rounds, {index:best.index,omit:best.omit,worst:String(best.worst)}, tested)
+}
+
+// Try to close both ends and restore the omitted edge in a separate round.
+// Only return this revision after checking the actual copper and every dropout.
+export function fitResilient(points,options={}) {
+  const light=fitBudget(points,options)
+  if (light.edit) {
+    const ctx=setup(points,options)
+    const degrees=Array(ctx.n).fill(0)
+    for (const id of light.rounds.flat(2)) degrees[id-1]++
+    const ends=ctx.ids.filter(id=>degrees[id-1]===1&&!light.edit.omit.includes(id))
+    if (ends.length===2) {
+      const extra=[ends,light.edit.omit].sort(byId)
+      if (ctx.route(extra)) {
+        const rounds=[...light.rounds,extra], check=audit(ctx,rounds,true)
+        if(check.loss.unique) return {...light,rounds,audit:check}
+      }
+    }
+  }
+  return {...planCards(points,{...options,maxRounds:3,loss:true}),edit:null,tested:light.tested}
 }
 
 function audit(ctx, rounds, loss) {

@@ -133,3 +133,10 @@ test('工程索引错绑、图层篡改、重复标识、删除标记及损坏�
   reject({...card, projectText:'{'}, /JSON/)
   reject({...card, pcbText:'?'}, /记录/)
 })
+
+test('拒绝位号字号篡改、轮次镜像、过宽板框和器件分区',()=>{
+  reject(edit(card,'ATTR',d=>d.fontSize=250),/丝印/)
+  reject(edit(card,'STRING',d=>d.mirror=true),/丝印/)
+  reject(edit(card,'POLY',d=>d.width=500),/板框/)
+  reject(edit(card,'COMPONENT',d=>d.partitionId='P1'),/分区/)
+})
