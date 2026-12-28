@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import {parseArgs} from 'node:util'
-import {readFile,writeFile,mkdir,stat,realpath} from 'node:fs/promises'
-import {resolve,dirname,join,basename,relative,isAbsolute,sep} from 'node:path'
-import {listBoards,readBoard} from './eda.mjs'
+import {readFile,writeFile,mkdir,realpath} from 'node:fs/promises'
+import {resolve,dirname,join} from 'node:path'
+import {readBoard} from './eda.mjs'
+import {openProject,read,outside} from './project-reader.mjs'
 import {makeScan} from './scan.mjs'
 import {remapPairs} from './mirror.mjs'
 import {openSource,exampleFile,parseMap,pinCSV,pickRows,design,exportPlan,verifyExport,dirName,analyze,eligible,digest} from './workflow.mjs'
 import {checkFormat} from './native.mjs'
-import {inspectEditor,locatePad,verifyEditorCard} from './editor.mjs'
+import {inspectEditor,locatePad,verifyEditorCard,readEditorSelection} from './editor.mjs'
 import {acceptDesktopCopy} from './desktop.mjs'
 
 const usage=`先验夹具   ·   Node.js 22.14+
@@ -22,6 +23,9 @@ const usage=`先验夹具   ·   Node.js 22.14+
   node cli.mjs format <PCB.epcb2> [--cli 官方路径]
   node cli.mjs doctor
   node cli.mjs desktop <原工程.eprj3> --dir 自检板目录 --out 新验收目录 [--image]
+  node cli.mjs selection <工程.eprj3> --session 会话号 --out selection.json
+  node link.mjs --current [--open]
+  node link.mjs <工程.eprj3> [--pcb 板名.epcb2] [--session 会话号]
   node cli.mjs locate <工程.eprj3> --session 会话号 --line 焊盘行号 [--select]
   node cli.mjs live <原工程.eprj3> --dir new-dir --session 会话号 --round 1
 
@@ -31,16 +35,6 @@ const usage=`先验夹具   ·   Node.js 22.14+
 desktop 在 Windows 专业版中逐轮打开新副本，回读后跑 DRC。--image 另存编辑器画布。`
 const print=data=>console.log(JSON.stringify(data,null,2))
 const need=(ok,msg)=>{if(!ok)throw Error(msg)}
-async function read(path,limit=72e6) {
-  need(typeof path==='string'&&path.length>0,'缺少文件路径')
-  const st=await stat(path)
-  need(st.isFile()&&st.size<=limit,'文件过大或不是普通文件 '+basename(path))
-  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await readFile(path))
-}
-const outside=(base,target)=>{
-  const part=relative(base,target)
-  return isAbsolute(part)||part==='..'||part.startsWith('..'+sep)
-}
 async function newPath(name,protectedPath,otherDir) {
   need(typeof name==='string'&&name.trim(),'须指定 --out 并使用新路径')
   const path=resolve(name)
@@ -68,18 +62,6 @@ async function writeFolder(target,files) {
     await mkdir(dirname(path),{recursive:true})
     await writeFile(path,content,{encoding:'utf8',flag:'wx'})
   }
-}
-async function openProject(path,pcb) {
-  need(typeof path==='string'&&/\.eprj3$/i.test(path),'请选择 .eprj3 工程索引')
-  path=await realpath(path)
-  const projectText=await read(path,5e6), choices=listBoards(projectText)
-  if(choices.length!==1&&!pcb)throw Error('用 --pcb 选择一块板。可选 '+choices.map(c=>c.file).join('、'))
-  const choice=choices.find(c=>c.file===(pcb||choices[0]?.file))
-  need(choice&&!/[<>:"/\\|?*\x00-\x1f]/.test(choice.file),'文件名不在工程内或不能安全读取')
-  const pcbPath=await realpath(join(dirname(path),'pcb',choice.file))
-  need(!outside(dirname(path),pcbPath),'引用的板文件不在工程目录内')
-  const pcbText=await read(pcbPath)
-  return {...await openSource({projectText,pcbName:choice.file,pcbText}),path,pcbPath}
 }
 async function readFolder(source,dir,checkExtras=true){
   need(dir,'缺少 --dir')
@@ -189,6 +171,15 @@ async function run() {
   need(face==='top'||face==='bottom','接触面须为 top 或 bottom')
   if(cmd==='inspect')return print({binding:source.binding,warnings:board.warnings,
     pads:board.pads.map(({ref,pin,line,net,x,y,side})=>({ref,pin,line,net,x,y,side}))})
+  if(cmd==='selection'){
+    need(v.out&&/\.json$/i.test(v.out)&&v.session&&!v.select,'请提供会话号和新的 .json 路径。selection 仅读取当前器件选区。')
+    const {selection,pads}=await readEditorSelection({session:v.session,projectPath:source.path,board})
+    const current=await openProject(source.path,source.binding.pcbName)
+    need(current.id===source.id,'读取期间工程文件已变化，请保存后重新导出')
+    await writeFile(await newPath(v.out,source.path),JSON.stringify(selection,null,2)+'\n',{flag:'wx'})
+    return print({ok:true,contacts:pads.length,components:new Set(pads.map(p=>p.ref)).size,
+      next:'在同版原工程中读入 EDA 选区。选中顺序不能替代实际针序，请逐一核对。'})
+  }
   if(cmd==='locate') {
     const pad=board.pads.find(p=>p.line===Number(v.line))
     need(pad&&v.session,'请提供活动会话与焊盘行号')

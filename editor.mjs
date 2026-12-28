@@ -1,8 +1,9 @@
 // Node-only adapter for already open LCEDA Pro 4.1.140 folder projects.
+import {readFile} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
 import {win32} from 'node:path'
 import {canRoute} from './card.mjs'
-import {padIds, padIndex} from './selection.mjs'
+import {padIds, padIndex, checkSelection} from './selection.mjs'
 
 const exe = 'C:/Program Files/lceda-pro/lceda-pro.exe'
 const text = value => typeof value === 'string' && value.trim() && !/[\x00-\x1f]/.test(value)
@@ -63,7 +64,7 @@ function expectedPad(board, pad) {
   check(Array.isArray(ids) && ids.length === 3 && ids[0] === board.uuid && text(ids[2])
     && (kind === 'component' ? text(ids[1]) && ref !== '@PAD'
       : kind === 'standalone' && ids[1] === null && ref === '@PAD'), '焊盘身份与板号或图元类型不符')
-  check([ref, pin, net].every(text) && [x,y].every(Number.isFinite) && ['top','bottom','both'].includes(side),
+  check([ref, pin].every(text) && (net===''||text(net)) && [x,y].every(Number.isFinite) && ['top','bottom','both'].includes(side),
     '焊盘缺少位号、脚号、网络、绝对坐标或板面')
   return {ownerId:ids[1], padId:ids[2], ref, pin, net, x, y, side}
 }
@@ -83,9 +84,9 @@ function matchPad(expected, actual) {
   }
 }
 
-async function inEditor(eda, args, match) {
-  const {uuid, name, target, select} = args
-  let tabId, projectId
+async function inEditor(eda, args, match, capture) {
+  const {uuid, name, target, select, expectedDocument} = args
+  let tabId = expectedDocument?.tabId, projectId = expectedDocument?.projectId
   async function focus() {
     const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo()
     if (doc?.documentType !== 3 || doc.uuid !== uuid || !doc.tabId || (tabId && tabId !== doc.tabId))
@@ -102,6 +103,10 @@ async function inEditor(eda, args, match) {
   if (await eda.dmt_EditorControl.waitForDocumentReady(tabId, 5000) !== true)
     throw new Error('目标 PCB 未就绪')
   await focus()
+  if (capture) {
+    const selection = await capture()
+    return {verified:true, document:await focus(), selection}
+  }
 
   function read(pin, component) {
     const ownerId = component ? pin.getState_ParentComponentPrimitiveId() : null
@@ -110,7 +115,7 @@ async function inEditor(eda, args, match) {
     if (![x,y].every(Number.isFinite)) throw new Error('焊盘坐标无效')
     return {
       ownerId, padId:pin.getState_PrimitiveId(), ref:component ? component.getState_Designator() : '@PAD',
-      pin:pin.getState_PadNumber(), net:pin.getState_Net(), x:x*0.0254, y:y*0.0254,
+      pin:pin.getState_PadNumber(), net:pin.getState_Net()??'', x:x*0.0254, y:y*0.0254,
       side:({1:'top',2:'bottom',12:'both'})[pin.getState_Layer()]
     }
   }
@@ -148,7 +153,7 @@ async function inEditor(eda, args, match) {
     return {verified:true, document:await focus(), pads, inventory, lines}
   }
 
-  let pad = await scan(), selectedId = null
+  let pad = await scan(), image = null
   if (select === true) {
     const selection = eda.pcb_SelectControl
     await focus()
@@ -159,17 +164,35 @@ async function inEditor(eda, args, match) {
     await focus()
     const id = pad.ownerId ?? pad.padId
     if (await selection.doSelectPrimitives([id]) !== true) throw new Error('选中图元失败')
-    const ids = await selection.getAllSelectedPrimitives_PrimitiveId()
-    if (!Array.isArray(ids) || ids.length !== 1 || ids[0] !== id) throw new Error('选区回读不符')
-    selectedId = ids[0]
+    const confirm=async()=>{
+      const ids=await selection.getAllSelectedPrimitives_PrimitiveId()
+      if (!Array.isArray(ids) || ids.length !== 1 || ids[0] !== id) throw new Error('选区回读不符')
+    }
+    await confirm()
+    if(args.preview){
+      await new Promise(done=>setTimeout(done,420))
+      await focus()
+      await confirm()
+      const ctrl=eda.dmt_EditorControl
+      const png=await ctrl.getCurrentRenderedAreaImage(tabId)
+      if(!png||!png.size||png.size>4*1024*1024||png.type!=='image/png')
+        throw new Error('已请求定位，但未取得可复核的 PNG 画布，请查看编辑器')
+      const bytes=new Uint8Array(await png.arrayBuffer())
+      let data=''
+      for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
+      image=btoa(data)
+    }
     pad = await scan()
+    const document=await focus()
+    await confirm()
+    return {verified:true, document, pad, selectedId:id, image}
   }
-  return {verified:true, document:await focus(), pad, selectedId}
+  return {verified:true, document:await focus(), pad, selectedId:null}
 }
 
 const source = 'return await (' + inEditor.toString() + ')(eda, __CLI__.args, ' + matchPad.toString() + ')'
 
-async function invoke({session, projectPath, board, assertSession}, args, run) {
+async function invoke({session, projectPath, board, assertSession, expectedDocument}, args, run, script=source) {
   const {uuid, name} = board
   check(board.bound === true && text(uuid) && text(name) && text(board.version), '需要已绑定工程的 PCB')
   check((typeof session === 'string' && /^[a-z0-9][a-z0-9_-]*$/i.test(session))
@@ -182,24 +205,47 @@ async function invoke({session, projectPath, board, assertSession}, args, run) {
   check(matches.length === 1 && matches[0].status === 'alive' && canonical(matches[0].path) === path,
     '指定会话不存在、已关闭或工程路径不符')
   const data = await query(run, ['invoke','--session',String(session),'--timeout','30000',
-    '--code',source,'--args',JSON.stringify({uuid, name, ...args})])
+    '--code',script,'--args',JSON.stringify({uuid, name, ...args, expectedDocument})])
   check(data?.verified === true && data.document?.uuid === uuid && data.document.name === name
     && text(data.document.tabId) && text(data.document.projectId), '桌面回读缺少目标 PCB 确认')
+  if(expectedDocument)check(data.document.tabId===expectedDocument.tabId&&
+    data.document.projectId===expectedDocument.projectId,'原标签页已切换，请重新读取选区')
   return data
 }
 
+// Only load our own fixed extension entry point. Never interpolate arguments
+// or PCB file contents into --code. No save dialog or extension installation.
+export async function readEditorSelection(options, run = command) {
+  const entry=await readFile(new URL('./index.js',import.meta.url),'utf8')
+  const script=entry+'\nreturn await ('+inEditor.toString()+')(eda,__CLI__.args,undefined,edaEsbuildExportName.capture)'
+  const {document,selection}=await invoke(options,{},run,script)
+  const pads=checkSelection(options.board,JSON.stringify(selection))
+  // Live navigation applies the tighter editor threshold on both readings.
+  for(const [i,p]of pads.entries()){
+    const target=expectedPad(options.board,p)
+    const row=selection.pads[i]
+    matchPad({...target,ids:padIds(target.ownerId,target.padId)},{
+      ref:row.ref,ownerId:row.componentId,padId:row.padId,net:row.net??'',pin:row.pad,
+      x:row.x*.0254,y:row.y*.0254,side:({1:'top',2:'bottom',12:'both'})[row.layer]
+    })
+  }
+  return {document,selection,pads}
+}
+
 export async function locatePad(options, run = command) {
-  const {board, pad, select = false} = options
-  check(typeof select === 'boolean', 'select 须为布尔值')
+  const {board, pad, select = false, preview = false} = options
+  check(typeof select === 'boolean'&&typeof preview==='boolean'&&(!preview||select), '预览需要明确选中目标')
   const found = padIndex(board).get(pad?.key)
   check(found && found.key === pad.key, '焊盘不在该板中或身份重复')
   const target = expectedPad(board, found)
   matchPad(target, expectedPad(board, pad))
   target.ids = padIds(target.ownerId, target.padId)
-  const {document, pad:actual, selectedId} = await invoke(options, {target, select}, run)
+  const {document, pad:actual, selectedId, image} = await invoke(options, {target, select, preview}, run)
   matchPad(target, actual)
   check(selectedId === (select ? target.ownerId ?? target.padId : null), '缺少正确的选中回执')
-  return {ok:true, document, pad:actual, selected:select, selectedId}
+  if(preview)check(typeof image==='string'&&image.startsWith('iVBORw0KGgo')&&
+    /^[a-zA-Z0-9+/]+={0,2}$/.test(image)&&image.length<=5592408,'画布预览回执不完整')
+  return {ok:true, document, pad:actual, selected:select, selectedId, ...(preview?{image}:{})}
 }
 
 export async function verifyEditorCard(options, run = command) {

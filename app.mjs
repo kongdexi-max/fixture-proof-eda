@@ -1,5 +1,6 @@
 import {zipSync,strToU8} from 'fflate'
 import {createBench} from './bench.mjs'
+import {showComparison,handleProof} from './compare.mjs'
 import {openSource,exampleFile,eligible,pickRows,pinCSV,parseMap,design,exportPlan,
   verifyExport,analyze,goals,dirName,faceLabels} from './workflow.mjs'
 import {listBoards} from './eda.mjs'
@@ -32,7 +33,36 @@ const fmt=n=>String(Number(n.toFixed(4)))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let bench,mode='four',step=0,view='fixture',flat=false,marks=[],frame,focus=null,picking=[],pending,noticeTimer,ready=false
 let project=null,check40=null,sheet40=null,trace40=null,loss=0,reverse=false,drawVersion=0
-let order=null,orderEpoch=0,gpuLost=false
+let order=null,orderEpoch=0,gpuLost=false,checkEpoch=0
+// A temporary capability is only accepted from a locally launched workspace.
+// Drop it from the address bar before navigation or any file operation.
+function localChannel(){
+  const token=location.hash.match(/^#local=([0-9a-f]{64})$/)?.[1]
+  if(!token||location.protocol!=='http:'||location.hostname!=='127.0.0.1'||!location.port)return null
+  history.replaceState(null,'','/#project')
+  let busy=false
+  return async payload=>{
+    if(busy)throw Error('正在核对嘉立创的当前画布，请稍候。')
+    busy=true
+    const button=document.querySelector(payload.action==='read'?'[data-act="readDesktop"]':'[data-act="locateDesktop"]')
+    const label=button?.innerHTML
+    if(button){button.disabled=true;button.textContent='正在核对…'}
+    try{
+      let reply
+      try{
+        const response=await fetch('/selection',{method:'POST',headers:{'Content-Type':'application/json','X-Fixture-Link':token},
+          body:JSON.stringify(payload),credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'})
+        reply=await response.json()
+      }catch{throw Error('未收到本机联动回执，请核对终端与当前画布，勿重复操作。')}
+      if(reply?.ok!==true)throw Error(reply.message||'联动已失效。请用本机终端给出的链接重新打开。')
+      return reply.result
+    }finally{
+      busy=false
+      if(button){button.disabled=false;button.innerHTML=label}
+    }
+  }
+}
+const local=localChannel()
 const cache=new Map()
 const setup=async which=>{
   if(!cache.has(which)){
@@ -127,7 +157,7 @@ function stageView(model,caption) {
   $('#flat').hidden=!flat
   $('#pins').replaceChildren()
   marks=[]
-  if(flat){flatView(model);return}
+  if(flat){bench?.clearSwap();flatView(model);return}
   if(!bench) {
     try{
       bench=createBench($('#canvas'),{onPick:id=>pick(id),onHover:id=>{
@@ -237,14 +267,17 @@ function four(){
   more.replaceChildren()
 }
 
-function forty(){
+function forty(exchange=false){
   const plans=check40
   const which=step<2?'reference':step===2?'economy':'resilient'
   const plan=plans[which]
   const last=step===3?2:step===1?1:0
   const points=plan.points
-  const mapping=points.map(p=>reverse?41-p.id:p.id)
-  const readings=plan.rounds.map(pairs=>({fullScan:true,pairs:remapPairs(pairs.filter(link=>!link.includes(loss)),mapping)}))
+  const target=reverse
+  const mappingFor=row=>points.map(p=>row?41-p.id:p.id)
+  const mapping=mappingFor(target)
+  const connected=plan.rounds.map(pairs=>pairs.filter(link=>!link.includes(loss)))
+  const readings=connected.map(pairs=>({fullScan:true,pairs:remapPairs(pairs,mapping)}))
   const result=resolveWiring(points,plan.rounds,readings,{allowLoss:!!loss})
   const matched=plan.rounds.every((r,i)=>same(r,readings[i].pairs))
   const count=result.count
@@ -253,10 +286,16 @@ function forty(){
     btn('straight','正常线序','',chosen(!reverse))+btn('flipped','两排对调','',chosen(reverse))+'</div>'
   // Watch the same two instrument pairs on each side of a row exchange.
   const channels=last===1?[[6,7],[34,35]]:[[5,6],[35,36]]
-  const meter='<div class="meter" aria-live="polite">第 '+(last+1)+' 轮仪表'+channels.map(([a,b])=>{
-    const on=readings[last].pairs.some(pair=>pair.includes(a)&&pair.includes(b))
-    return '<strong class="'+(on?'ok':'bad')+'">'+a+'–'+b+(on?' 通':' 断')+'</strong>'
-  }).join('')+'</div>'
+  const meterFor=row=>{
+    const label='<span>第 '+(last+1)+' 轮仪表</span>'
+    if(row===null)return label+'<strong>换排中</strong>'
+    const pairs=row===target?readings[last].pairs:remapPairs(connected[last],mappingFor(row))
+    return label+channels.map(([a,b])=>{
+      const on=pairs.some(pair=>pair.includes(a)&&pair.includes(b))
+      return '<strong class="'+(on?'ok':'bad')+'">'+a+'–'+b+(on?' 通':' 断')+'</strong>'
+    }).join('')
+  }
+  const meter='<div class="meter" aria-live="polite">'+meterFor(exchange?!target:target)+'</div>'
   let h,s
   if(step<2){
     h=reverse?'40 根都接反，<br><strong>竟然通过了。</strong>':'两根接反能查出，<br><strong>整排呢？</strong>'
@@ -286,12 +325,16 @@ function forty(){
     (small?'<div class="toggles">'+btn('loss',loss?'取消 '+loss+' 号失联':'让 2 号失联','',chosen(!!loss))+'</div>':'')+
     (loss?'<strong>不通的是物理针 '+loss+'，对应仪表 '+mapping[loss-1]+' 号</strong>':'')+
     btn('start40','查看自检板与复测表 ↗','textlink')+'</div>'
+  if(exchange){
+    const display=$('#under .meter')
+    return row=>{if(display.isConnected)display.innerHTML=meterFor(row)}
+  }
 }
 function readPoint(p,channel,missing,source){
   const {x,y}=source||p
   return '<div class="readout"><b>'+p.id+' 号针</b><span>'+esc(p.ref)+'.'+esc(p.pin)+'</span><span>仪表 '+esc(channel)+'</span>'+
     (p.id===missing?'<strong class="bad">失联</strong>':'')+'<span>'+(source?'原板 ':'')+'('+fmt(x)+', '+fmt(y)+') mm</span>'+
-    (source?'<span>焊盘第 '+source.padLine+' 行</span>':'')+'</div>'
+    (source?'<span>针位第 '+source.line+' 行 · 封装焊盘第 '+source.padLine+' 行</span>':'')+'</div>'
 }
 
 
@@ -310,8 +353,8 @@ function enterProject(to='source'){
   else render()
 }
 function resetDesign(){
-  drawVersion++;order=null;orderEpoch++
-  Object.assign(project,{plan:null,sheet:null,trace:null,sheetError:null,analysis:null,scanText:null,round:0,verified:null,error:null})
+  drawVersion++;order=null;orderEpoch++;checkEpoch++
+  Object.assign(project,{plan:null,sheet:null,trace:null,sheetError:null,analysis:null,scanText:null,round:0,verified:null,rejection:null,error:null})
   focus=null;view='source'
 }
 function faceOptions(cur){
@@ -322,6 +365,17 @@ function options(cur){
 }
 function work(){
   const p=project
+  if(!p&&local){
+    panel.innerHTML=title('嘉立创 EDA 专业版 · 本机联动','从画布上，<br>选出要查的针。','先保存 PCB，在嘉立创里选中完整器件。这里只读取指定工程和选区，针号与仪表通道还要按实物核准。',true)+
+      '<div class="actions after">'+cta('readDesktop','读取嘉立创选区')+btn('localGuide','联动说明','plain')+'</div>'
+    const sample=cache.get('four')
+    const points=sample.source.board.pads.map((pad,i)=>({...pad,id:i+1}))
+    stageView({points,pairs:[],sourceOnly:true,name:'Source',selected:[]},tip('四针示意 · 等待读取当前选区'))
+    strip.innerHTML='<div class="toolstrip">选区中请只保留器件，排除铜线、文字和独立焊盘。</div>'
+    more.replaceChildren()
+    $('#scope').textContent='本机临时连接 · 不会保存或关闭嘉立创工程。'
+    return
+  }
   if(!p){
     const data=check40.economy
     panel.innerHTML=title('嘉立创 EDA 专业版','用自己的板，<br>查自己的夹具。','选中工程索引和 PCB 文件，再按实际针序选择焊盘。所有计算都在你的电脑上完成。',true)+
@@ -346,9 +400,10 @@ function work(){
   const controls='<div class="panel-list"><label>接触面<select id="face">'+faceOptions(face)+'</select></label>'+
     '<label>设计目标<select id="goal">'+options(p.goal)+'</select></label></div>'
   const info='<h1 class="topheading">'+esc(board.name)+'</h1><p class="tip">'+
-    (p.which?'内置样板':'本地工程')+' · '+board.pads.length+' 个焊盘，已选 '+rows.length+' 个</p>'
+    (p.link?'嘉立创选区':p.which?'内置样板':'本地工程')+' · '+board.pads.length+' 个焊盘，已选 '+rows.length+' 个</p>'
   if(!has){
     panel.innerHTML=info+controls+note(p.error?esc(p.error):plan?'没有可用连线，检查核准条件及针距。':
+      p.link&&rows.length?'按工程选区顺序暂排。请核实针号和通道，点模型上的针可以回到嘉立创定位。':
       rows.length?'按下方表格顺序对应实物针号，核对通道和方向，再生成独立自检板。':'从下方焊盘表依次选点，或在模型上点选第一针。',!!p.error||!!plan)+
       '<div class="actions after">'+btn('design','设计自检板'+icon,'action',rows.length<2?'disabled':'')+btn('readMap','导入针表','plain')+'</div>'
   }else{
@@ -365,7 +420,9 @@ function work(){
   if(selected){
     const src=byKey.get(selected.key),size=p.sheet?.pins[focus-1]?.size
     caption='<div class="readout"><b>'+(rows.length?'第 '+focus+' 针':'触点 '+focus)+'</b><span>'+esc(src.ref)+'.'+esc(src.pin)+'</span><span>'+esc(src.net||'未分配网络')+'</span>'+
-      '<span>原板 ('+fmt(src.x)+', '+fmt(src.y)+') mm</span>'+(sourceView&&size?.draw?'<span>'+padSize(size)+'</span>':'')+btn('point','查看定位 ↗','textlink')+'</div>'
+      '<span>原板 ('+fmt(src.x)+', '+fmt(src.y)+') mm</span>'+(sourceView&&size?.draw?'<span>'+padSize(size)+'</span>':'')+
+      (p.link?.keys.has(src.key)?btn('locateDesktop','在嘉立创定位 ↗','textlink','title="移动编辑器视野、选中对应器件并回读当前 PCB 画布"'):'')+
+      btn('point','查看定位 ↗','textlink')+'</div>'
   }
   if(pts.length){
     stageView({points:pts,selected:focus?[focus]:[],sourceOnly:sourceView,pairs:sourceView?[]:plan.rounds[round],
@@ -384,7 +441,7 @@ function work(){
     '</div>'+cmds(...(has?[btn('order','AI 比方案'),btn('readScan','导入读数'),btn('recheck','回读导出文件'),btn('simulate','模拟错接','plain')]:[btn('order','AI 比方案','minor',rows.length<2?'disabled':''),btn('selectEDA','读入 EDA 选区'),btn('localGuide','桌面联动说明','plain')]))+'</div>'
   more.innerHTML='<div id="result"></div><div class="sectionhead"><h2>针号与焊盘</h2><div class="filters">'+
     (p.sheet?btn('sheet','导出定位图','textlink'):'')+btn('readMap','导入针表','plain')+btn('map','导出针表','plain',rows.length<2?'disabled':'')+
-    btn('selectEDA','读入 EDA 选区','plain')+btn('localGuide','桌面联动','plain')+'</div></div>'+
+    (local?btn('newDesktop','重读嘉立创选区','plain'):btn('selectEDA','读入 EDA 选区','plain'))+btn('localGuide','桌面联动','plain')+'</div></div>'+
     note('在焊盘表里按实物顺序选点。只把单独对过线的通道标为已核准，换针或换通道要重新核准。')+
     '<div id="pinTable"></div><div class="sectionhead"><h3>可选焊盘 · '+faceLabels[face]+'</h3>'+
     '<div class="filters"><input type="search" id="search" placeholder="搜索位号、脚号、网络" aria-label="搜索焊盘" value="'+esc(p.search)+'">'+
@@ -395,7 +452,7 @@ function work(){
     '自检板不沿用原板外形、安装孔或定位销。请单独核准装夹基准。</p></details>'
   showRows()
   showResults()
-  $('#scope').textContent='本机计算 · 自检板只连接已选触点，原工程不改写。'
+  $('#scope').textContent=p.link?'本机联动 · 定位会移动视野、替换选区并回读当前画布。':'本机计算 · 自检板只连接已选触点，原工程不改写。'
 }
 function showRows(){
   const {source,rows}=project
@@ -448,10 +505,24 @@ function addPads(pads){
   work()
 }
 function showResults(){
-  const {analysis:r,plan,verified}=project
+  const {analysis:r,plan,verified,rejection}=project
   const dest=$('#result')
   if(!dest)return
   dest.replaceChildren()
+  if(rejection?.pending){
+    dest.innerHTML='<div class="toolstrip" role="status">回读尚未完成。切换页面后请重新选择工程目录。</div>'
+    return
+  }
+  if(rejection){
+    const {message,difference:d}=rejection
+    const tally=d?'<div class="rejectdata"><strong>能发现的单对互换</strong><span>原计划 '+d.detectedBefore+' / '+d.total+
+      '</span><span aria-hidden="true">→</span><span>改线后 '+d.detectedAfter+' / '+d.total+'</span></div>':''
+    const need=d?.newlyMissed?.length>0?'请先核对铜线和原针表，再决定是否重做自检板。':'核对方案和文件版本后，请重新回读。'
+    dest.innerHTML='<section class="rejected" role="alert"><h2>这份板不能按原计划验线</h2>'+
+      '<p>'+esc(message)+'</p>'+tally+'<div class="toolstrip"><span>'+need+'</span>'+
+      cmds(btn('recheck','重新回读'),d?btn('difference','看接线差异','plain'):'')+'</div></section>'
+    return
+  }
   if(verified)dest.innerHTML='<div class="toolstrip"><strong class="ok">'+esc(verified)+'</strong></div>'
   if(!r)return
   const {scan,healthy,any,next}=r
@@ -488,12 +559,12 @@ function pointInfo(){
   const name=esc(pad.ref)+'.'+esc(pad.pin)
   show('<h2>'+name+' · 焊盘定位</h2>'+readouts(['原板坐标','('+fmt(pad.x)+', '+fmt(pad.y)+') mm'],
     ['可接触板面',({both:'两面',top:'元件面',bottom:'背面'}[pad.side])],['网络',esc(pad.net||'未分配')],
-    ['PCB 文件行号',pad.line])+
+    ['原板针位记录','第 '+pad.line+' 行'])+
     '<p>坐标从 PCB 数据原点计算，X 向右，Y 向上。重新定义的显示原点会改变编辑器显示值。请核对方向和位号。</p>'+
     (p.plan?.rounds.length?'<p>独立自检板 TP'+item.id+' 对应原板 '+name+'，通道 '+esc(p.rows[item.id-1].channel)+'。</p>':'')+
     (p.sheet?'<p>原焊盘　'+padSize(p.sheet.pins[item.id-1].size)+'。识别出 '+p.sheet.holes.length+' 个非镀圆孔候选，请核对实际定位用途。</p>'+cmds(btn('sheet','导出定位图')):p.sheetError?note(esc(p.sheetError),true):'')+
     '<p>在仓库目录使用下列命令。先用 doctor 确认同一工程的会话号。</p><pre>node cli.mjs locate "&lt;工程完整路径.eprj3&gt;" --pcb "'+esc(p.source.binding.pcbName)+'" --session &lt;会话号&gt; --line '+pad.line+' --select</pre>'+
-    note('只在逐项回读成功后认定定位。桌面会话选中功能待实机核验。'))
+    note('定位会移动视野，并选中焊盘所属器件。收到选中回执后再核对位号。'))
 }
 
 function describe40(){
@@ -531,6 +602,40 @@ async function fileText(f,limit=5e6){
   try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer())}
   catch{throw Error('文件无法按 UTF-8 读取，请先解压并选择原始文本文件。')}
 }
+async function importDesktop(){
+  if(!local||mode!=='project')return
+  const old=project,epoch=drawVersion
+  const reply=await local({action:'read'})
+  const source=await openSource(reply)
+  if(source.id!==reply.sourceId)throw Error('本机原工程版本不符。')
+  const pads=checkSelection(source.board,JSON.stringify(reply.selection))
+  const face=['top','bottom'].find(side=>pads.every(pad=>eligible(pad,side)))
+  if(!face||pads.length>64)throw Error('请在嘉立创中选取同一接触面的器件，最多 64 个焊盘。')
+  const rows=pickRows(source,pads)
+  if(mode!=='project'||project!==old||drawVersion!==epoch)throw Error('页面已切换，未替换当前工程。')
+  project={source,pcbText:reply.pcbText,rows,face,goal:'auto',search:'',round:0,
+    link:{id:reply.id,keys:new Set(pads.map(p=>p.key))}}
+  modal.close();resetDesign();work();window.scrollTo(0,0)
+}
+async function locateDesktop(){
+  if(!local||mode!=='project'||!project?.link)return
+  const p=project,current=frame.points[focus-1]
+  if(!current||!p.link.keys.has(current.key))throw Error('请先选择本次嘉立创选区内的针。')
+  const {id,key,ref,pin,selected,image}=await local({action:'locate',id:p.link.id,key:current.key})
+  if(id!==p.link.id||key!==current.key||selected!==true)throw Error('编辑器未能确认目标器件。')
+  const pad=p.source.board.pads.find(q=>q.key===key)
+  if(!pad||ref!==pad.ref||pin!==pad.pin||!/^iVBORw0KGgo[A-Za-z0-9+/]+=*$/.test(image))
+    throw Error('嘉立创返回的位号、脚号或画布不完整。请核对当前选区。')
+  if(mode!=='project'||project!==p||frame.points[focus-1]?.key!==key||modal.open)
+    return toast('嘉立创已定位到 '+ref+'.'+pin+'。网页已切换，未显示原画布。')
+  show('<div class="located"><div><h2>嘉立创已定位到 '+esc(ref)+'.'+esc(pin)+'</h2>'+
+    '<p>第 '+focus+' 针 · '+esc(p.source.board.name)+'</p>'+
+    '<dl><dt>原板坐标</dt><dd>('+fmt(pad.x)+', '+fmt(pad.y)+') mm</dd>'+
+    '<dt>网络</dt><dd>'+esc(pad.net||'未分配')+'</dd><dt>原板针位记录</dt><dd>第 '+pad.line+' 行</dd></dl>'+
+    '<p>已核对焊盘位置与所属器件的选中状态。</p>'+
+    btn('close','回到模型','minor')+'</div><figure><img alt="嘉立创专业版返回的当前 PCB 画布"><figcaption>嘉立创 EDA 当前画布</figcaption></figure></div>')
+  $('.located img').src='data:image/png;base64,'+image
+}
 async function readSource(files,folder){
   const indexes=files.filter(f=>/\.eprj3$/i.test(f.name)&&(!folder||f.webkitRelativePath.split('/').length===2))
   if(indexes.length!==1)throw Error('请选含一个 .eprj3 索引的工程根目录，或同时选择 .eprj3 和 .epcb2 文件。')
@@ -555,7 +660,25 @@ async function useBoard(i){
   enterProject()
 }
 async function verifyFolder(files){
-  const p=project,plan=p.plan
+  const p=project,plan=p.plan,epoch=++checkEpoch
+  if(!plan?.rounds?.length)throw Error('请先设计自检板。')
+  p.verified=null;p.rejection={pending:true};p.analysis=null;p.scanText=null
+  showResults()
+  const current=()=>mode==='project'&&project===p&&p.plan===plan&&epoch===checkEpoch
+  try{
+    const result=await readBundle(p,plan,files)
+    if(!current())return
+    if(result.plan.id!==plan.id)throw Error('方案已切换，不能沿用其他方案的回读结果。')
+    const state={blank:'读数表为空表',incomplete:'读数表有变动或不完整',partial:'读数表只完成部分轮次',complete:'读数表已填，需独立分析'}[result.template]
+    p.rejection=null
+    p.verified='方案与板文件一致。'+result.reports.map(r=>r.name.slice(-1)+' 板 '+r.padCount+' 个焊盘、'+r.lineCount+' 条线').join('，')+'。'+state+'。'
+  }catch(error){
+    if(!current())return
+    p.rejection={message:error.message,difference:error.difference}
+  }
+  work();reveal()
+}
+async function readBundle(p,plan,files){
   const names=new Set(['plan.json','pinmap.csv','expected.csv','scan.csv','README.txt'])
   for(const [i] of plan.rounds.entries()){
     const dir=dirName(i,plan.id)
@@ -568,11 +691,9 @@ async function verifyFolder(files){
     if(map.has(path))throw Error('重名文件，请核对导出目录。')
     map.set(path,await fileText(file,6e6))
   }
-  const result=await verifyExport(p.source,map)
-  if(project!==p||p.plan!==plan||result.plan.id!==plan.id)throw Error('方案已切换，不能沿用其他方案的回读结果。')
-  const state={blank:'读数表为空表',incomplete:'读数表有变动或不完整',partial:'读数表只完成部分轮次',complete:'读数表已填，需独立分析'}[result.template]
-  p.verified='方案与板文件一致。'+result.reports.map(r=>r.name.slice(-1)+' 板 '+r.padCount+' 个焊盘、'+r.lineCount+' 条线').join('，')+'。'+state+'。'
-  work();reveal()
+  if(map.has('plan.json')&&JSON.parse(map.get('plan.json'))?.id!==plan.id)
+    throw Error('这份导出目录对应另一个方案，请核对针表、板面和轮次。')
+  return verifyExport(p.source,map)
 }
 function submitScan(text){
   project.scanText=text
@@ -660,13 +781,19 @@ function render(){
     if(n.getAttribute('href')==='#'+mode)n.setAttribute('aria-current','page')
     else n.removeAttribute('aria-current')
   }
-  if(mode==='project')work()
+  const compare=mode==='compare'
+  $('.theatre').hidden=strip.hidden=more.hidden=compare
+  $('#comparison').hidden=!compare
+  if(compare)showComparison($('#comparison'),$('#scope'))
+  else if(mode==='project')work()
   else if(mode==='forty')forty()
   else four()
 }
 function route(){
   if(!ready)return
-  mode=location.hash==='#project'?'project':location.hash==='#forty'?'forty':'four'
+  bench?.clearSwap()
+  checkEpoch++
+  mode=['#project','#forty','#compare'].includes(location.hash)?location.hash.slice(1):'four'
   if(modal.open)modal.close()
   step=0;picking=[];focus=null;trace40=null;loss=0;reverse=false
   view=mode==='project'&&project?(project.plan?.rounds?.length?'fixture':'source'):'fixture'
@@ -709,6 +836,10 @@ async function action(value){
   const [what,arg]=value.split(':'),n=Number(arg),p=project
   if(what==='close'){modal.close();return}
   if(!ready)throw Error('正在生成初始示例，请稍候。')
+  if(what==='proof')return handleProof(arg,$('#comparison'),$('#scope'),show,saveZip)
+  if(what==='readDesktop')return importDesktop()
+  if(what==='locateDesktop')return locateDesktop()
+  if(what==='newDesktop')return show('<h2>重新读取嘉立创选区</h2><p>新选区会替换当前针表和复测结果。需要保留的方案请先导出。重新定位后，编辑器里可能只剩一个器件被选中。</p>'+cmds(cta('readDesktop','读取嘉立创选区'),btn('close','返回')))
   if(what==='import')return importDialog()
   if(['openFolder','openFiles'].includes(what))return $('#'+what).click()
   if(what==='board')return useBoard(n)
@@ -726,9 +857,12 @@ async function action(value){
     '<p>内置案例为软件模拟。外形、夹具装配、定位、间距规则和制造还要在实际工程中复核。请勿在带电板或原板上照图跨接。</p>'+
     '<p><a href="https://github.com/kongdexi-max/fixture-proof-eda/blob/main/REAL-BOARDS.md" target="_blank" rel="noopener">在两份公开工程上复现 ↗</a></p>')
   if(what==='localGuide')return show('<h2>在嘉立创 EDA 专业版里复核</h2><p>1　保存工程副本，选中 .eprj3 与同一目录下 pcb 文件夹里的 .epcb2。核对版本、接触面和针序。</p>'+
-    '<p>2　生成方案后解压。每一轮都有独立工程，用专业版打开该轮的 .eprj3，再双击 PCB。核对丝印的八位方案号与板号、TP 焊盘间的连线和实际定位。请自行跑 DRC。</p>'+
+    '<p>2　生成方案后解压。每一轮都有独立工程，用专业版打开该轮的 .eprj3，再双击 PCB。核对丝印的八位方案号与板号、TP 焊盘间的连线和实际定位。也可在本地用 desktop 命令验收副本，核对焊盘、直线并执行 DRC。</p>'+
     '<p>3　用“回读导出文件”复核方案号、原板、预期通断和每张自检板。导出后有改动会要求重新核对。</p>'+
-    '<h3>桌面选区导入 · 试验功能</h3><p>从编辑器扩展导出所选器件的 JSON，再在此导入。工具逐个比对板号、器件与焊盘 ID、坐标、板面和网络。还需在桌面实机验证导出。导入后请按实物排列针号。</p>'+
+    '<h3>从编辑器读取选区</h3><p>本地版在仓库目录构建一次。然后打开要查的 PCB，选中器件，在终端指定工程。</p>'+
+    '<pre>npm ci\nnpm run build\nnode link.mjs "工程路径.eprj3"</pre>'+
+    '<p>用本机浏览器打开临时链接，读取已选器件。点针后再点“在嘉立创定位”，会移动视野，选中对应器件，并在本机显示嘉立创返回的画布。原始选区会被替换。请勿转发临时链接。</p>'+
+    '<p>也可用 selection 命令导出选区 JSON，再在此导入。读取顺序不保证是实物针序。</p>'+
     '<p><a href="https://github.com/kongdexi-max/fixture-proof-eda/blob/main/EDITOR.md" target="_blank" rel="noopener">官方 CLI 与会话复查说明 ↗</a></p>')
   if(what==='view'){
     if(gpuLost&&arg!=='flat')return toast('三维显示暂时不可用，俯视图仍能点选针位。')
@@ -761,10 +895,11 @@ async function action(value){
     const zoomed=!!focus,keyboard=$('#under')?.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible')
     if(view==='source')view='fixture'
     focus=null
-    forty()
+    const exchange=!flat&&view==='fixture'&&!reduced.matches&&!bench?.swapping
+    const showReading=forty(exchange)
     if(!flat){
       if(zoomed)bench?.home()
-      if(view==='fixture'&&!reduced.matches)bench?.swapRows()
+      if(exchange)bench?.swapRows(showReading)
     }
     if(keyboard)$('#under [aria-pressed=true]')?.focus({preventScroll:true})
     return
@@ -826,7 +961,19 @@ async function action(value){
     return save('定位图_'+plan.id.slice(0,8)+'.html',html,'text/html;charset=utf-8')
   }
   if(what==='audit')return audit()
-  if(what==='recheck'){p.verified=null;showResults();return $('#verifyFolder').click()}
+  if(what==='recheck')return $('#verifyFolder').click()
+  if(what==='difference'&&p.rejection?.difference){
+    const {changes,newlyMissed,permutationsBefore,permutationsAfter}=p.rejection.difference
+    return show('<h2>按铜线复原的接法</h2>'+changes.map(d=>'<h3>'+String.fromCharCode(65+d.round)+' 板</h3>'+
+      '<p>计划中有，板上没有　'+esc(d.missing.length?along(d.missing):'无')+'</p>'+
+      '<p>板上多出的连线　'+esc(d.extra.length?along(d.extra):'无')+'</p>').join('')+
+      '<h3>发生了什么变化</h3><p>新增漏检的单对互换　'+esc(newlyMissed.length?along(newlyMissed):'无')+'</p>'+
+      '<p>与正常读数相容的针序从 '+esc(permutationsBefore)+' 种变为 '+esc(permutationsAfter)+' 种。假设独立核准的针不动、接触可靠，按完整通断表复算。未实测。</p>')
+  }
+  if(p.rejection&&['readScan','simulate','runSim','record','supplement'].includes(what)){
+    reveal()
+    return toast('回读未通过。请重新回读正确文件，或重新设计自检板。',true)
+  }
   if(what==='readScan')return $('#scanFile').click()
   if(what==='hideResult'){p.analysis=null;p.scanText=null;return work()}
   if(what==='simulate')return simulationOptions()
@@ -845,10 +992,8 @@ async function change(target){
     if(!files.length)return
     if(['openFolder','openFiles'].includes(target.id))return readSource(files,target.id==='openFolder')
     if(!p||mode!=='project')throw Error('请重新打开工程再导入。')
-    if(target.id==='verifyFolder'){
-      p.verified=null;work()
-      return verifyFolder(files)
-    }
+    if(target.id==='verifyFolder')return verifyFolder(files)
+    if(target.id==='scanFile'&&p.rejection)throw Error('请先重新回读正确文件。')
     const plan=p.plan
     if(target.id==='scanFile'){p.analysis=null;p.scanText=null;work()}
     const content=await fileText(files[0],target.id==='selection'?10e6:5e6)
@@ -863,7 +1008,7 @@ async function change(target){
       addPads(selected);toast('已核对 '+selected.length+' 个焊盘。请按实物重新核准顺序和通道。')
       return
     }
-    if(target.id==='scanFile')return submitScan(content)
+    if(target.id==='scanFile'&&!p.rejection)return submitScan(content)
     return
   }
   if(!p)return
@@ -901,6 +1046,7 @@ document.addEventListener('keydown',e=>{
 })
 modal.addEventListener('close',()=>{pending=null;orderEpoch++;order=null})
 window.addEventListener('hashchange',route)
+reduced.addEventListener('change',()=>{if(reduced.matches)bench?.clearSwap()})
 
 const film=$('#film')
 if(film){

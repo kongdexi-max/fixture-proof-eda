@@ -222,9 +222,14 @@ function add(parent,geometry,material,x=0,y=0,z=0) {
   parent.add(mesh)
   return mesh
 }
-function plate(parent,w,h,r,z,depth,material,bevel=.025) {
-  const geo = new THREE.ExtrudeGeometry(rounded(w-2*bevel,h-2*bevel,r-bevel),
-    {depth:depth-2*bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3,curveSegments:8})
+function plate(parent,w,h,r,z,depth,material,bevel=.025,holes=[]) {
+  const shape=rounded(w-2*bevel,h-2*bevel,r-bevel)
+  // The bevel narrows the aperture. Keep the full clearance at its waist.
+  for(const {x,y,radius} of holes)
+    shape.holes.push(new THREE.Path().absarc(x,y,radius+bevel,0,tau))
+  const geo = new THREE.ExtrudeGeometry(shape,
+    {depth:depth-2*bevel,bevelSize:bevel,bevelThickness:bevel,
+      bevelSegments:holes.length?1:3,curveSegments:holes.length?6:8})
   return add(parent,geo,material,0,0,z+bevel)
 }
 
@@ -352,7 +357,10 @@ function fixture(group,{w,h,points},targets) {
 
   const glass = new THREE.MeshPhongMaterial({color:0xb1d2c9,specular:0x838981,shininess:28,
     transparent:true,opacity:.115,depthWrite:false})
-  plate(group,width-.38,height-.38,1.52,4.5,.96,glass,.12).userData.lift=true
+  const holes=points.map(({x,y})=>({x,y,radius:.69}))
+  for (const x of [-w/2-1.09,w/2+1.09]) for (const y of [-h/2-1.09,h/2+1.09])
+    holes.push({x,y,radius:.84})
+  plate(group,width-.38,height-.38,1.52,4.5,.96,glass,.05,holes).userData.lift=true
   const lip = rounded(width-.46,height-.46,1.48).getPoints(16)
   const rim = new THREE.Shape(lip)
   rim.holes.push(rounded(width-.87,height-.87,1.275))
@@ -371,12 +379,12 @@ function fixture(group,{w,h,points},targets) {
   for (const x of [-w/2-1.09,w/2+1.09]) for (const y of [-h/2-1.09,h/2+1.09]) {
     add(group,foot.geometry,foot.material,x+.10,y-.07,-1.72)
     add(group,spacer,steel,x,y)
-    add(group,bolt,steel,x,y)
-    add(group,new THREE.CircleGeometry(.42,6),rubber,x,y,6.01)
-    add(group,new THREE.RingGeometry(.8,1.09,40),graphite,x,y,5.48)
+    add(group,bolt,steel,x,y).userData.lift=true
+    add(group,new THREE.CircleGeometry(.42,6),rubber,x,y,6.01).userData.lift=true
+    add(group,new THREE.RingGeometry(.8,1.09,40),graphite,x,y,5.48).userData.lift=true
   }
-  const insulator = turn([[.72,4.33],[.78,4.41],[.78,4.54],[.65,4.56],[.65,5.43],
-    [.8,5.46],[.8,5.73],[.74,5.81],[0,5.81]])
+  const insulator = turn([[.72,4.33],[.78,4.41],[.78,4.48],[.65,4.5],[.65,5.46],
+    [.8,5.48],[.8,5.73],[.74,5.81],[0,5.81]])
   const barrel = turn([[.21,2.15],[.37,2.15],[.44,2.22],[.44,2.37],[.39,2.39],
     [.39,2.5],[.44,2.53],[.44,5.8],[.53,5.82],[.53,6.04],[.41,6.09],
     [.41,7.15],[.46,7.18],[.46,7.49],[.39,7.57],[0,7.57]])
@@ -389,6 +397,10 @@ function fixture(group,{w,h,points},targets) {
     const probe = new THREE.Group()
     probe.userData.lift=true
     probe.position.set(x,y,0)
+    // Keep adjacent sleeves separate at the minimum supported pitch (60 mil).
+    const pitch=Math.min(...points.filter(p=>p.id!==id).map(p=>Math.hypot(p.x-x,p.y-y)))
+    const fit=clamp((pitch-.04)/1.6,.1,1)
+    probe.scale.set(fit,fit,1)
     group.add(probe)
     add(probe,insulator,graphite)
     add(probe,barrel,brass)
@@ -416,12 +428,13 @@ function adapters(layout){
     base.add(mesh)
   }
   const w=layout.columns.at(-1)-layout.columns[0]+2.54
+  const holes=layout.columns.map(x=>({x:x-layout.x,y:0,radius:.74}))
   for(const color of [0xf04712,0x303a39]){
     const bar=new THREE.Group(),paint=satin(color)
     bar.position.x=layout.x
-    plate(bar,w,3.45,.5,.13,2.16,shell,.12)
+    plate(bar,w,3.45,.5,.31,1.97,shell,.12,holes)
     plate(bar,w-.18,3.28,.49,2.28,.58,paint,.12)
-    plate(bar,w-.46,3.08,.40,0,.31,dark,.045)
+    plate(bar,w-.46,3.08,.40,0,.31,dark,.045,holes)
     stamp(bar,bore,gold,0)
     stamp(bar,contact,gold,2.87)
     stamp(bar,socket,dark,2.88)
@@ -504,17 +517,17 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     if(!swap)return
     scene.remove(swap.group)
     dispose(swap.group)
+    if(swap.coupled!==swapped)swap.onCoupling(swapped)
     swap=null
     highlight()
   }
-  function swapRows(){
-    if(view!=='fixture'||typeof swapped!=='boolean'||!motion||transit)return
+  function swapRows(onCoupling=()=>{}){
     const layout=headerRows(model.points)
-    if(!layout)return
+    if(!layout||view!=='fixture'||typeof swapped!=='boolean'||!motion||transit)return onCoupling(swapped)
     clearSwap()
     if(!pose.fit || pose.tilt<.25 || pose.tilt>1.12)home()
     const parts=adapters(layout)
-    swap={...parts,layout,hull:withCouplers(hull,layout),start:performance.now()+(flight?520:0),coupled:!swapped}
+    swap={...parts,layout,onCoupling,hull:withCouplers(hull,layout),start:performance.now()+(flight?520:0),coupled:!swapped}
     scene.add(parts.group)
     hoverAt(null)
     highlight()
@@ -522,9 +535,12 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   function slideRows(now){
     const t=clamp((now-swap.start)/2090,0,1)
     if(t>=1){clearSwap();return 0}
-    const {blend,places}=couplingAt(swap.layout.rows,swapped,t)
-    const coupled=t<.21?!swapped:t<.79?null:swapped
-    if(swap.coupled!==coupled){swap.coupled=coupled;highlight()}
+    const {blend,places,coupled}=couplingAt(swap.layout.rows,swapped,t)
+    if(swap.coupled!==coupled){
+      swap.coupled=coupled
+      swap.onCoupling(coupled)
+      highlight()
+    }
     swap.group.visible=blend>.07
     for(const mat of swap.materials)mat.opacity=clamp((blend-.07)/.88,0,1)
     for(const [i,bar] of swap.bars.entries()){
@@ -576,7 +592,8 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       const depth=pt.clone().sub(camera.position).dot(direction)*-1
       const q=pt.project(camera)
       const padRadius=targets.get(id)?.ring.scale.x||1
-      const radius=Math.min(112,(view==='fixture'?.42:padRadius*1.18)*distance/(scale*depth))
+      const headRadius=.42*(targets.get(id)?.probe?.scale.x||1)
+      const radius=Math.min(112,(view==='fixture'?headRadius:padRadius*1.18)*distance/(scale*depth))
       const px=v=>({x:(1+v.x)*width/2,y:(1-v.y)*height/2})
       const silk=model.labels[id-1]
       const pad=px(new THREE.Vector3(x,y,.087).project(camera))
@@ -808,5 +825,5 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     renderer.dispose()
     canvas.remove()
   }
-  return {update,home,focus,swapRows,destroy}
+  return {update,home,focus,swapRows,clearSwap,get swapping(){return !!swap},destroy}
 }

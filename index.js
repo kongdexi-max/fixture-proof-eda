@@ -67,5 +67,5 @@ var edaEsbuildExportName = (() => {
     }
   }
 
-  return { activate() {}, exportSelection }
+  return { activate() {}, exportSelection, capture }
 })()

@@ -31,7 +31,15 @@ test('丝印边距不对称，互换前后每个插孔与实际探针同心',()=
   assert.equal(headerRows(model.points.map(p=>p.id===38?{...p,x:p.x+1}:p)),null)
 })
 
-test('插头离开针尖才横移，互穿时上下分离，旋转后取景仍容纳抬起的插头',()=>{
+test('抬起前保留原线序，换排中没有读数，完全落座后才切换线序',()=>{
+  for(const flipped of [false,true]){
+    for(const t of [0,.16])assert.equal(couplingAt(layout.rows,flipped,t).coupled,!flipped)
+    for(const t of [.161,.3,.5,.7,.829])assert.equal(couplingAt(layout.rows,flipped,t).coupled,null)
+    for(const t of [.83,.86,1])assert.equal(couplingAt(layout.rows,flipped,t).coupled,flipped)
+  }
+})
+
+test('插头离开针尖才横移，交错时上下分离，旋转后取景仍容纳抬起的插头',()=>{
   for(const flipped of [false,true])for(let i=0;i<=1000;i++){
     const {places:[a,b],blend}=couplingAt(layout.rows,flipped,i/1000)
     assert.ok(blend>=-1e-12&&blend<=1+1e-12)

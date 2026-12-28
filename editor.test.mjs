@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {runInNewContext} from 'node:vm'
 import {acceptDesktopCopy,detailedResult} from './desktop.mjs'
-import {inspectEditor, locatePad, verifyEditorCard} from './editor.mjs'
+import {bindEditor} from './desk-link.mjs'
+import {inspectEditor, locatePad, verifyEditorCard, readEditorSelection} from './editor.mjs'
 
 const path = 'D:/示例 文件/Check_A.eprj3'
 const session = 'demo-1'
@@ -37,10 +38,16 @@ function mock() {
   const eda = {
     dmt_SelectControl:{getCurrentDocumentInfo:() => state.document},
     dmt_Pcb:{getCurrentPcbInfo:() => state.pcb},
-    dmt_EditorControl:{waitForDocumentReady:() => state.ready},
+    dmt_EditorControl:{waitForDocumentReady:() => state.ready,getCurrentRenderedAreaImage:async()=>{
+      state.onPreview?.()
+      return new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')],{type:'image/png'})
+    }},
     pcb_PrimitiveComponent:{
       getAll:() => state.components.map(record),
-      getAllPinsByPrimitiveId:id => state.components.find(c => c.PrimitiveId === id).pins.map(record)
+      getAllPinsByPrimitiveId:id => {
+        state.onReadPins?.()
+        return state.components.find(c => c.PrimitiveId === id).pins.map(record)
+      }
     },
     pcb_PrimitivePad:{getAll:() => (state.inventory ?? state.components.flatMap(c => c.pins.map(p => ({
       ...p, PrimitiveId:p.PrimitiveId==='p1' ? c.PrimitiveId+'p1' : p.PrimitiveId
@@ -54,6 +61,9 @@ function mock() {
       }
     },
     pcb_SelectControl:{
+      getAllSelectedPrimitives:() => state.components.filter(c=>state.selected.includes(c.PrimitiveId)).map(c=>({
+        ...record(c),getState_PrimitiveType:()=>state.selectionType||'Component',getAllPins:()=>c.pins.map(record)
+      })),
       clearSelected() { state.actions.push(['clear']); state.selected = []; return true },
       doSelectPrimitives(ids) {
         state.actions.push(['select',...ids])
@@ -102,7 +112,7 @@ test('路径不完整、工程不符、会话不唯一、桥接版本异常均�
     o => { o.projectPath = 'Check_A.eprj3' }, o => { o.projectPath = 'C:/Check_A.eprj3' },
     o => { o.board.bound = false }, o => { o.select = 'false' },
     o => { o.pad = {...o.pad, x:20} }, o => { o.pad.key = '["wrong","c1","p1"]' },
-    o => { o.pad.side = 'unknown' }, o => { o.pad.x = null }, o => { o.pad.net = '' },
+    o => { o.pad.side = 'unknown' }, o => { o.pad.x = null }, o => { o.pad.net = undefined },
     (_,s) => { s.sessions.push(s.sessions[0]) }, (_,s) => { s.sessions[0].status = 'dead' },
     (_,s) => { s.health.versionMatch = false }
   ]) {
@@ -378,4 +388,129 @@ test('命令超时保留后台并报告副本，不自动重试。已确认归�
     await assert.rejects(s.accept())
     assert.equal(s.closes,1)
   }
+})
+
+test('调用与扩展同一份选区读取逻辑，逐项核验选中的器件，不改选区',async()=>{
+  const s=mock()
+  s.selected=['c1','c3']
+  const r=await readEditorSelection(options(),s.run)
+  assert.deepEqual(r.pads.map(x=>x.ref),['TP1','TP3'])
+  assert.deepEqual(s.actions,[])
+  assert.deepEqual(s.selected,['c1','c3'])
+  for(const bad of [
+    t=>{t.selected=[]}, t=>{t.pin.Net='OTHER'},t=>{t.selectionType='Line'},t=>{t.pin.Y--},
+    t=>{t.document.documentType=2},t=>{t.pcb.parentProjectUuid='other'}
+  ]){
+    const t=mock()
+    t.selected=['c1','c3']
+    bad(t)
+    await assert.rejects(readEditorSelection(options(),t.run))
+    assert.deepEqual(t.actions,[])
+  }
+})
+
+function desktopLink(){
+  const s=mock(),{board,projectPath}=options()
+  s.selected=['c1','c3']
+  Object.assign(s.sessions[0],{headless:false,mode:'ONLINE',origin:'user',renderId:5})
+  s.files={board,id:'board1',path:projectPath,pcbPath:'D:/示例 文件/pcb/Check_A.epcb2',
+    binding:{pcbName:'Check_A.epcb2'},pcbText:'PCB',projectText:'INDEX'}
+  s.open=(id,run=s.run)=>bindEditor({path:projectPath,session:id},run,async()=>({...s.files}))
+  return s
+}
+test('本机只绑定同一路径和窗口，选区外不定位，回查成功只移动视野和选区',async()=>{
+  const s=desktopLink()
+  const link=await s.open()
+  const read=await link.dispatch({action:'read'})
+  assert.equal(read.selection.pads.length,2)
+  assert.ok(!JSON.stringify(read).includes(path))
+  const opt={action:'locate',id:read.id,key:options().board.pads[0].key}
+  await assert.rejects(link.dispatch({...opt,key:options().board.pads[1].key}),/仅能定位/)
+  assert.deepEqual(s.actions,[])
+  const back=await link.dispatch(opt)
+  assert.equal(back.selected,true)
+  assert.equal(back.ref,'TP1')
+  assert.deepEqual(s.actions,[['navigate',100,-200],['clear'],['select','c1']])
+  assert.ok(s.calls.every(m=>['doctor','session','invoke'].includes(m)))
+  const second=await link.dispatch({action:'read'})
+  assert.notEqual(second.id,read.id)
+  await assert.rejects(link.dispatch(opt),/重新读取/)
+})
+test('磁盘、标签页、工程或会话变更后，旧的选区不能带动编辑器',async()=>{
+  for(const change of [
+    t=>{t.files.id='changed'},t=>{t.files.pcbPath='D:/other.epcb2'},t=>{t.sessions[0].renderId++},
+    t=>{t.sessions[0].headless=true},t=>{t.document.tabId='other'},
+    t=>{t.document.parentProjectUuid=t.pcb.parentProjectUuid='other'},
+    t=>{t.sessions[0].mode='OFFLINE'},t=>{t.sessions[0].origin='cli'},t=>{t.pin.Net='OTHER'}
+  ]){
+    const s=desktopLink()
+    const link=await s.open(session)
+    const read=await link.dispatch({action:'read'})
+    change(s)
+    await assert.rejects(link.dispatch({action:'locate',id:read.id,key:options().board.pads[0].key}))
+    assert.deepEqual(s.actions,[])
+  }
+  const s=desktopLink()
+  s.sessions.push({...s.sessions[0],sessionId:'other'})
+  await assert.rejects(s.open(),/多个会话/)
+  assert.ok((await s.open(session)).name)
+})
+test('联动期间拒绝重入，桌面命令若超时则不代用户重试',async()=>{
+  const s=desktopLink()
+  const link=await s.open(session,a=>a[0]==='invoke'?{ok:false,error:{code:'REQUEST_TIMEOUT',message:'超时'}}:s.run(a))
+  const first=link.dispatch({action:'read'})
+  await assert.rejects(link.dispatch({action:'read'}),/上一步/)
+  await assert.rejects(first,/超时/)
+  const calls=s.calls.length
+  await assert.rejects(link.dispatch({action:'read'}),/重新建立/)
+  assert.equal(s.calls.length,calls)
+})
+
+test('定位截图和第二次读取过程中有取消、切页或移位，不给出成功回执',async()=>{
+  for(const change of [
+    s=>{s.onReadPins=()=>{s.selected=[]}},
+    s=>{s.onPreview=()=>{s.selected=['c2']}},
+    s=>{s.onPreview=()=>{s.document.tabId='different'}},
+    s=>{s.onPreview=()=>{s.pin.X++}},
+    s=>{s.eda.dmt_EditorControl.getCurrentRenderedAreaImage=async()=>undefined}
+  ]){
+    const s=mock()
+    change(s)
+    await assert.rejects(locatePad({...options(),select:true,preview:true},s.run))
+  }
+})
+test('联动读入与定位均允许真实空网，拒绝超过定位阈值的偏移，默认只取可见会话',async()=>{
+  const s=desktopLink()
+  s.files.board.pads[0].net=''
+  s.pin.Net=null
+  const link=await s.open()
+  const data=await link.dispatch({action:'read'})
+  const point=await link.dispatch({action:'locate',id:data.id,key:s.files.board.pads[0].key})
+  assert.ok(point.selected&&point.image.startsWith('iVBORw0KGgo'))
+  s.pin.X+=.0005/.0254
+  await assert.rejects(link.dispatch({action:'read'}),/错位/)
+  const t=desktopLink()
+  t.sessions[0].headless=true
+  await assert.rejects(t.open(),/专业版/)
+  assert.ok(await t.open(session))
+})
+
+test('双击启动限于一个可见本地工程，未打开或多个工程时不读文件',async()=>{
+  const s=desktopLink()
+  let opened=0
+  const go=(opts={})=>bindEditor({current:true,...opts},s.run,async path=>{
+    opened++
+    assert.equal(path,s.sessions[0].path)
+    return s.files
+  })
+  s.sessions[0].headless=true
+  await assert.rejects(go(),/一份本地/)
+  s.sessions[0].headless=false
+  s.sessions.push({...s.sessions[0],sessionId:'extra',path:'D:/other.eprj3'})
+  await assert.rejects(go(),/一份本地/)
+  await assert.rejects(go({session:'extra'}),/混用/)
+  assert.equal(opened,0)
+  s.sessions[1].headless=true
+  assert.equal((await go()).name,pcb.name)
+  assert.equal(opened,1)
 })

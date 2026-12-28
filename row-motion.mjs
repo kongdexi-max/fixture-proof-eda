@@ -18,13 +18,14 @@ export function couplingAt(rows,reversed,progress) {
   const blend=ease(0,.16)-ease(.86,1)
   const lift=ease(.16,.36)-ease(.66,.83)
   const travel=ease(.36,.66)
+  const coupled=progress<=.16?!reversed:progress<.83?null:reversed
   // Orange always carries instrument channels 1–20. The moving connectors
   // clear the tips before changing row and are separated while passing.
   const places=[0,1].map(i=>{
     const from=rows[reversed?i:1-i],to=rows[reversed?1-i:i]
     return {y:from+(to-from)*travel,z:7.62+(i?2.6:9)*lift}
   })
-  return {blend,places}
+  return {blend,places,coupled}
 }
 
 export function withCouplers(hull,layout) {

@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('.',import.meta.url))
 const read=name=>readFile(new URL(name,import.meta.url),'utf8')
 const [{outputFiles},template,css,icon]=await Promise.all([
-  build({absWorkingDir:root,entryPoints:['app.mjs'],minify:true,platform:'browser',
+  build({absWorkingDir:root,entryPoints:['app.mjs'],minify:true,platform:'browser',loader:{'.png':'dataurl'},
     target:['chrome111','firefox115','safari17'],format:'iife',legalComments:'inline',bundle:true,write:false}),
   read('desk.html'),read('desk.css'),read('probe.svg')
 ])
