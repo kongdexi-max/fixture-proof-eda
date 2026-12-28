@@ -1051,13 +1051,28 @@ reduced.addEventListener('change',()=>{if(reduced.matches)bench?.clearSwap()})
 const film=$('#film')
 if(film){
   const player=film.querySelector('video')
-  $('#watch').addEventListener('click',()=>{
-    film.showModal()
-    if(player.ended)player.currentTime=0
+  const clips=Array.from(film.querySelectorAll('[data-clip]'))
+  function screen(clip){
+    for(const c of clips)c.setAttribute('aria-pressed',String(c===clip))
+    const file=clip.dataset.file
+    if(player.getAttribute('src')!==file){
+      player.pause()
+      player.src=file
+      player.setAttribute('aria-label','先验夹具 · '+clip.textContent+'，含中文字幕')
+      film.querySelector('a').href=file
+    }else if(player.ended)player.currentTime=0
     player.play().catch(()=>{if(film.open && player.error)toast('无法播放，请试试单独打开。')})
+  }
+  for(const clip of clips)clip.addEventListener('click',()=>screen(clip))
+  $('#watch').addEventListener('click',()=>{
+    const id=mode==='four'?'quick':mode==='forty'?'film':'proof'
+    const clip=clips.find(c=>c.dataset.clip===id)??clips[0]
+    film.showModal()
+    clip.focus({preventScroll:true})
+    screen(clip)
   })
-  film.querySelector('button').addEventListener('click',()=>film.close())
-  film.addEventListener('close',()=>player.pause())
+  $('#closeFilm').addEventListener('click',()=>film.close())
+  film.addEventListener('close',()=>{if(!film.open)player.pause()})
   film.addEventListener('click',e=>{
     if(e.target!==film)return
     const r=film.getBoundingClientRect()

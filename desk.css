@@ -194,17 +194,33 @@ body.project .lead{font-size:17px}
 
 #watch{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;min-height:42px;font-size:16px}
 #watch:hover,#film a:hover{color:var(--red)}
-#film{width:min(94vw,1350px,calc((93svh - 64px)*16/9));max-height:94svh}
+#film{width:min(94vw,1350px,calc((93svh - 64px)*16/9));max-height:94svh;container-type:inline-size}
 #film::backdrop{background:#181a19a8;backdrop-filter:blur(8px)}
 #film>div{display:flex;align-items:center;gap:20px;height:62px;padding:0 16px 0 25px;border-bottom:1px solid var(--line)}
-#film strong{font-size:19px}
+#film .clips{display:flex;align-self:stretch;gap:clamp(14px,3vw,36px);margin-right:auto}
+#film .clips button{font-size:17px;white-space:nowrap;border-bottom:3px solid transparent;padding-top:3px}
+#film .clips button:is(:hover,[aria-pressed=true]){color:var(--red)}
+#film .clips button[aria-pressed=true]{border-color:currentColor}
+#film .clips button:focus-visible{outline-offset:-3px}
 #film a{margin-left:auto;font-size:16px;font-weight:550}
-#film button{width:40px;height:40px;border-radius:50%;background:var(--sand);line-height:1;font-size:27px;font-weight:400}
+#closeFilm{flex:none;width:40px;height:40px;border-radius:50%;background:var(--sand);line-height:1;font-size:27px;font-weight:400}
 #film video{display:block;width:100%;aspect-ratio:16/9;background:var(--paper)}
 @media(max-width:834px),(max-width:400px){#watch span{display:none}}
 @media(min-width:401px) and (max-width:740px){#watch span{display:inline}}
-@media(max-width:480px){#film>div{padding:0 10px 0 15px;gap:8px}#film strong{font-size:17px}#film a{font-size:15px}.resources{gap:9px}}
-@media(max-width:360px){.cap .brand{font-size:20px;gap:6px}.cap .open{padding:0 9px}#film a{display:none}}
+@media(max-width:480px){#film>div{padding:0 10px 0 15px;gap:8px}.resources{gap:9px}}
+@media(max-width:360px){.cap .brand{font-size:20px;gap:6px}.cap .open{padding:0 9px}}
+@container (width < 530px){
+ #film>div{padding:0 10px 0 15px;gap:8px;height:54px}
+ #film .clips{gap:16px}
+ #film .clips button{font-size:16px}
+ #film a{display:none}
+}
+@container (width < 368px){
+ #film>div{padding:0 7px 0 11px;gap:4px}
+ #film .clips{gap:10px}
+ #film .clips button{font-size:15px;word-spacing:-2px}
+ #closeFilm{width:34px;height:34px}
+}
 
 #pickPriority{border:0;display:flex;flex-wrap:wrap;gap:12px 21px;margin:22px 0 0;padding:0}
 #pickPriority legend{margin-bottom:9px;font-size:17px;font-weight:600}
@@ -283,3 +299,36 @@ body.project .lead{font-size:17px}
 .located figcaption{text-align:center;color:var(--dim);font-size:16px;margin-top:12px}
 .located .minor{margin-top:14px}
 @media(max-width:740px){.located{grid-template-columns:1fr}.located figure{grid-row:1}#detail .located h2{font-size:28px}.located dl{margin:9px 0}.located img{max-height:35svh}}
+
+#modal:has(#caseReview){width:min(850px,95vw);max-height:94svh}
+#modal:has(#caseReview) .dialoginside{padding:clamp(23px,3vw,38px)}
+#caseReview h2{margin-bottom:12px}
+#caseReview p{line-height:1.58}
+.losspick,.choicehead,.miniboards{display:flex;align-items:center}
+.losspick{gap:8px;margin:20px 0;flex-wrap:wrap}
+.losspick b{margin-right:12px;font-size:17px}
+.losspick button{font-size:16px;min-width:62px;min-height:39px;border:1px solid var(--line);border-radius:24px}
+.losspick button:hover{border-color:var(--ink)}
+.losspick button[aria-pressed=true]{color:white;background:var(--red);border-color:var(--red)}
+.casesides{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);padding:19px 0;line-height:1.45;text-align:center;font-size:16px}
+.casesides section{padding:0 14px}
+.casesides section+section{border-left:1px solid var(--line)}
+.choicehead{gap:10px;justify-content:center;font-size:18px}
+.miniboards{gap:12px;justify-content:center;margin:12px auto}
+.miniboards>div{width:min(44%,137px);white-space:nowrap}
+.miniboards svg{display:block;width:100%;background:linear-gradient(130deg,#176954,#164737);border-radius:8px;box-shadow:0 3px #90751e,0 5px 9px #26230c1c;margin-bottom:10px}
+.casesides strong{font-size:23px;line-height:1.55;display:block}
+#caseReview summary{cursor:pointer;font-size:17px;padding-block:5px;font-weight:600;color:var(--green)}
+@media(max-width:700px){
+ #modal:has(#caseReview) .dialoginside{padding:24px 17px}
+ #caseReview p{font-size:16px}
+ .casesides{grid-template-columns:1fr;gap:15px;padding:16px 0}
+ .casesides section{padding:0}
+ .casesides section+section{border-top:1px solid var(--line);border-left:none;padding-top:15px}
+ .losspick{gap:5px;margin:13px auto}
+ .losspick button{flex:1;min-width:45px;min-height:39px}
+ .losspick b{width:100%}
+ .miniboards>div{width:min(45%,123px)}
+ .choicehead{font-size:17px}
+ .casesides strong{font-size:20px}
+}

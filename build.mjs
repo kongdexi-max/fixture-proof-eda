@@ -1,12 +1,15 @@
 import {build} from 'esbuild'
+import {publicCase} from './case-replay.mjs'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('.',import.meta.url))
 const read=name=>readFile(new URL(name,import.meta.url),'utf8')
+const published=publicCase((await read('workorder-mimo.jsonl')).trim().split('\n').map(JSON.parse))
 const [{outputFiles},template,css,icon]=await Promise.all([
   build({absWorkingDir:root,entryPoints:['app.mjs'],minify:true,platform:'browser',loader:{'.png':'dataurl'},
+    define:{__PUBLIC_W01__:JSON.stringify(published)},
     target:['chrome111','firefox115','safari17'],format:'iife',legalComments:'inline',bundle:true,write:false}),
   read('desk.html'),read('desk.css'),read('probe.svg')
 ])
@@ -29,18 +32,28 @@ if(!web.includes(tag)||web.includes('<script>'))throw Error('静态入口脚本�
 await mkdir(new URL('dist/site/',import.meta.url),{recursive:true})
 // The movie is opt-in for the hosted version only. Offline builds never
 // fetch a remote asset. No recording or voice model is bundled with the source.
-if(process.argv.includes('--film')){
-  const path=process.argv[process.argv.indexOf('--film')+1]
-  if(!/\.mp4$/i.test(path||''))throw Error('--film 需要演示片 MP4 路径')
+const clips=[]
+for(const [id,label] of [['quick','入门 30 秒'],['film','换排 48 秒'],['proof','复核 2 分钟']]){
+  const flag='--'+id
+  if(!process.argv.includes(flag))continue
+  const path=process.argv[process.argv.indexOf(flag)+1]
+  if(!/\.mp4$/i.test(path||''))throw Error(flag+' 需要演示片 MP4 路径')
   const movie=await readFile(path)
   if(movie.toString('ascii',4,8)!=='ftyp')throw Error('演示片容器不符')
   const file='eda-'+createHash('sha256').update(movie).digest('hex').slice(0,16)+'.mp4'
   await writeFile(new URL('dist/site/'+file,import.meta.url),movie)
+  clips.push({id,label,file})
+  console.log('dist/site/'+file)
+}
+if(clips.length){
+  const menu=clips.map(({id,file,label})=>
+    '<button type="button" data-clip="'+id+'" data-file="'+file+'" aria-pressed="false">'+label+'</button>').join('')
   web=web.replace('<!--film-button-->',
     '<button id="watch" type="button" aria-label="播放演示片" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M10 7.5 17 12 10 16.5Z" fill="white"/></svg><span>看演示</span></button>')
     .replace('<!--screening-->',
-    '<dialog id="film" aria-labelledby="filmTitle"><div><strong id="filmTitle">谁来检查测试机？</strong><a href="'+file+'" target="_blank" rel="noopener">单独打开 ↗</a><button type="button" aria-label="关闭视频">×</button></div><video controls playsinline preload="none" aria-label="先验夹具接线模拟，含中文字幕" src="'+file+'"></video></dialog>')
-  console.log('dist/site/'+file)
+    '<dialog id="film" aria-label="先验夹具视频演示"><div><div class="clips" role="group" aria-label="选择演示片">'+menu+
+    '</div><a target="_blank" rel="noopener noreferrer">单独打开 ↗</a><button type="button" id="closeFilm" aria-label="关闭视频">×</button></div>'+
+    '<video controls playsinline preload="none"></video></dialog>')
 }
 await writeFile(new URL('dist/site/'+asset,import.meta.url),bundle)
 await writeFile(new URL('dist/site/eda.html',import.meta.url),web)

@@ -2,6 +2,7 @@ import goodView from './control-good.png'
 import blindView from './control-blind.png'
 import gapView from './control-gap.png'
 import {replayControls} from './control-replay.mjs'
+import {replayExample} from './case-replay.mjs'
 import {remapPairs} from './mirror.mjs'
 
 const photos={good:goodView,blind:blindView,gap:gapView}
@@ -65,6 +66,7 @@ export function showComparison(root,scope,op='intro'){
       '<svg width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4m-4-4 4 4-4 4M3 17h4c1 0 2-1 3-2m4-6c1-1 2-2 3-2h4m-4-4 4 4-4 4"/></svg></button></div>'+
     '<div class="sidebyside">'+side('good')+side('blind')+'</div>'+
     '<div class="proofend"><button type="button" class="plain" data-act="proof:gap">如果铜线真的断了呢？ ↗</button>'+
+    '<button type="button" class="plain" data-act="proof:ai">AI 多选了一块板，值吗？ ↗</button>'+
     '<div class="actions"><button type="button" class="plain" data-act="proof:record">看检查记录 ↗</button>'+
     '<button type="button" class="minor" data-act="proof:export">下载三份对照工程</button></div></div>'
   scope.textContent=first?'嘉立创 EDA 画布局部 · 通断读数为模拟值。':'点击电路图查看嘉立创原始画布。通断读数为模拟值。'
@@ -73,6 +75,7 @@ export function showComparison(root,scope,op='intro'){
 export function handleProof(key,root,scope,show,saveZip){
   if(!data||!document.body.classList.contains('compare'))return
   const {results,entries,version}=data
+  if(key==='ai')return showExample(show)
   if(key==='export')return saveZip('先验夹具-三组对照',entries)
   if(!first&&(key==='good'||key==='blind'))key='photo-'+key
   if(key.startsWith('photo-')&&Object.hasOwn(photos,key.slice(6))){
@@ -103,4 +106,63 @@ export function handleProof(key,root,scope,show,saveZip){
   const keyboard=document.activeElement?.matches(':focus-visible')
   showComparison(root,scope,key)
   if(keyboard)root.querySelector('[data-act="proof:'+key+'"]')?.focus({preventScroll:true})
+}
+
+// One shape per independently generated board. Red rings mark the simulated
+// contact fault, not a cut in the copper. Labels are the original pin numbers.
+function miniature(pairs,missing){
+  const at=[null,[28,24],[106,24],[28,78],[106,78]]
+  const track=pairs.map(([a,b])=>'<path d="M'+at[a].join(' ')+' L'+at[b].join(' ')+'" stroke="#ffd073" stroke-width="6"/>').join('')
+  const pins=at.slice(1).map(([x,y],i)=>{
+    const mark=missing===i+1
+    return '<g transform="translate('+x+' '+y+')">'+
+      (mark?'<circle r="19" fill="none" stroke="#ffa48a" stroke-width="3"/>':'')+
+      '<circle r="14" fill="'+(mark?'#cc380b':'#fae4a5')+'"/>'+
+      '<text text-anchor="middle" y="6.6" font-size="19" font-weight="700" fill="'+(mark?'white':'#15362a')+'">'+(i+1)+'</text></g>'
+  }).join('')
+  return '<svg role="img" aria-label="连接 '+format(pairs)+'" viewBox="0 0 134 102">'+track+pins+'</svg>'
+}
+
+function exampleSide(title,plan,missing){
+  const {readings,count,possibleMissing}=plan.scenarios.find(c=>c.missing===missing)
+  const options=possibleMissing.filter(n=>n!==null).join('、')
+  const info=count==='1'?(missing===null?'针序正确，全部接触':'只有 '+missing+' 号针失联'):
+    possibleMissing.includes(null)?'全接触或 '+options.replace('、',' 或 ')+' 号针失联':options.replace('、',' 或 ')+' 号失联，3、4 也可能接反'
+  return '<section><div class="choicehead">'+title+'<b>'+plan.rounds.length+' 块板</b></div>'+
+    '<div class="miniboards">'+plan.rounds.map((pairs,i)=>
+    '<div>'+miniature(pairs,missing)+'<span>'+(readings[i].length?'读到 '+format(readings[i]):'没有导通')+'</span></div>').join('')+
+    '</div><strong class="'+(count==='1'?'ok':'bad')+'">'+count+' 种解释</strong><span>'+info+'</span></section>'
+}
+
+async function showExample(show){
+  const record=__PUBLIC_W01__
+  show('<p id="caseBusy">正在用四针样板复算这份公开工单…</p>')
+  const busy=document.getElementById('caseBusy')
+  const active=()=>busy.isConnected && busy.closest('dialog')?.open
+  let result
+  try{result=await replayExample(record)}
+  catch(e){if(active())busy.textContent=e.message;return}
+  if(!active())return
+  const choices=[null,1,2,3,4]
+  show('<div id="caseReview"><h2>AI 多选了一块板，值吗？</h2>'+
+    '<p>我说「每换一次板都得重新定位，少换板更重要。」<br>MiMo V2.6 Flash 却优先查失联。接触良好时，两种方案都能查出 3、4 号接反。</p>'+
+    '<div class="losspick" role="group" aria-label="选择一根针模拟失联"><b>模拟失联</b>'+
+    choices.map(n=>'<button type="button">'+(n===null?'无':n+' 号')+'</button>').join('')+'</div>'+
+    '<div class="casesides" aria-live="polite" aria-atomic="true"></div>'+
+    '<p>假设 1、2 号线已核准。每次让一根针持续失联，四个位置里，一块板能找准 <b>'+
+    result.requested.lossSolved+'</b> 个，两块板能找准 <b>'+result.proposed.lossSolved+'</b> 个。</p>'+
+    '<details><summary>查看 W01 公开记录和模型答复</summary><p>这条答复来自公开记录。网页在本机复算两套接法和模拟读数，不调用模型，也不读取你的工程。</p>'+
+    '<pre></pre><pre></pre><a target="_blank" rel="noopener noreferrer" href="https://github.com/kongdexi-max/fixture-proof-eda/blob/main/WORKORDER-RUN.md">查阅全部 24 条工单记录 ↗</a></details></div>')
+  const review=document.getElementById('caseReview')
+  const fields=review.querySelectorAll('pre')
+  fields[0].textContent=record.prompt
+  fields[1].textContent=record.raw
+  const buttons=review.querySelectorAll('button')
+  const display=missing=>{
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===missing)))
+    review.querySelector('.casesides').innerHTML=exampleSide('按原话',result.requested,missing)+
+      exampleSide('按 AI 建议',result.proposed,missing)
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>display(choices[i])))
+  display(3)
 }

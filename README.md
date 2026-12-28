@@ -1,10 +1,12 @@
 # 先验夹具 · 嘉立创 EDA 自检板设计与漏检验证工具
 
-[打开四针演示](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#four)　·　[对比两块都过了 DRC 的板](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#compare)　·　[动手换两排插头](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#forty)　·　[看 48 秒短片](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-e0d1963030fb0f76.mp4)　·　[核对自己的工程](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#project)
+[打开四针演示](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#four)　·　[工程对照与 AI 复算](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#compare)　·　[动手换两排插头](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#forty)　·　[核对自己的工程](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#project)
+
+[30 秒看懂错板为什么能过关](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-39e7187fd162a9bf.mp4)　·　[48 秒看四十针换排](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-e0d1963030fb0f76.mp4)　·　[2 分钟看嘉立创工程复核](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-50a4802263569a68.mp4)
 
 **电路板接错了，测试机却说合格。** 如果测试机的线恰巧也接反了，两处错误会互相抵消。先验夹具从嘉立创 EDA 专业版工程读取焊盘，配合实物针表，设计一套接法已知的自检板，先把测试机的线查清楚。
 
-## 30 秒看懂漏检
+## 自己试一次漏检
 
 1. 在「40 针挑战」点「把两排对调」。两轮原本能发现 780 种单对互换，40 根同时接反却一对都没少。
 2. 点「省掉 5–6」，切换正常线序和两排对调。盯住下方仪表，断开的通道从 5–6 移到 35–36。点模型上的 5 号针，可以追到原板 TP5.1 和文件行号。
@@ -13,6 +15,8 @@
 这是**理想通断模拟**。取下产品、断电，三维插头只演示测试线的去向。每轮要求完整双向扫描，针序固定，最多一根物理针持续失联。没做实物测量，不能据此判断接触电阻、间歇故障或生产良率。
 
 举个四针的例子。上排 1、2 已经独立核准，怀疑下排 3、4 接反。用导线把 3 和 4 接起来，无论线序对错，仪表都只会报 3 和 4 相通。把导线改接 1 和 3，仪表却报 1 和 4 相通，这才有证据回查接线。
+
+在「工程对照」点「AI 多选了一块板，值吗？」。同一条[模型答复](WORKORDER-RUN.md)，按操作员原话和按模型建议分别设计，再让一根针失联，看少做一块板要付出什么代价。无需密钥，不调用外部模型。
 
 ## 在本机做一次
 
@@ -24,7 +28,7 @@ npm run build
 npm start
 ```
 
-浏览器打开 [本地工作台](http://127.0.0.1:4173/) 或直接双击 `dist/index.html`。Windows 下若 PowerShell 限制脚本，可用 `npm.cmd`。选择同一工程的 `.eprj3` 和 `pcb` 目录里的 `.epcb2`，核对接触面和可用针位，再按实物针序排列。源文件在浏览器本地处理。可选的视频只在托管页面播放，构建时用 `node build.mjs --film 文件.mp4` 指定，离线版不请求它。
+浏览器打开 [本地工作台](http://127.0.0.1:4173/) 或直接双击 `dist/index.html`。Windows 下若 PowerShell 限制脚本，可用 `npm.cmd`。选择同一工程的 `.eprj3` 和 `pcb` 目录里的 `.epcb2`，核对接触面和可用针位，再按实物针序排列。源文件在浏览器本地处理。托管页点「看演示」才加载视频。离线 HTML 不请求它们。自建网站时，`node build.mjs --quick 入门.mp4 --film 换排.mp4 --proof 复核.mp4` 可选任意一段或多段，视频文件另备。
 
 **从嘉立创点进来**　完成上面的构建，另在专业版中打开一份已保存的本地文件夹工程，进入 PCB 选中完整器件。双击 `start-local.cmd`，点「读取嘉立创选区」，核准针表和接触面。点三维探针，再点「在嘉立创定位」，就能回查原板上的那一脚。定位会移动视野并替换选区。详见[本机联动与副本验收](EDITOR.md)。
 
