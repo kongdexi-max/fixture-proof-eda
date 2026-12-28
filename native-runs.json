@@ -1,0 +1,2094 @@
+{
+  "note": "嘉立创 EDA 专业版 Windows，自绘样板副本逐轮回读。未接测试仪。pinsMm 单位为 mm，linesMil 单位为 mil。",
+  "runs": [
+    {
+      "planId": "c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458",
+      "originalsUnchanged": true,
+      "rounds": [
+        {
+          "name": "FP_C11AECA9_A",
+          "uuid": "311195ecb769d23e",
+          "version": "4.1.140.8cc86230",
+          "padCount": 4,
+          "inventoryCount": 4,
+          "lineCount": 1,
+          "pairs": [
+            [
+              1,
+              3
+            ]
+          ],
+          "projectHash": "6d010cd712da9b83460d1c99f35f2f03cc253f18e807072a818d7c52b5af3519",
+          "pcbHash": "7b5257500b3d97e6f61a26644f96ea31ed47696dfe65d74d9aeb26d102f7ba42",
+          "native": {
+            "ok": true,
+            "error": 0,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "REF_UNVERIFIABLE": 1
+            },
+            "uuid": "311195ecb769d23e",
+            "records": 52,
+            "problems": [
+              {
+                "line": 17,
+                "code": "REF_UNVERIFIABLE",
+                "severity": "info"
+              }
+            ],
+            "sha256": "7b5257500b3d97e6f61a26644f96ea31ed47696dfe65d74d9aeb26d102f7ba42"
+          },
+          "drc": {
+            "state": "passed",
+            "totalCount": 0,
+            "failedItems": 0,
+            "checkedAt": 1798433717865,
+            "groups": [
+              {
+                "name": "Clearance Error",
+                "count": 0
+              },
+              {
+                "name": "Clearance Error in the same footprint",
+                "count": 0
+              },
+              {
+                "name": "Physical Error",
+                "count": 0
+              },
+              {
+                "name": "Differential Pair Error",
+                "count": 0
+              },
+              {
+                "name": "Connection Error",
+                "count": 0
+              },
+              {
+                "name": "Netlist Error",
+                "count": 0
+              },
+              {
+                "name": "Panel Interference",
+                "count": 0
+              },
+              {
+                "name": "Creepage Error",
+                "count": 0
+              }
+            ],
+            "violations": []
+          },
+          "pinsMm": [
+            {
+              "ownerId": "d2a109900f3b0c08",
+              "padId": "d2a109900f3b0c085f43741aa2d46efc",
+              "ref": "TP1",
+              "pin": "1",
+              "net": "PAIR_1_3",
+              "x": 7.62,
+              "y": -6.984999999999999,
+              "side": "top"
+            },
+            {
+              "ownerId": "9a7e9db050700624",
+              "padId": "9a7e9db0507006245f43741aa2d46efc",
+              "ref": "TP2",
+              "pin": "1",
+              "net": "OPEN_2",
+              "x": 22.86,
+              "y": -6.984999999999999,
+              "side": "top"
+            },
+            {
+              "ownerId": "5a2a372898d398ad",
+              "padId": "5a2a372898d398ad5f43741aa2d46efc",
+              "ref": "TP3",
+              "pin": "1",
+              "net": "PAIR_1_3",
+              "x": 7.62,
+              "y": -15.875,
+              "side": "top"
+            },
+            {
+              "ownerId": "b38cc3c221211190",
+              "padId": "b38cc3c2212111905f43741aa2d46efc",
+              "ref": "TP4",
+              "pin": "1",
+              "net": "OPEN_4",
+              "x": 22.86,
+              "y": -15.875,
+              "side": "top"
+            }
+          ],
+          "linesMil": [
+            {
+              "net": "PAIR_1_3",
+              "layer": 1,
+              "width": 12,
+              "startX": 300,
+              "startY": -275,
+              "endX": 300,
+              "endY": -625
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "planId": "ce6d9b15ec1b54a82f30e8138c319834b6910819f6ff4bffe102c4495d4286c6",
+      "originalsUnchanged": true,
+      "rounds": [
+        {
+          "name": "FP_CE6D9B15_A",
+          "uuid": "2ce848344374dfce",
+          "version": "4.1.140.8cc86230",
+          "padCount": 40,
+          "inventoryCount": 40,
+          "lineCount": 19,
+          "pairs": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              13,
+              14
+            ],
+            [
+              15,
+              16
+            ],
+            [
+              17,
+              18
+            ],
+            [
+              19,
+              20
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              29,
+              30
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              33,
+              34
+            ],
+            [
+              35,
+              36
+            ],
+            [
+              37,
+              38
+            ],
+            [
+              39,
+              40
+            ]
+          ],
+          "projectHash": "0be1333edfdb7102b6b8a38991df45c633230e41bef2d545a37fb9dff486732a",
+          "pcbHash": "cb81038a53c36062804fc93f32d118d53d2dd0bebce426d81b31d8987fc619b3",
+          "native": {
+            "ok": true,
+            "error": 0,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "REF_UNVERIFIABLE": 1
+            },
+            "uuid": "2ce848344374dfce",
+            "records": 232,
+            "problems": [
+              {
+                "line": 17,
+                "code": "REF_UNVERIFIABLE",
+                "severity": "info"
+              }
+            ],
+            "sha256": "cb81038a53c36062804fc93f32d118d53d2dd0bebce426d81b31d8987fc619b3"
+          },
+          "drc": {
+            "state": "passed",
+            "totalCount": 0,
+            "failedItems": 0,
+            "checkedAt": 1798433742417,
+            "groups": [
+              {
+                "name": "Clearance Error",
+                "count": 0
+              },
+              {
+                "name": "Clearance Error in the same footprint",
+                "count": 0
+              },
+              {
+                "name": "Physical Error",
+                "count": 0
+              },
+              {
+                "name": "Differential Pair Error",
+                "count": 0
+              },
+              {
+                "name": "Connection Error",
+                "count": 0
+              },
+              {
+                "name": "Netlist Error",
+                "count": 0
+              },
+              {
+                "name": "Panel Interference",
+                "count": 0
+              },
+              {
+                "name": "Creepage Error",
+                "count": 0
+              }
+            ],
+            "violations": []
+          },
+          "pinsMm": [
+            {
+              "ownerId": "abf75e79ae2e5479",
+              "padId": "abf75e79ae2e5479459b67c6219fd947",
+              "ref": "TP1",
+              "pin": "1",
+              "net": "PAIR_1_2",
+              "x": 0,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "4ec189fa3c713ef0",
+              "padId": "4ec189fa3c713ef0459b67c6219fd947",
+              "ref": "TP2",
+              "pin": "1",
+              "net": "PAIR_1_2",
+              "x": 2.54,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "37df45a042d3b47d",
+              "padId": "37df45a042d3b47d459b67c6219fd947",
+              "ref": "TP3",
+              "pin": "1",
+              "net": "PAIR_3_4",
+              "x": 5.08,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "7948198c19c1d589",
+              "padId": "7948198c19c1d589459b67c6219fd947",
+              "ref": "TP4",
+              "pin": "1",
+              "net": "PAIR_3_4",
+              "x": 7.62,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "7502909d11f97b2f",
+              "padId": "7502909d11f97b2f459b67c6219fd947",
+              "ref": "TP5",
+              "pin": "1",
+              "net": "OPEN_5",
+              "x": 10.16,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "777beae0cc08d59a",
+              "padId": "777beae0cc08d59a459b67c6219fd947",
+              "ref": "TP6",
+              "pin": "1",
+              "net": "OPEN_6",
+              "x": 12.7,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "5fa36b5de55aad46",
+              "padId": "5fa36b5de55aad46459b67c6219fd947",
+              "ref": "TP7",
+              "pin": "1",
+              "net": "PAIR_7_8",
+              "x": 15.24,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "b045b875c21ee7bf",
+              "padId": "b045b875c21ee7bf459b67c6219fd947",
+              "ref": "TP8",
+              "pin": "1",
+              "net": "PAIR_7_8",
+              "x": 17.779999999999998,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "e3aedd783f63116b",
+              "padId": "e3aedd783f63116b459b67c6219fd947",
+              "ref": "TP9",
+              "pin": "1",
+              "net": "PAIR_9_10",
+              "x": 20.32,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "077dac2e53456f01",
+              "padId": "077dac2e53456f01459b67c6219fd947",
+              "ref": "TP10",
+              "pin": "1",
+              "net": "PAIR_9_10",
+              "x": 22.86,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "55afe1ded638712b",
+              "padId": "55afe1ded638712b459b67c6219fd947",
+              "ref": "TP11",
+              "pin": "1",
+              "net": "PAIR_11_12",
+              "x": 25.4,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "4f9aaec22bed3fda",
+              "padId": "4f9aaec22bed3fda459b67c6219fd947",
+              "ref": "TP12",
+              "pin": "1",
+              "net": "PAIR_11_12",
+              "x": 27.939999999999998,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "57f835e4154aa7f6",
+              "padId": "57f835e4154aa7f6459b67c6219fd947",
+              "ref": "TP13",
+              "pin": "1",
+              "net": "PAIR_13_14",
+              "x": 30.48,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "60e45c15e37f6fc8",
+              "padId": "60e45c15e37f6fc8459b67c6219fd947",
+              "ref": "TP14",
+              "pin": "1",
+              "net": "PAIR_13_14",
+              "x": 33.019999999999996,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "1b5b93f0b367e7e3",
+              "padId": "1b5b93f0b367e7e3459b67c6219fd947",
+              "ref": "TP15",
+              "pin": "1",
+              "net": "PAIR_15_16",
+              "x": 35.559999999999995,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "ff493e07b9217df0",
+              "padId": "ff493e07b9217df0459b67c6219fd947",
+              "ref": "TP16",
+              "pin": "1",
+              "net": "PAIR_15_16",
+              "x": 38.1,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "dd33354186725f5f",
+              "padId": "dd33354186725f5f459b67c6219fd947",
+              "ref": "TP17",
+              "pin": "1",
+              "net": "PAIR_17_18",
+              "x": 40.64,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "8e85043becdf9697",
+              "padId": "8e85043becdf9697459b67c6219fd947",
+              "ref": "TP18",
+              "pin": "1",
+              "net": "PAIR_17_18",
+              "x": 43.18,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "fee776b276ce2295",
+              "padId": "fee776b276ce2295459b67c6219fd947",
+              "ref": "TP19",
+              "pin": "1",
+              "net": "PAIR_19_20",
+              "x": 45.72,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "af7b28d2e0df78c2",
+              "padId": "af7b28d2e0df78c2459b67c6219fd947",
+              "ref": "TP20",
+              "pin": "1",
+              "net": "PAIR_19_20",
+              "x": 48.26,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "044dd98b1923a211",
+              "padId": "044dd98b1923a211459b67c6219fd947",
+              "ref": "TP21",
+              "pin": "1",
+              "net": "PAIR_21_22",
+              "x": 48.26,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "0e10c60daaa49c3f",
+              "padId": "0e10c60daaa49c3f459b67c6219fd947",
+              "ref": "TP22",
+              "pin": "1",
+              "net": "PAIR_21_22",
+              "x": 45.72,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "a7b2426c6de4d42e",
+              "padId": "a7b2426c6de4d42e459b67c6219fd947",
+              "ref": "TP23",
+              "pin": "1",
+              "net": "PAIR_23_24",
+              "x": 43.18,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "b5b5bc6b4359ce9f",
+              "padId": "b5b5bc6b4359ce9f459b67c6219fd947",
+              "ref": "TP24",
+              "pin": "1",
+              "net": "PAIR_23_24",
+              "x": 40.64,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "67040b9fcd3296f9",
+              "padId": "67040b9fcd3296f9459b67c6219fd947",
+              "ref": "TP25",
+              "pin": "1",
+              "net": "PAIR_25_26",
+              "x": 38.1,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "7009fd7ede3dfd1d",
+              "padId": "7009fd7ede3dfd1d459b67c6219fd947",
+              "ref": "TP26",
+              "pin": "1",
+              "net": "PAIR_25_26",
+              "x": 35.559999999999995,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "61889debf423c7e0",
+              "padId": "61889debf423c7e0459b67c6219fd947",
+              "ref": "TP27",
+              "pin": "1",
+              "net": "PAIR_27_28",
+              "x": 33.019999999999996,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "0273b10625997a2e",
+              "padId": "0273b10625997a2e459b67c6219fd947",
+              "ref": "TP28",
+              "pin": "1",
+              "net": "PAIR_27_28",
+              "x": 30.48,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "3933f7c7559d3582",
+              "padId": "3933f7c7559d3582459b67c6219fd947",
+              "ref": "TP29",
+              "pin": "1",
+              "net": "PAIR_29_30",
+              "x": 27.939999999999998,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "047b082e031a5f02",
+              "padId": "047b082e031a5f02459b67c6219fd947",
+              "ref": "TP30",
+              "pin": "1",
+              "net": "PAIR_29_30",
+              "x": 25.4,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "736f8494fa6acfc8",
+              "padId": "736f8494fa6acfc8459b67c6219fd947",
+              "ref": "TP31",
+              "pin": "1",
+              "net": "PAIR_31_32",
+              "x": 22.86,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "7e0e2ce700ff1d2c",
+              "padId": "7e0e2ce700ff1d2c459b67c6219fd947",
+              "ref": "TP32",
+              "pin": "1",
+              "net": "PAIR_31_32",
+              "x": 20.32,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "6d0d98e6ecc38f68",
+              "padId": "6d0d98e6ecc38f68459b67c6219fd947",
+              "ref": "TP33",
+              "pin": "1",
+              "net": "PAIR_33_34",
+              "x": 17.779999999999998,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "7f4eb0a198bf4da6",
+              "padId": "7f4eb0a198bf4da6459b67c6219fd947",
+              "ref": "TP34",
+              "pin": "1",
+              "net": "PAIR_33_34",
+              "x": 15.24,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "660622f6b5760f20",
+              "padId": "660622f6b5760f20459b67c6219fd947",
+              "ref": "TP35",
+              "pin": "1",
+              "net": "PAIR_35_36",
+              "x": 12.7,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "1f934f913914d9e5",
+              "padId": "1f934f913914d9e5459b67c6219fd947",
+              "ref": "TP36",
+              "pin": "1",
+              "net": "PAIR_35_36",
+              "x": 10.16,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "da4a3a7928c466dd",
+              "padId": "da4a3a7928c466dd459b67c6219fd947",
+              "ref": "TP37",
+              "pin": "1",
+              "net": "PAIR_37_38",
+              "x": 7.62,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "b9e65c98de7fb80c",
+              "padId": "b9e65c98de7fb80c459b67c6219fd947",
+              "ref": "TP38",
+              "pin": "1",
+              "net": "PAIR_37_38",
+              "x": 5.08,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "7585bf8843e7a7fd",
+              "padId": "7585bf8843e7a7fd459b67c6219fd947",
+              "ref": "TP39",
+              "pin": "1",
+              "net": "PAIR_39_40",
+              "x": 2.54,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "611c4c7cc30814b6",
+              "padId": "611c4c7cc30814b6459b67c6219fd947",
+              "ref": "TP40",
+              "pin": "1",
+              "net": "PAIR_39_40",
+              "x": 0,
+              "y": -15.24,
+              "side": "top"
+            }
+          ],
+          "linesMil": [
+            {
+              "net": "PAIR_1_2",
+              "layer": 1,
+              "width": 12,
+              "startX": 0,
+              "startY": 0,
+              "endX": 100,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_3_4",
+              "layer": 1,
+              "width": 12,
+              "startX": 200,
+              "startY": 0,
+              "endX": 300,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_7_8",
+              "layer": 1,
+              "width": 12,
+              "startX": 600,
+              "startY": 0,
+              "endX": 700,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_9_10",
+              "layer": 1,
+              "width": 12,
+              "startX": 800,
+              "startY": 0,
+              "endX": 900,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_11_12",
+              "layer": 1,
+              "width": 12,
+              "startX": 1000,
+              "startY": 0,
+              "endX": 1100,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_13_14",
+              "layer": 1,
+              "width": 12,
+              "startX": 1200,
+              "startY": 0,
+              "endX": 1300,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_15_16",
+              "layer": 1,
+              "width": 12,
+              "startX": 1400,
+              "startY": 0,
+              "endX": 1500,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_17_18",
+              "layer": 1,
+              "width": 12,
+              "startX": 1600,
+              "startY": 0,
+              "endX": 1700,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_19_20",
+              "layer": 1,
+              "width": 12,
+              "startX": 1800,
+              "startY": 0,
+              "endX": 1900,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_21_22",
+              "layer": 1,
+              "width": 12,
+              "startX": 1900,
+              "startY": -600,
+              "endX": 1800,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_23_24",
+              "layer": 1,
+              "width": 12,
+              "startX": 1700,
+              "startY": -600,
+              "endX": 1600,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_25_26",
+              "layer": 1,
+              "width": 12,
+              "startX": 1500,
+              "startY": -600,
+              "endX": 1400,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_27_28",
+              "layer": 1,
+              "width": 12,
+              "startX": 1300,
+              "startY": -600,
+              "endX": 1200,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_29_30",
+              "layer": 1,
+              "width": 12,
+              "startX": 1100,
+              "startY": -600,
+              "endX": 1000,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_31_32",
+              "layer": 1,
+              "width": 12,
+              "startX": 900,
+              "startY": -600,
+              "endX": 800,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_33_34",
+              "layer": 1,
+              "width": 12,
+              "startX": 700,
+              "startY": -600,
+              "endX": 600,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_35_36",
+              "layer": 1,
+              "width": 12,
+              "startX": 500,
+              "startY": -600,
+              "endX": 400,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_37_38",
+              "layer": 1,
+              "width": 12,
+              "startX": 300,
+              "startY": -600,
+              "endX": 200,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_39_40",
+              "layer": 1,
+              "width": 12,
+              "startX": 100,
+              "startY": -600,
+              "endX": 0,
+              "endY": -600
+            }
+          ]
+        },
+        {
+          "name": "FP_CE6D9B15_B",
+          "uuid": "3791b73697c167c5",
+          "version": "4.1.140.8cc86230",
+          "padCount": 40,
+          "inventoryCount": 40,
+          "lineCount": 19,
+          "pairs": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              16,
+              17
+            ],
+            [
+              18,
+              19
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              32,
+              33
+            ],
+            [
+              34,
+              35
+            ],
+            [
+              36,
+              37
+            ],
+            [
+              38,
+              39
+            ]
+          ],
+          "projectHash": "2035b93562818f2d1a5d3ff34d70cdc3d8841db7a8658e70fff458ccc4009a25",
+          "pcbHash": "cf7493b8e625668128744ac75b6ebe311dec506510d59eec369643bb5ccf4f45",
+          "native": {
+            "ok": true,
+            "error": 0,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "REF_UNVERIFIABLE": 1
+            },
+            "uuid": "3791b73697c167c5",
+            "records": 232,
+            "problems": [
+              {
+                "line": 17,
+                "code": "REF_UNVERIFIABLE",
+                "severity": "info"
+              }
+            ],
+            "sha256": "cf7493b8e625668128744ac75b6ebe311dec506510d59eec369643bb5ccf4f45"
+          },
+          "drc": {
+            "state": "passed",
+            "totalCount": 0,
+            "failedItems": 0,
+            "checkedAt": 1798433777215,
+            "groups": [
+              {
+                "name": "Clearance Error",
+                "count": 0
+              },
+              {
+                "name": "Clearance Error in the same footprint",
+                "count": 0
+              },
+              {
+                "name": "Physical Error",
+                "count": 0
+              },
+              {
+                "name": "Differential Pair Error",
+                "count": 0
+              },
+              {
+                "name": "Connection Error",
+                "count": 0
+              },
+              {
+                "name": "Netlist Error",
+                "count": 0
+              },
+              {
+                "name": "Panel Interference",
+                "count": 0
+              },
+              {
+                "name": "Creepage Error",
+                "count": 0
+              }
+            ],
+            "violations": []
+          },
+          "pinsMm": [
+            {
+              "ownerId": "d358baf1f9e75f7e",
+              "padId": "d358baf1f9e75f7e342cd4c33b721a37",
+              "ref": "TP1",
+              "pin": "1",
+              "net": "OPEN_1",
+              "x": 0,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "58667c4a78c8a280",
+              "padId": "58667c4a78c8a280342cd4c33b721a37",
+              "ref": "TP2",
+              "pin": "1",
+              "net": "PAIR_2_3",
+              "x": 2.54,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "112908b97073af7e",
+              "padId": "112908b97073af7e342cd4c33b721a37",
+              "ref": "TP3",
+              "pin": "1",
+              "net": "PAIR_2_3",
+              "x": 5.08,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "908a2ee118e07837",
+              "padId": "908a2ee118e07837342cd4c33b721a37",
+              "ref": "TP4",
+              "pin": "1",
+              "net": "PAIR_4_5",
+              "x": 7.62,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "f7e151bbe96c5edc",
+              "padId": "f7e151bbe96c5edc342cd4c33b721a37",
+              "ref": "TP5",
+              "pin": "1",
+              "net": "PAIR_4_5",
+              "x": 10.16,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "bf2914170395af39",
+              "padId": "bf2914170395af39342cd4c33b721a37",
+              "ref": "TP6",
+              "pin": "1",
+              "net": "PAIR_6_7",
+              "x": 12.7,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "281bfbfa250edc52",
+              "padId": "281bfbfa250edc52342cd4c33b721a37",
+              "ref": "TP7",
+              "pin": "1",
+              "net": "PAIR_6_7",
+              "x": 15.24,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "70c6a9a02e7bb730",
+              "padId": "70c6a9a02e7bb730342cd4c33b721a37",
+              "ref": "TP8",
+              "pin": "1",
+              "net": "PAIR_8_9",
+              "x": 17.779999999999998,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "d86eac11c7ed7a6a",
+              "padId": "d86eac11c7ed7a6a342cd4c33b721a37",
+              "ref": "TP9",
+              "pin": "1",
+              "net": "PAIR_8_9",
+              "x": 20.32,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "3b6255a47a8107d1",
+              "padId": "3b6255a47a8107d1342cd4c33b721a37",
+              "ref": "TP10",
+              "pin": "1",
+              "net": "PAIR_10_11",
+              "x": 22.86,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "a47f7da7452c2586",
+              "padId": "a47f7da7452c2586342cd4c33b721a37",
+              "ref": "TP11",
+              "pin": "1",
+              "net": "PAIR_10_11",
+              "x": 25.4,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "a656dd30a69e995d",
+              "padId": "a656dd30a69e995d342cd4c33b721a37",
+              "ref": "TP12",
+              "pin": "1",
+              "net": "PAIR_12_13",
+              "x": 27.939999999999998,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "8e2f3a256ccc4c41",
+              "padId": "8e2f3a256ccc4c41342cd4c33b721a37",
+              "ref": "TP13",
+              "pin": "1",
+              "net": "PAIR_12_13",
+              "x": 30.48,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "ebf9319feae35a8d",
+              "padId": "ebf9319feae35a8d342cd4c33b721a37",
+              "ref": "TP14",
+              "pin": "1",
+              "net": "PAIR_14_15",
+              "x": 33.019999999999996,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "afe75b310f8f509d",
+              "padId": "afe75b310f8f509d342cd4c33b721a37",
+              "ref": "TP15",
+              "pin": "1",
+              "net": "PAIR_14_15",
+              "x": 35.559999999999995,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "c7f21c2e28eb44e3",
+              "padId": "c7f21c2e28eb44e3342cd4c33b721a37",
+              "ref": "TP16",
+              "pin": "1",
+              "net": "PAIR_16_17",
+              "x": 38.1,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "882cb51f71bd86e7",
+              "padId": "882cb51f71bd86e7342cd4c33b721a37",
+              "ref": "TP17",
+              "pin": "1",
+              "net": "PAIR_16_17",
+              "x": 40.64,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "291c0ea1551aaca6",
+              "padId": "291c0ea1551aaca6342cd4c33b721a37",
+              "ref": "TP18",
+              "pin": "1",
+              "net": "PAIR_18_19",
+              "x": 43.18,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "b4719f624feff907",
+              "padId": "b4719f624feff907342cd4c33b721a37",
+              "ref": "TP19",
+              "pin": "1",
+              "net": "PAIR_18_19",
+              "x": 45.72,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "653a993e6b4d6924",
+              "padId": "653a993e6b4d6924342cd4c33b721a37",
+              "ref": "TP20",
+              "pin": "1",
+              "net": "PAIR_20_21",
+              "x": 48.26,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "dc3a6cea9a5bf8c6",
+              "padId": "dc3a6cea9a5bf8c6342cd4c33b721a37",
+              "ref": "TP21",
+              "pin": "1",
+              "net": "PAIR_20_21",
+              "x": 48.26,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "b9ab79ac5b6aa8bc",
+              "padId": "b9ab79ac5b6aa8bc342cd4c33b721a37",
+              "ref": "TP22",
+              "pin": "1",
+              "net": "PAIR_22_23",
+              "x": 45.72,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "466d6d6da00bfaf8",
+              "padId": "466d6d6da00bfaf8342cd4c33b721a37",
+              "ref": "TP23",
+              "pin": "1",
+              "net": "PAIR_22_23",
+              "x": 43.18,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "773d8d04b5ed85ca",
+              "padId": "773d8d04b5ed85ca342cd4c33b721a37",
+              "ref": "TP24",
+              "pin": "1",
+              "net": "PAIR_24_25",
+              "x": 40.64,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "bf7d3187f7ba65c6",
+              "padId": "bf7d3187f7ba65c6342cd4c33b721a37",
+              "ref": "TP25",
+              "pin": "1",
+              "net": "PAIR_24_25",
+              "x": 38.1,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "56fd0faaf6ea22ea",
+              "padId": "56fd0faaf6ea22ea342cd4c33b721a37",
+              "ref": "TP26",
+              "pin": "1",
+              "net": "PAIR_26_27",
+              "x": 35.559999999999995,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "3afdb46fda084aa7",
+              "padId": "3afdb46fda084aa7342cd4c33b721a37",
+              "ref": "TP27",
+              "pin": "1",
+              "net": "PAIR_26_27",
+              "x": 33.019999999999996,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "331b9a7c0d173dc4",
+              "padId": "331b9a7c0d173dc4342cd4c33b721a37",
+              "ref": "TP28",
+              "pin": "1",
+              "net": "PAIR_28_29",
+              "x": 30.48,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "0da327480aa1394b",
+              "padId": "0da327480aa1394b342cd4c33b721a37",
+              "ref": "TP29",
+              "pin": "1",
+              "net": "PAIR_28_29",
+              "x": 27.939999999999998,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "ec4ad3a366a4d3ec",
+              "padId": "ec4ad3a366a4d3ec342cd4c33b721a37",
+              "ref": "TP30",
+              "pin": "1",
+              "net": "PAIR_30_31",
+              "x": 25.4,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "f7ad9afcc701416d",
+              "padId": "f7ad9afcc701416d342cd4c33b721a37",
+              "ref": "TP31",
+              "pin": "1",
+              "net": "PAIR_30_31",
+              "x": 22.86,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "2e5cb2dfcbfedaf7",
+              "padId": "2e5cb2dfcbfedaf7342cd4c33b721a37",
+              "ref": "TP32",
+              "pin": "1",
+              "net": "PAIR_32_33",
+              "x": 20.32,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "43e49f5ace6928e8",
+              "padId": "43e49f5ace6928e8342cd4c33b721a37",
+              "ref": "TP33",
+              "pin": "1",
+              "net": "PAIR_32_33",
+              "x": 17.779999999999998,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "734d57cd226694a0",
+              "padId": "734d57cd226694a0342cd4c33b721a37",
+              "ref": "TP34",
+              "pin": "1",
+              "net": "PAIR_34_35",
+              "x": 15.24,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "862d3e32d412bdb5",
+              "padId": "862d3e32d412bdb5342cd4c33b721a37",
+              "ref": "TP35",
+              "pin": "1",
+              "net": "PAIR_34_35",
+              "x": 12.7,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "c471b6cb1bc1a050",
+              "padId": "c471b6cb1bc1a050342cd4c33b721a37",
+              "ref": "TP36",
+              "pin": "1",
+              "net": "PAIR_36_37",
+              "x": 10.16,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "5628cb12b7e79ca1",
+              "padId": "5628cb12b7e79ca1342cd4c33b721a37",
+              "ref": "TP37",
+              "pin": "1",
+              "net": "PAIR_36_37",
+              "x": 7.62,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "82c841403cf9de76",
+              "padId": "82c841403cf9de76342cd4c33b721a37",
+              "ref": "TP38",
+              "pin": "1",
+              "net": "PAIR_38_39",
+              "x": 5.08,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "826c44d224f0b437",
+              "padId": "826c44d224f0b437342cd4c33b721a37",
+              "ref": "TP39",
+              "pin": "1",
+              "net": "PAIR_38_39",
+              "x": 2.54,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "41c0dc65d06cb06a",
+              "padId": "41c0dc65d06cb06a342cd4c33b721a37",
+              "ref": "TP40",
+              "pin": "1",
+              "net": "OPEN_40",
+              "x": 0,
+              "y": -15.24,
+              "side": "top"
+            }
+          ],
+          "linesMil": [
+            {
+              "net": "PAIR_2_3",
+              "layer": 1,
+              "width": 12,
+              "startX": 100,
+              "startY": 0,
+              "endX": 200,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_4_5",
+              "layer": 1,
+              "width": 12,
+              "startX": 300,
+              "startY": 0,
+              "endX": 400,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_6_7",
+              "layer": 1,
+              "width": 12,
+              "startX": 500,
+              "startY": 0,
+              "endX": 600,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_8_9",
+              "layer": 1,
+              "width": 12,
+              "startX": 700,
+              "startY": 0,
+              "endX": 800,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_10_11",
+              "layer": 1,
+              "width": 12,
+              "startX": 900,
+              "startY": 0,
+              "endX": 1000,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_12_13",
+              "layer": 1,
+              "width": 12,
+              "startX": 1100,
+              "startY": 0,
+              "endX": 1200,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_14_15",
+              "layer": 1,
+              "width": 12,
+              "startX": 1300,
+              "startY": 0,
+              "endX": 1400,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_16_17",
+              "layer": 1,
+              "width": 12,
+              "startX": 1500,
+              "startY": 0,
+              "endX": 1600,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_18_19",
+              "layer": 1,
+              "width": 12,
+              "startX": 1700,
+              "startY": 0,
+              "endX": 1800,
+              "endY": 0
+            },
+            {
+              "net": "PAIR_20_21",
+              "layer": 1,
+              "width": 12,
+              "startX": 1900,
+              "startY": 0,
+              "endX": 1900,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_22_23",
+              "layer": 1,
+              "width": 12,
+              "startX": 1800,
+              "startY": -600,
+              "endX": 1700,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_24_25",
+              "layer": 1,
+              "width": 12,
+              "startX": 1600,
+              "startY": -600,
+              "endX": 1500,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_26_27",
+              "layer": 1,
+              "width": 12,
+              "startX": 1400,
+              "startY": -600,
+              "endX": 1300,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_28_29",
+              "layer": 1,
+              "width": 12,
+              "startX": 1200,
+              "startY": -600,
+              "endX": 1100,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_30_31",
+              "layer": 1,
+              "width": 12,
+              "startX": 1000,
+              "startY": -600,
+              "endX": 900,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_32_33",
+              "layer": 1,
+              "width": 12,
+              "startX": 800,
+              "startY": -600,
+              "endX": 700,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_34_35",
+              "layer": 1,
+              "width": 12,
+              "startX": 600,
+              "startY": -600,
+              "endX": 500,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_36_37",
+              "layer": 1,
+              "width": 12,
+              "startX": 400,
+              "startY": -600,
+              "endX": 300,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_38_39",
+              "layer": 1,
+              "width": 12,
+              "startX": 200,
+              "startY": -600,
+              "endX": 100,
+              "endY": -600
+            }
+          ]
+        },
+        {
+          "name": "FP_CE6D9B15_C",
+          "uuid": "489ed4745ef306a2",
+          "version": "4.1.140.8cc86230",
+          "padCount": 40,
+          "inventoryCount": 40,
+          "lineCount": 2,
+          "pairs": [
+            [
+              1,
+              40
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "projectHash": "3d71c264b3aadbd7495790705d6bed87e7e907d85b44c3dcb6b17d5e32d79a2a",
+          "pcbHash": "43e08e56cf6b8732f5dec0d473c412e1701829a7b2d9ff2545a5a7864d3bf24b",
+          "native": {
+            "ok": true,
+            "error": 0,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "REF_UNVERIFIABLE": 1
+            },
+            "uuid": "489ed4745ef306a2",
+            "records": 232,
+            "problems": [
+              {
+                "line": 17,
+                "code": "REF_UNVERIFIABLE",
+                "severity": "info"
+              }
+            ],
+            "sha256": "43e08e56cf6b8732f5dec0d473c412e1701829a7b2d9ff2545a5a7864d3bf24b"
+          },
+          "drc": {
+            "state": "passed",
+            "totalCount": 0,
+            "failedItems": 0,
+            "checkedAt": 1798433808749,
+            "groups": [
+              {
+                "name": "Clearance Error",
+                "count": 0
+              },
+              {
+                "name": "Clearance Error in the same footprint",
+                "count": 0
+              },
+              {
+                "name": "Physical Error",
+                "count": 0
+              },
+              {
+                "name": "Differential Pair Error",
+                "count": 0
+              },
+              {
+                "name": "Connection Error",
+                "count": 0
+              },
+              {
+                "name": "Netlist Error",
+                "count": 0
+              },
+              {
+                "name": "Panel Interference",
+                "count": 0
+              },
+              {
+                "name": "Creepage Error",
+                "count": 0
+              }
+            ],
+            "violations": []
+          },
+          "pinsMm": [
+            {
+              "ownerId": "98e3623738899dae",
+              "padId": "98e3623738899daed3ef95703eff6a99",
+              "ref": "TP1",
+              "pin": "1",
+              "net": "PAIR_1_40",
+              "x": 0,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "782a91485cb0247f",
+              "padId": "782a91485cb0247fd3ef95703eff6a99",
+              "ref": "TP2",
+              "pin": "1",
+              "net": "OPEN_2",
+              "x": 2.54,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "9a6b5a8034b85025",
+              "padId": "9a6b5a8034b85025d3ef95703eff6a99",
+              "ref": "TP3",
+              "pin": "1",
+              "net": "OPEN_3",
+              "x": 5.08,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "eed7c471575378b0",
+              "padId": "eed7c471575378b0d3ef95703eff6a99",
+              "ref": "TP4",
+              "pin": "1",
+              "net": "OPEN_4",
+              "x": 7.62,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "37007f2e869f13fb",
+              "padId": "37007f2e869f13fbd3ef95703eff6a99",
+              "ref": "TP5",
+              "pin": "1",
+              "net": "PAIR_5_6",
+              "x": 10.16,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "b6f76326009052da",
+              "padId": "b6f76326009052dad3ef95703eff6a99",
+              "ref": "TP6",
+              "pin": "1",
+              "net": "PAIR_5_6",
+              "x": 12.7,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "c07b6668bb607bbc",
+              "padId": "c07b6668bb607bbcd3ef95703eff6a99",
+              "ref": "TP7",
+              "pin": "1",
+              "net": "OPEN_7",
+              "x": 15.24,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "8150a21ad76ab701",
+              "padId": "8150a21ad76ab701d3ef95703eff6a99",
+              "ref": "TP8",
+              "pin": "1",
+              "net": "OPEN_8",
+              "x": 17.779999999999998,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "479f50fd1d42ae11",
+              "padId": "479f50fd1d42ae11d3ef95703eff6a99",
+              "ref": "TP9",
+              "pin": "1",
+              "net": "OPEN_9",
+              "x": 20.32,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "d126f9175aa52106",
+              "padId": "d126f9175aa52106d3ef95703eff6a99",
+              "ref": "TP10",
+              "pin": "1",
+              "net": "OPEN_10",
+              "x": 22.86,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "3c9ee6d5979db291",
+              "padId": "3c9ee6d5979db291d3ef95703eff6a99",
+              "ref": "TP11",
+              "pin": "1",
+              "net": "OPEN_11",
+              "x": 25.4,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "925ed9be5d5fef6b",
+              "padId": "925ed9be5d5fef6bd3ef95703eff6a99",
+              "ref": "TP12",
+              "pin": "1",
+              "net": "OPEN_12",
+              "x": 27.939999999999998,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "ce50bcaeadc518bd",
+              "padId": "ce50bcaeadc518bdd3ef95703eff6a99",
+              "ref": "TP13",
+              "pin": "1",
+              "net": "OPEN_13",
+              "x": 30.48,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "a100a77f9ffaa4cc",
+              "padId": "a100a77f9ffaa4ccd3ef95703eff6a99",
+              "ref": "TP14",
+              "pin": "1",
+              "net": "OPEN_14",
+              "x": 33.019999999999996,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "073535886b002fea",
+              "padId": "073535886b002fead3ef95703eff6a99",
+              "ref": "TP15",
+              "pin": "1",
+              "net": "OPEN_15",
+              "x": 35.559999999999995,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "c987f0e92baa74aa",
+              "padId": "c987f0e92baa74aad3ef95703eff6a99",
+              "ref": "TP16",
+              "pin": "1",
+              "net": "OPEN_16",
+              "x": 38.1,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "5b9ed2342c901fab",
+              "padId": "5b9ed2342c901fabd3ef95703eff6a99",
+              "ref": "TP17",
+              "pin": "1",
+              "net": "OPEN_17",
+              "x": 40.64,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "3a47b82fca27ec1a",
+              "padId": "3a47b82fca27ec1ad3ef95703eff6a99",
+              "ref": "TP18",
+              "pin": "1",
+              "net": "OPEN_18",
+              "x": 43.18,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "439e381ff312a9ef",
+              "padId": "439e381ff312a9efd3ef95703eff6a99",
+              "ref": "TP19",
+              "pin": "1",
+              "net": "OPEN_19",
+              "x": 45.72,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "3dc3cfc878f96afb",
+              "padId": "3dc3cfc878f96afbd3ef95703eff6a99",
+              "ref": "TP20",
+              "pin": "1",
+              "net": "OPEN_20",
+              "x": 48.26,
+              "y": 0,
+              "side": "top"
+            },
+            {
+              "ownerId": "52ffd0d421c4dcdc",
+              "padId": "52ffd0d421c4dcdcd3ef95703eff6a99",
+              "ref": "TP21",
+              "pin": "1",
+              "net": "OPEN_21",
+              "x": 48.26,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "83f085d6a6a91149",
+              "padId": "83f085d6a6a91149d3ef95703eff6a99",
+              "ref": "TP22",
+              "pin": "1",
+              "net": "OPEN_22",
+              "x": 45.72,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "c8dbf2fc7542dd81",
+              "padId": "c8dbf2fc7542dd81d3ef95703eff6a99",
+              "ref": "TP23",
+              "pin": "1",
+              "net": "OPEN_23",
+              "x": 43.18,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "cde831296a380f3e",
+              "padId": "cde831296a380f3ed3ef95703eff6a99",
+              "ref": "TP24",
+              "pin": "1",
+              "net": "OPEN_24",
+              "x": 40.64,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "3b64d4ba8b5b5219",
+              "padId": "3b64d4ba8b5b5219d3ef95703eff6a99",
+              "ref": "TP25",
+              "pin": "1",
+              "net": "OPEN_25",
+              "x": 38.1,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "f80811f95e576d72",
+              "padId": "f80811f95e576d72d3ef95703eff6a99",
+              "ref": "TP26",
+              "pin": "1",
+              "net": "OPEN_26",
+              "x": 35.559999999999995,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "73c8c0126d27b66c",
+              "padId": "73c8c0126d27b66cd3ef95703eff6a99",
+              "ref": "TP27",
+              "pin": "1",
+              "net": "OPEN_27",
+              "x": 33.019999999999996,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "d96af4e59a9b4aa7",
+              "padId": "d96af4e59a9b4aa7d3ef95703eff6a99",
+              "ref": "TP28",
+              "pin": "1",
+              "net": "OPEN_28",
+              "x": 30.48,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "30324ea2eddbe64b",
+              "padId": "30324ea2eddbe64bd3ef95703eff6a99",
+              "ref": "TP29",
+              "pin": "1",
+              "net": "OPEN_29",
+              "x": 27.939999999999998,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "2aae597ad823243f",
+              "padId": "2aae597ad823243fd3ef95703eff6a99",
+              "ref": "TP30",
+              "pin": "1",
+              "net": "OPEN_30",
+              "x": 25.4,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "b108c1917512acd8",
+              "padId": "b108c1917512acd8d3ef95703eff6a99",
+              "ref": "TP31",
+              "pin": "1",
+              "net": "OPEN_31",
+              "x": 22.86,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "5f4c1fac3286eb10",
+              "padId": "5f4c1fac3286eb10d3ef95703eff6a99",
+              "ref": "TP32",
+              "pin": "1",
+              "net": "OPEN_32",
+              "x": 20.32,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "a610ccaa0e195e33",
+              "padId": "a610ccaa0e195e33d3ef95703eff6a99",
+              "ref": "TP33",
+              "pin": "1",
+              "net": "OPEN_33",
+              "x": 17.779999999999998,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "07d0489d84ef8fd5",
+              "padId": "07d0489d84ef8fd5d3ef95703eff6a99",
+              "ref": "TP34",
+              "pin": "1",
+              "net": "OPEN_34",
+              "x": 15.24,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "0a17fafd11018ddb",
+              "padId": "0a17fafd11018ddbd3ef95703eff6a99",
+              "ref": "TP35",
+              "pin": "1",
+              "net": "OPEN_35",
+              "x": 12.7,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "cdc53f9aabc780e9",
+              "padId": "cdc53f9aabc780e9d3ef95703eff6a99",
+              "ref": "TP36",
+              "pin": "1",
+              "net": "OPEN_36",
+              "x": 10.16,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "5d386cde77f35cda",
+              "padId": "5d386cde77f35cdad3ef95703eff6a99",
+              "ref": "TP37",
+              "pin": "1",
+              "net": "OPEN_37",
+              "x": 7.62,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "4c63b70cdc1f0465",
+              "padId": "4c63b70cdc1f0465d3ef95703eff6a99",
+              "ref": "TP38",
+              "pin": "1",
+              "net": "OPEN_38",
+              "x": 5.08,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "e910f6b797d46f2d",
+              "padId": "e910f6b797d46f2dd3ef95703eff6a99",
+              "ref": "TP39",
+              "pin": "1",
+              "net": "OPEN_39",
+              "x": 2.54,
+              "y": -15.24,
+              "side": "top"
+            },
+            {
+              "ownerId": "b4ebb4ee608dfc46",
+              "padId": "b4ebb4ee608dfc46d3ef95703eff6a99",
+              "ref": "TP40",
+              "pin": "1",
+              "net": "PAIR_1_40",
+              "x": 0,
+              "y": -15.24,
+              "side": "top"
+            }
+          ],
+          "linesMil": [
+            {
+              "net": "PAIR_1_40",
+              "layer": 1,
+              "width": 12,
+              "startX": 0,
+              "startY": 0,
+              "endX": 0,
+              "endY": -600
+            },
+            {
+              "net": "PAIR_5_6",
+              "layer": 1,
+              "width": 12,
+              "startX": 400,
+              "startY": 0,
+              "endX": 500,
+              "endY": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

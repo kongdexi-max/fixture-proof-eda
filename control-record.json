@@ -1,0 +1,355 @@
+{
+  "version": "4.1.140.8cc86230",
+  "planId": "c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458",
+  "projectHash": "6d010cd712da9b83460d1c99f35f2f03cc253f18e807072a818d7c52b5af3519",
+  "name": "FP_C11AECA9_A",
+  "cases": {
+    "good": {
+      "format": {
+        "ok": true,
+        "error": 0,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "REF_UNVERIFIABLE": 1
+        },
+        "uuid": "311195ecb769d23e",
+        "records": 52,
+        "problems": [
+          {
+            "line": 17,
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info"
+          }
+        ],
+        "sha256": "7b5257500b3d97e6f61a26644f96ea31ed47696dfe65d74d9aeb26d102f7ba42"
+      },
+      "pinsMil": [
+        [
+          "TP1",
+          "d2a109900f3b0c085f43741aa2d46efc",
+          "PAIR_1_3",
+          300.0,
+          -275.0
+        ],
+        [
+          "TP2",
+          "9a7e9db0507006245f43741aa2d46efc",
+          "OPEN_2",
+          900.0,
+          -275.0
+        ],
+        [
+          "TP3",
+          "5a2a372898d398ad5f43741aa2d46efc",
+          "PAIR_1_3",
+          300.0,
+          -625.0
+        ],
+        [
+          "TP4",
+          "b38cc3c2212111905f43741aa2d46efc",
+          "OPEN_4",
+          900.0,
+          -625.0
+        ]
+      ],
+      "lineMil": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -625
+      },
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798433717865,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      },
+      "imageSha256": "32787c5298c29a27d9d2eb9c3c04644184343b3b08e189a42ca01eb1205e0e14"
+    },
+    "blind": {
+      "format": {
+        "ok": true,
+        "error": 0,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "REF_UNVERIFIABLE": 1
+        },
+        "uuid": "311195ecb769d23e",
+        "records": 52,
+        "problems": [
+          {
+            "line": 17,
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info"
+          }
+        ],
+        "sha256": "869d23e7148050d8fcfb2f2127d031cca20ad1d07931916bab4d86c7bb8e3960"
+      },
+      "pinsMil": [
+        [
+          "TP1",
+          "d2a109900f3b0c085f43741aa2d46efc",
+          "OPEN_1",
+          300,
+          -275
+        ],
+        [
+          "TP2",
+          "9a7e9db0507006245f43741aa2d46efc",
+          "OPEN_2",
+          900,
+          -275
+        ],
+        [
+          "TP3",
+          "5a2a372898d398ad5f43741aa2d46efc",
+          "PAIR_3_4",
+          300,
+          -625
+        ],
+        [
+          "TP4",
+          "b38cc3c2212111905f43741aa2d46efc",
+          "PAIR_3_4",
+          900,
+          -625
+        ]
+      ],
+      "lineMil": {
+        "net": "PAIR_3_4",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -625,
+        "endX": 900,
+        "endY": -625
+      },
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "violations": [],
+        "checkedAt": 1798433019503,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ]
+      },
+      "imageSha256": "ffa903d2da95c069eec558ff3ca9d18dc4a233f58aa53a1e40313950517d8975"
+    },
+    "gap": {
+      "format": {
+        "ok": true,
+        "error": 0,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "REF_UNVERIFIABLE": 1
+        },
+        "uuid": "311195ecb769d23e",
+        "records": 52,
+        "problems": [
+          {
+            "line": 17,
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info"
+          }
+        ],
+        "sha256": "47b18d78f1158878f1696575441fd00d9100e84d1a23780fc917d657fb533711"
+      },
+      "pinsMil": [
+        [
+          "TP1",
+          "d2a109900f3b0c085f43741aa2d46efc",
+          "PAIR_1_3",
+          300,
+          -275
+        ],
+        [
+          "TP2",
+          "9a7e9db0507006245f43741aa2d46efc",
+          "OPEN_2",
+          900,
+          -275
+        ],
+        [
+          "TP3",
+          "5a2a372898d398ad5f43741aa2d46efc",
+          "PAIR_1_3",
+          300,
+          -625
+        ],
+        [
+          "TP4",
+          "b38cc3c2212111905f43741aa2d46efc",
+          "OPEN_4",
+          900,
+          -625
+        ]
+      ],
+      "lineMil": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -425
+      },
+      "drc": {
+        "state": "failed",
+        "totalCount": 2,
+        "failedItems": 0,
+        "violations": [
+          {
+            "ruleName": "Common",
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 300,
+              "y": -625
+            },
+            "obj1": "5a2a372898d398ad5f43741aa2d46efc",
+            "obj1Type": "SMD Test Point",
+            "explanation": "Common",
+            "globalIndex": "err0"
+          },
+          {
+            "ruleName": "Common",
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 300,
+              "y": -350
+            },
+            "obj1": "5bbdcfc4058bc4fc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err1"
+          }
+        ],
+        "checkedAt": 1798433859640,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 1
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ]
+      },
+      "imageSha256": "0a423f796e92f854671885e7c4ec9872008071bb26624b47eb955d9994e6d990"
+    }
+  },
+  "cardFiles": {
+    "expected.csv": "﻿round,probe_a,channel_a,probe_b,channel_b,expected\r\n1,1,CH01,3,CH03,通\r\n",
+    "pinmap.csv": "﻿source,face,probe,channel,ref,pin,line,x_mm,y_mm,side,net,verified\r\nsha256:1404fc5d3fda93564e1ee754a4e3d0afeb3eeb3f3f33f154d5e65d6fae203c41,top,1,CH01,ref:TP1,pin:1,38,7.62,-6.985,top,net:PAIR_1_3,1\r\nsha256:1404fc5d3fda93564e1ee754a4e3d0afeb3eeb3f3f33f154d5e65d6fae203c41,top,2,CH02,ref:TP2,pin:1,42,22.86,-6.985,top,net:PAIR_2_4,1\r\nsha256:1404fc5d3fda93564e1ee754a4e3d0afeb3eeb3f3f33f154d5e65d6fae203c41,top,3,CH03,ref:TP3,pin:1,46,7.62,-15.875,top,net:PAIR_1_3,0\r\nsha256:1404fc5d3fda93564e1ee754a4e3d0afeb3eeb3f3f33f154d5e65d6fae203c41,top,4,CH04,ref:TP4,pin:1,50,22.86,-15.875,top,net:PAIR_2_4,0\r\n",
+    "plan.json": "{\n  \"format\": \"fixture-proof-eda/1\",\n  \"id\": \"c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458\",\n  \"binding\": {\n    \"name\": \"Contact4\",\n    \"uuid\": \"cccc000000040003\",\n    \"version\": \"1798416000000\",\n    \"pcbName\": \"Contact4.epcb2\",\n    \"projectHash\": \"4cf218313aedbfda03d7afa7e710bb002ed2b41348a85063e427a12470b2d84a\",\n    \"pcbHash\": \"27beef52d48fc2fcf3a3f105c97e7db59b8d0855b9573529415ae7e63aa718b4\"\n  },\n  \"face\": \"top\",\n  \"goal\": \"auto\",\n  \"points\": [\n    {\n      \"id\": 1,\n      \"channel\": \"CH01\",\n      \"key\": \"[\\\"cccc000000040003\\\",\\\"cccc000000040008\\\",\\\"cccc000000040005\\\"]\",\n      \"ref\": \"TP1\",\n      \"pin\": \"1\",\n      \"line\": 38,\n      \"net\": \"PAIR_1_3\",\n      \"side\": \"top\",\n      \"sourceX\": 7.62,\n      \"sourceY\": -6.985,\n      \"x\": 7.62,\n      \"y\": -6.985,\n      \"verified\": true\n    },\n    {\n      \"id\": 2,\n      \"channel\": \"CH02\",\n      \"key\": \"[\\\"cccc000000040003\\\",\\\"cccc00000004000c\\\",\\\"cccc000000040005\\\"]\",\n      \"ref\": \"TP2\",\n      \"pin\": \"1\",\n      \"line\": 42,\n      \"net\": \"PAIR_2_4\",\n      \"side\": \"top\",\n      \"sourceX\": 22.86,\n      \"sourceY\": -6.985,\n      \"x\": 22.86,\n      \"y\": -6.985,\n      \"verified\": true\n    },\n    {\n      \"id\": 3,\n      \"channel\": \"CH03\",\n      \"key\": \"[\\\"cccc000000040003\\\",\\\"cccc000000040010\\\",\\\"cccc000000040005\\\"]\",\n      \"ref\": \"TP3\",\n      \"pin\": \"1\",\n      \"line\": 46,\n      \"net\": \"PAIR_1_3\",\n      \"side\": \"top\",\n      \"sourceX\": 7.62,\n      \"sourceY\": -15.875,\n      \"x\": 7.62,\n      \"y\": -15.875,\n      \"verified\": false\n    },\n    {\n      \"id\": 4,\n      \"channel\": \"CH04\",\n      \"key\": \"[\\\"cccc000000040003\\\",\\\"cccc000000040014\\\",\\\"cccc000000040005\\\"]\",\n      \"ref\": \"TP4\",\n      \"pin\": \"1\",\n      \"line\": 50,\n      \"net\": \"PAIR_2_4\",\n      \"side\": \"top\",\n      \"sourceX\": 22.86,\n      \"sourceY\": -15.875,\n      \"x\": 22.86,\n      \"y\": -15.875,\n      \"verified\": false\n    }\n  ],\n  \"fixed\": [\n    1,\n    2\n  ],\n  \"rounds\": [\n    [\n      [\n        1,\n        3\n      ]\n    ]\n  ],\n  \"manifest\": [\n    {\n      \"projectHash\": \"6d010cd712da9b83460d1c99f35f2f03cc253f18e807072a818d7c52b5af3519\",\n      \"pcbHash\": \"7b5257500b3d97e6f61a26644f96ea31ed47696dfe65d74d9aeb26d102f7ba42\"\n    }\n  ],\n  \"edit\": null,\n  \"reason\": null,\n  \"total\": 1,\n  \"detected\": 1,\n  \"localized\": 1,\n  \"missed\": [],\n  \"permutations\": \"1\",\n  \"witness\": null,\n  \"loss\": {\n    \"unique\": false,\n    \"cases\": [\n      {\n        \"missing\": null,\n        \"permutations\": \"3\"\n      },\n      {\n        \"missing\": 1,\n        \"permutations\": \"4\"\n      },\n      {\n        \"missing\": 2,\n        \"permutations\": \"3\"\n      },\n      {\n        \"missing\": 3,\n        \"permutations\": \"4\"\n      },\n      {\n        \"missing\": 4,\n        \"permutations\": \"3\"\n      }\n    ]\n  }\n}\n",
+    "README.txt": "先验夹具 · 无源自检板方案\r\n方案编号 c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458\r\n\r\n原板 Contact4   元件面\r\n顶面坐标按工程数据原点，X 向右、Y 向上。\r\n定位坐标仅对应选中触点，不含原板机械基准。自检板为独立板，外形不等同于待测板。\r\n请核准板面、方向、接点、通道与自检板接法。取下待测板，切断电源。不要在带电板上跨接。\r\n按板上方案编号最后的 A、B、C 等字母顺序，每轮只换一块板。配套索引和 pcb 子目录要一起保留。\r\nscan.csv 留空待填。每对按两个方向记录，通填 1，断填 0，未测请留空。expected.csv 只列应通的线对。\r\n只有自检板的每条连线都已独立核准，才适合据此排查夹具。未验证制造、机械适配或实物性能。\r\n50 mil 顶层无孔圆焊盘，12 mil 直线，10 mil 铜边间距。交给制板前请用嘉立创 EDA 单独复核 DRC。\r\n记录含设计位号、网络名、坐标和仪表通道，请仅向获准人员分享。",
+    "scan.csv": "﻿方案ID,轮次,针A,通道A,针B,通道B,AB,BA,来源\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,1,CH01,2,CH02,,,人工填写（未核实）\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,1,CH01,3,CH03,,,人工填写（未核实）\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,1,CH01,4,CH04,,,人工填写（未核实）\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,2,CH02,3,CH03,,,人工填写（未核实）\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,2,CH02,4,CH04,,,人工填写（未核实）\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,3,CH03,4,CH04,,,人工填写（未核实）\r\n",
+    "simulated.csv": "﻿方案ID,轮次,针A,通道A,针B,通道B,AB,BA,来源\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,1,CH01,2,CH02,0,0,软件模拟\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,1,CH01,3,CH03,0,0,软件模拟\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,1,CH01,4,CH04,1,1,软件模拟\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,2,CH02,3,CH03,0,0,软件模拟\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,2,CH02,4,CH04,0,0,软件模拟\r\nsha256:c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458,1,3,CH03,4,CH04,0,0,软件模拟\r\n",
+    "FP_C11AECA9_A/FP_C11AECA9_A.eprj3": "{\n  \"name\": \"FP_C11AECA9_A\",\n  \"created_at\": \"2026-12-28 04:36:45\",\n  \"updated_at\": \"2026-12-28 04:36:45\",\n  \"archive\": false,\n  \"cbb_project\": 0,\n  \"ticket\": 1,\n  \"g_ticket\": 1,\n  \"boards\": [],\n  \"block_symbol_attrs_groups\": {},\n  \"default_sheet\": \"311195ecb769d23e\",\n  \"branch_uuid\": \"\",\n  \"pcb_count\": 1,\n  \"format\": \"folder\",\n  \"profile\": {\n    \"boards\": {\n      \"6477241c9389d840\": {\n        \"uuid\": \"6477241c9389d840\",\n        \"title\": \"FP_C11AECA9_A\",\n        \"zIndex\": 1\n      }\n    },\n    \"schematics\": {},\n    \"sheets\": {},\n    \"pcbs\": {\n      \"311195ecb769d23e\": {\n        \"uuid\": \"311195ecb769d23e\",\n        \"title\": \"FP_C11AECA9_A\",\n        \"board\": \"6477241c9389d840\",\n        \"parent_uuid\": \"\",\n        \"source\": \"\",\n        \"version\": \"1798432605895\",\n        \"updateTime\": 1798432605895\n      }\n    },\n    \"panels\": {},\n    \"blockSymbols\": {},\n    \"owner\": {},\n    \"simSchematics\": {},\n    \"simulations\": {}\n  },\n  \"config\": {\n    \"defaultSheet\": \"311195ecb769d23e\",\n    \"settings\": {}\n  }\n}",
+    "FP_C11AECA9_A/pcb/FP_C11AECA9_A.epcb2": "{\"type\":\"DOCHEAD\",\"ticket\":1}||{\"docType\":\"FOOTPRINT\",\"client\":\"377e8e7e33d0a549\",\"uuid\":\"30879b23c1eca268\",\"updateTime\":1798432605895,\"version\":\"1798432605895\",\"editVersion\":\"4.1.140\",\"user\":{}}|\n{\"type\":\"META\",\"ticket\":2,\"id\":\"META\"}||{\"title\":\"Probe-50-Top\",\"description\":\"Single probe contact\",\"tags\":[],\"source\":\"\"}|\n{\"type\":\"CANVAS\",\"ticket\":3,\"id\":\"CANVAS\"}||{\"originX\":0,\"originY\":0,\"unit\":\"mil\",\"gridXSize\":25,\"gridYSize\":25,\"snapXSize\":5,\"snapYSize\":5,\"altSnapXSize\":1,\"altSnapYSize\":1,\"gridType\":\"OUTLETS\",\"multiGridType\":\"NONE\",\"multiGridRatio\":5,\"highlightValue\":0.5,\"layerBrightness\":\"NORMAL\"}|\n{\"type\":\"LAYER\",\"ticket\":4,\"id\":\"[\\\"LAYER\\\",1]\"}||{\"layerId\":1,\"layerType\":\"TOP\",\"layerName\":\"TOP\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#EB5537\",\"activateTransparency\":1,\"inactiveColor\":\"#EB5537\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":5,\"id\":\"[\\\"LAYER\\\",2]\"}||{\"layerId\":2,\"layerType\":\"BOTTOM\",\"layerName\":\"BOTTOM\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#3587D4\",\"activateTransparency\":1,\"inactiveColor\":\"#3587D4\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":6,\"id\":\"[\\\"LAYER\\\",3]\"}||{\"layerId\":3,\"layerType\":\"TOP_SILK\",\"layerName\":\"TOP SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#FFF3D0\",\"activateTransparency\":1,\"inactiveColor\":\"#FFF3D0\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":7,\"id\":\"[\\\"LAYER\\\",4]\"}||{\"layerId\":4,\"layerType\":\"BOT_SILK\",\"layerName\":\"BOT SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#E6DCC3\",\"activateTransparency\":1,\"inactiveColor\":\"#E6DCC3\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":8,\"id\":\"[\\\"LAYER\\\",5]\"}||{\"layerId\":5,\"layerType\":\"TOP_SOLDER_MASK\",\"layerName\":\"TOP SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#65BA92\",\"activateTransparency\":1,\"inactiveColor\":\"#65BA92\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":9,\"id\":\"[\\\"LAYER\\\",6]\"}||{\"layerId\":6,\"layerType\":\"BOT_SOLDER_MASK\",\"layerName\":\"BOT SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#548967\",\"activateTransparency\":1,\"inactiveColor\":\"#548967\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":10,\"id\":\"[\\\"LAYER\\\",11]\"}||{\"layerId\":11,\"layerType\":\"OUTLINE\",\"layerName\":\"OUTLINE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#D9A5FF\",\"activateTransparency\":1,\"inactiveColor\":\"#D9A5FF\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":11,\"id\":\"[\\\"LAYER\\\",12]\"}||{\"layerId\":12,\"layerType\":\"MULTI\",\"layerName\":\"MULTI\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#F6BD56\",\"activateTransparency\":1,\"inactiveColor\":\"#F6BD56\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":12,\"id\":\"[\\\"LAYER\\\",47]\"}||{\"layerId\":47,\"layerType\":\"HOLE\",\"layerName\":\"HOLE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#999999\",\"activateTransparency\":1,\"inactiveColor\":\"#999999\",\"inactiveTransparency\":0.4}|\n{\"type\":\"ACTIVE_LAYER\",\"ticket\":13,\"id\":\"ACTIVE_LAYER\"}||{\"layerId\":1}|\n{\"type\":\"NET\",\"ticket\":14,\"id\":\"[\\\"NET\\\",\\\"\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"PAD\",\"ticket\":15,\"id\":\"5f43741aa2d46efc\"}||{\"groupId\":0,\"layerId\":1,\"netName\":\"\",\"num\":\"1\",\"centerX\":0,\"centerY\":0,\"padAngle\":0,\"hole\":null,\"plated\":false,\"padType\":\"TEST\",\"defaultPad\":{\"padType\":\"ELLIPSE\",\"width\":50,\"height\":50},\"specialPad\":[],\"padOffsetX\":0,\"padOffsetY\":0,\"relativeAngle\":null,\"topSolderExpansion\":3,\"bottomSolderExpansion\":null,\"topPasteExpansion\":-25,\"bottomPasteExpansion\":null,\"locked\":false,\"zIndex\":1,\"connectMode\":null,\"spokeSpace\":null,\"spokeWidth\":null,\"spokeAngle\":null,\"padLen\":0}|\n{\"type\":\"DOCHEAD\",\"ticket\":16}||{\"docType\":\"PCB\",\"client\":\"377e8e7e33d0a549\",\"uuid\":\"311195ecb769d23e\",\"updateTime\":1798432605895,\"version\":\"1798432605895\",\"editVersion\":\"4.1.140\",\"user\":{}}|\n{\"type\":\"META\",\"ticket\":17,\"id\":\"META\"}||{\"title\":\"FP_C11AECA9_A\",\"parent\":\"\",\"source\":\"\",\"board\":\"6477241c9389d840\",\"zIndex\":1}|\n{\"type\":\"CANVAS\",\"ticket\":18,\"id\":\"CANVAS\"}||{\"originX\":0,\"originY\":0,\"unit\":\"mil\",\"gridXSize\":25,\"gridYSize\":25,\"snapXSize\":5,\"snapYSize\":5,\"altSnapXSize\":1,\"altSnapYSize\":1,\"gridType\":\"OUTLETS\",\"multiGridType\":\"NONE\",\"multiGridRatio\":5,\"highlightValue\":0.5,\"layerBrightness\":\"NORMAL\"}|\n{\"type\":\"LAYER\",\"ticket\":19,\"id\":\"[\\\"LAYER\\\",1]\"}||{\"layerId\":1,\"layerType\":\"TOP\",\"layerName\":\"TOP\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#EB5537\",\"activateTransparency\":1,\"inactiveColor\":\"#EB5537\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":20,\"id\":\"[\\\"LAYER\\\",2]\"}||{\"layerId\":2,\"layerType\":\"BOTTOM\",\"layerName\":\"BOTTOM\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#3587D4\",\"activateTransparency\":1,\"inactiveColor\":\"#3587D4\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":21,\"id\":\"[\\\"LAYER\\\",3]\"}||{\"layerId\":3,\"layerType\":\"TOP_SILK\",\"layerName\":\"TOP SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#FFF3D0\",\"activateTransparency\":1,\"inactiveColor\":\"#FFF3D0\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":22,\"id\":\"[\\\"LAYER\\\",4]\"}||{\"layerId\":4,\"layerType\":\"BOT_SILK\",\"layerName\":\"BOT SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#E6DCC3\",\"activateTransparency\":1,\"inactiveColor\":\"#E6DCC3\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":23,\"id\":\"[\\\"LAYER\\\",5]\"}||{\"layerId\":5,\"layerType\":\"TOP_SOLDER_MASK\",\"layerName\":\"TOP SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#65BA92\",\"activateTransparency\":1,\"inactiveColor\":\"#65BA92\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":24,\"id\":\"[\\\"LAYER\\\",6]\"}||{\"layerId\":6,\"layerType\":\"BOT_SOLDER_MASK\",\"layerName\":\"BOT SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#548967\",\"activateTransparency\":1,\"inactiveColor\":\"#548967\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":25,\"id\":\"[\\\"LAYER\\\",11]\"}||{\"layerId\":11,\"layerType\":\"OUTLINE\",\"layerName\":\"OUTLINE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#D9A5FF\",\"activateTransparency\":1,\"inactiveColor\":\"#D9A5FF\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":26,\"id\":\"[\\\"LAYER\\\",12]\"}||{\"layerId\":12,\"layerType\":\"MULTI\",\"layerName\":\"MULTI\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#F6BD56\",\"activateTransparency\":1,\"inactiveColor\":\"#F6BD56\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":27,\"id\":\"[\\\"LAYER\\\",47]\"}||{\"layerId\":47,\"layerType\":\"HOLE\",\"layerName\":\"HOLE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#999999\",\"activateTransparency\":1,\"inactiveColor\":\"#999999\",\"inactiveTransparency\":0.4}|\n{\"type\":\"ACTIVE_LAYER\",\"ticket\":28,\"id\":\"ACTIVE_LAYER\"}||{\"layerId\":1}|\n{\"type\":\"NET\",\"ticket\":29,\"id\":\"[\\\"NET\\\",\\\"\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":30,\"id\":\"[\\\"NET\\\",\\\"PAIR_1_3\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":31,\"id\":\"[\\\"NET\\\",\\\"OPEN_2\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":32,\"id\":\"[\\\"NET\\\",\\\"OPEN_4\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"BOARD\",\"ticket\":33,\"id\":\"BOARD\"}||{\"path\":[[\"R\",180,25,840,860,0,30]]}|\n{\"type\":\"POLY\",\"ticket\":34,\"id\":\"b631cea142ba4e89\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"\",\"layerId\":11,\"width\":4,\"path\":[\"R\",180,25,840,860,0,30],\"polyType\":\"BOARD_OUTLINE\"}|\n{\"type\":\"STRING\",\"ticket\":35,\"id\":\"ab5898dcfb972d66\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupId\":0,\"x\":600,\"y\":-35,\"text\":\"FP_C11AECA9_A\",\"fontSize\":30}|\n{\"type\":\"COMPONENT\",\"ticket\":36,\"id\":\"d2a109900f3b0c08\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":300,\"y\":-275,\"angle\":0,\"attrs\":{\"Unique ID\":\"927c82ced788be0d\",\"FootprintName\":\"{\\\"uuid\\\":\\\"30879b23c1eca268\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":37,\"id\":\"d2a109900f3b0c08fc4b81b1a27eaf96\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"d2a109900f3b0c08\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP1\",\"x\":300,\"y\":-163,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":38,\"id\":\"d2a109900f3b0c0828d019190d3b9ca5\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"d2a109900f3b0c08\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"30879b23c1eca268\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":39,\"id\":\"[\\\"PAD_NET\\\",\\\"d2a109900f3b0c08\\\",\\\"1\\\",\\\"5f43741aa2d46efc\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_1_3\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":40,\"id\":\"9a7e9db050700624\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":900,\"y\":-275,\"angle\":0,\"attrs\":{\"Unique ID\":\"8bcaaf7b7f5cadea\",\"FootprintName\":\"{\\\"uuid\\\":\\\"30879b23c1eca268\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":41,\"id\":\"9a7e9db0507006248507e2827f3ff2b6\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"9a7e9db050700624\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP2\",\"x\":900,\"y\":-163,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":42,\"id\":\"9a7e9db050700624e3bc7e2f825e2bc2\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"9a7e9db050700624\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"30879b23c1eca268\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":43,\"id\":\"[\\\"PAD_NET\\\",\\\"9a7e9db050700624\\\",\\\"1\\\",\\\"5f43741aa2d46efc\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"OPEN_2\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":44,\"id\":\"5a2a372898d398ad\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":300,\"y\":-625,\"angle\":0,\"attrs\":{\"Unique ID\":\"7ab073a8c00fecb4\",\"FootprintName\":\"{\\\"uuid\\\":\\\"30879b23c1eca268\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":45,\"id\":\"5a2a372898d398ad4af757c5f73155c2\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"5a2a372898d398ad\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP3\",\"x\":300,\"y\":-737,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":46,\"id\":\"5a2a372898d398ada2290be723857b78\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"5a2a372898d398ad\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"30879b23c1eca268\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":47,\"id\":\"[\\\"PAD_NET\\\",\\\"5a2a372898d398ad\\\",\\\"1\\\",\\\"5f43741aa2d46efc\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_1_3\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":48,\"id\":\"b38cc3c221211190\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":900,\"y\":-625,\"angle\":0,\"attrs\":{\"Unique ID\":\"7022d91499a7969f\",\"FootprintName\":\"{\\\"uuid\\\":\\\"30879b23c1eca268\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":49,\"id\":\"b38cc3c221211190819c9bec18068e00\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"b38cc3c221211190\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP4\",\"x\":900,\"y\":-737,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":50,\"id\":\"b38cc3c221211190b19cd17c0fe728b5\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"b38cc3c221211190\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"30879b23c1eca268\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":51,\"id\":\"[\\\"PAD_NET\\\",\\\"b38cc3c221211190\\\",\\\"1\\\",\\\"5f43741aa2d46efc\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"OPEN_4\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"LINE\",\"ticket\":52,\"id\":\"5bbdcfc4058bc4fc\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"PAIR_1_3\",\"layerId\":1,\"startX\":300,\"startY\":-275,\"endX\":300,\"endY\":-625,\"width\":12}|\n"
+  }
+}
