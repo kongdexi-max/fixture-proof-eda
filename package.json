@@ -1,0 +1,23 @@
+{
+  "name": "fixture-proof-eda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "先验夹具 · 嘉立创 EDA 自检板设计与漏检验证工具",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "start": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
