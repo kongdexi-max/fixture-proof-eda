@@ -46,7 +46,7 @@ function localChannel(){
     busy=true
     const button=document.querySelector(payload.action==='read'?'[data-act="readDesktop"]':'[data-act="locateDesktop"]')
     const label=button?.innerHTML
-    if(button){button.disabled=true;button.textContent='正在核对…'}
+    if(button){button.disabled=true;button.textContent=payload.action==='read'?'正在读取选区…':'正在核对画布…'}
     try{
       let reply
       try{
@@ -859,7 +859,7 @@ async function action(value){
   if(what==='localGuide')return show('<h2>在嘉立创 EDA 专业版里复核</h2><p>1　保存工程副本，选中 .eprj3 与同一目录下 pcb 文件夹里的 .epcb2。核对版本、接触面和针序。</p>'+
     '<p>2　生成方案后解压。每一轮都有独立工程，用专业版打开该轮的 .eprj3，再双击 PCB。核对丝印的八位方案号与板号、TP 焊盘间的连线和实际定位。也可在本地用 desktop 命令验收副本，核对焊盘、直线并执行 DRC。</p>'+
     '<p>3　用“回读导出文件”复核方案号、原板、预期通断和每张自检板。导出后有改动会要求重新核对。</p>'+
-    '<h3>从编辑器读取选区</h3><p>本地版在仓库目录构建一次。然后打开要查的 PCB，选中器件，在终端指定工程。</p>'+
+    '<h3>从编辑器读取选区</h3><p>本地版在仓库目录构建一次。保存本地文件夹工程，进入 PCB，选中完整器件。只有一个本地工程时双击 start-local.cmd 即可。多个工程请用下面的命令指定路径。</p>'+
     '<pre>npm ci\nnpm run build\nnode link.mjs "工程路径.eprj3"</pre>'+
     '<p>用本机浏览器打开临时链接，读取已选器件。点针后再点“在嘉立创定位”，会移动视野，选中对应器件，并在本机显示嘉立创返回的画布。原始选区会被替换。请勿转发临时链接。</p>'+
     '<p>也可用 selection 命令导出选区 JSON，再在此导入。读取顺序不保证是实物针序。</p>'+

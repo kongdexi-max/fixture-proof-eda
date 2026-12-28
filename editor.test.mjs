@@ -514,3 +514,36 @@ test('双击启动限于一个可见本地工程，未打开或多个工程时�
   assert.equal((await go()).name,pcb.name)
   assert.equal(opened,1)
 })
+
+
+test('先丢掉可能含旧高亮的首帧，后续画面连续两次逐字节一致才显示',async()=>{
+  const s=mock()
+  const read=s.eda.dmt_EditorControl.getCurrentRenderedAreaImage
+  let n=0
+  s.eda.dmt_EditorControl.getCurrentRenderedAreaImage=async()=>{
+    const blob=await read()
+    // Same signature and byte length. The first two still show the previous selection.
+    return new Blob([blob, ++n<=2?'A':'B'],{type:'image/png'})
+  }
+  const result=await locatePad({...options(),select:true,preview:true},s.run)
+  assert.equal(Buffer.from(result.image,'base64').at(-1),'B'.charCodeAt(0))
+  assert.equal(n,4)
+})
+
+test('画布持续变化时有界退出，连拍期间换过选区或标签页也不发图',async()=>{
+  for(const event of ['moving','tab','selection']){
+    const s=mock(), read=s.eda.dmt_EditorControl.getCurrentRenderedAreaImage
+    let n=0
+    s.eda.dmt_EditorControl.getCurrentRenderedAreaImage=async()=>{
+      const blob=await read()
+      if(++n===2){
+        if(event==='tab')s.document.tabId='other'
+        if(event==='selection')s.selected=['other']
+      }
+      return new Blob([blob,String(n)],{type:'image/png'})
+    }
+    await assert.rejects(locatePad({...options(),select:true,preview:true},s.run),
+      event==='moving'?/画布仍在变化/:undefined)
+    assert.ok(event==='moving'?n>=3&&n<=6:n===2)
+  }
+})

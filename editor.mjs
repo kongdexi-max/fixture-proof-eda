@@ -170,14 +170,28 @@ async function inEditor(eda, args, match, capture) {
     }
     await confirm()
     if(args.preview){
-      await new Promise(done=>setTimeout(done,420))
-      await focus()
-      await confirm()
+      // 4.1.140 can report the new selection before repainting the old highlights.
+      // Discard the first capture, then require two identical frames from this tab.
       const ctrl=eda.dmt_EditorControl
-      const png=await ctrl.getCurrentRenderedAreaImage(tabId)
-      if(!png||!png.size||png.size>4*1024*1024||png.type!=='image/png')
-        throw new Error('已请求定位，但未取得可复核的 PNG 画布，请查看编辑器')
-      const bytes=new Uint8Array(await png.arrayBuffer())
+      let previous,bytes
+      for(let i=0;i<6;i++){
+        await new Promise(done=>setTimeout(done,i?280:180))
+        await focus()
+        await confirm()
+        const png=await ctrl.getCurrentRenderedAreaImage(tabId)
+        await focus()
+        await confirm()
+        if(!png||!png.size||png.size>4*1024*1024||png.type!=='image/png')
+          throw new Error('已请求定位，但未取得可复核的 PNG 画布，请查看编辑器')
+        if(i===0)continue
+        const frame=new Uint8Array(await png.arrayBuffer())
+        if(previous?.length===frame.length&&frame.every((v,j)=>v===previous[j])){
+          bytes=frame
+          break
+        }
+        previous=frame
+      }
+      if(!bytes)throw new Error('已请求定位，画布仍在变化。请在嘉立创中核对选区和位置。')
       let data=''
       for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
       image=btoa(data)

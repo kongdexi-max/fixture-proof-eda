@@ -67,7 +67,7 @@ export function showComparison(root,scope,op='intro'){
     '<div class="proofend"><button type="button" class="plain" data-act="proof:gap">如果铜线真的断了呢？ ↗</button>'+
     '<div class="actions"><button type="button" class="plain" data-act="proof:record">看检查记录 ↗</button>'+
     '<button type="button" class="minor" data-act="proof:export">下载三份对照工程</button></div></div>'
-  scope.textContent='嘉立创 EDA 画布局部 · 通断读数为模拟值。'
+  scope.textContent=first?'嘉立创 EDA 画布局部 · 通断读数为模拟值。':'点击电路图查看嘉立创原始画布。通断读数为模拟值。'
 }
 
 export function handleProof(key,root,scope,show,saveZip){
