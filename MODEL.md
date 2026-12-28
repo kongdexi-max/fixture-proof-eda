@@ -70,10 +70,16 @@ node advise.mjs --id M01 --provider mimo --model YOUR_MODEL --send
 
 ## 公开复测
 
+当前提示词为 `v2`。相对初版 `b4576b7`，题目、选项与答案保持原样。新版分行列出针位，说明如何处理更正与轮数增减。正常结束的回复允许空调用列表，非空调用仍拒绝。两版提示词摘要不同，应分别统计。
+
 题目、原选项和标准答案均在 [advise.mjs](./advise.mjs) 中。M01 至 M12 原顺序答案为 `ABCDADABCDCD`。换序参数 `--rotate 0` 至 `3` 表示选项循环左移的位数。四种排列各 12 题，每个模型共 48 次独立请求。
 
-```sh
-node --input-type=module -e "import {cases,evaluate} from './advise.mjs'; for (const c of cases) for (const rotate of [0,1,2,3]) { const r=evaluate({id:c.id,rotate,reply:'A'}); console.log(r.id,rotate,r.expected,r.input_sha256) }"
+```powershell
+node benchmark.mjs
+node benchmark.mjs --provider local --model YOUR_MODEL --port 18080 --grammar --seed 27 --take 48 --send > run.jsonl
+Get-Content -Encoding utf8 run.jsonl | node benchmark.mjs --replay
 ```
 
-这条命令离线打印题号、换序值、该排列的正确字母和提示词 SHA-256。用 `evaluate({id,rotate,reply})` 复核实际答案。每次调用 `await advise({provider,model,id,rotate,send:true})` 只请求一题，由调用方控制预算和并发。分别记录有效回答、语义正确、四种排列是否一致和是否全部正确。用量缺失或超出预设范围时 `uncertain=true`，先核对实际消耗。
+第一条离线列出题号、换序值、标准答案和提示词 SHA-256。第二条按换序值、题号顺序逐条请求，`--take` 指定本次最多请求几题。用量缺失或超出预设范围时 `uncertain=true`，批测停止。第三条离线校验摘要、选项、判分和重复记录。每个模型单独保存并回放。
+
+回放的 `valid` 和 `correct` 按请求计数。四次均有效且选项含义一致时，`consistent` 加一。四次均答对时，`allCorrect` 加一。两项都按题计数。单题接口为 `evaluate({id,rotate,reply})` 和 `await advise({provider,model,id,rotate,send:true})`。

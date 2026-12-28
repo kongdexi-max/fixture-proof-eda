@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {advise, cases, evaluate} from './advise.mjs'
 
 const sample = {id:'M01', provider:'mimo', model:'test-model', send:true}
@@ -137,6 +139,69 @@ test('本机可选端口、语法和种子，不读鉴权；自由指令仅供�
   assert.equal(evaluate({...rounds, confirm:'2'}).status, 'mismatch')
   for (const port of [0, 65536, '80@invalid.example', 1.1])
     await assert.rejects(advise({...input, port}, {env, fetcher:assert.fail}))
+})
+
+test('正常结束时空调用列表可判分，真实或异常调用均拒绝', async () => {
+  for (const calls of [undefined, null, [], [{}], '[]', {}, false]) {
+    const result = await advise(sample, {env, fetcher:async () => Response.json({
+      choices:[{finish_reason:'stop', message:{role:'assistant', content:'A', tool_calls:calls}}]
+    })})
+    if (calls == null || Array.isArray(calls) && calls.length === 0) {
+      assert.equal(result.pass, true)
+      assert.equal(result.status, 'review')
+    } else {
+      assert.equal(result.pass, false)
+      assert.equal(result.reason, 'tool_calls')
+      assert.equal(result.status, 'rejected')
+      assert.equal(result.replied, null)
+    }
+  }
+  for (const [key, val] of [['function_call', {}], ['refusal', '拒绝'], ['role','user']]) {
+    const result = await advise(sample, {env, fetcher:async () => Response.json({
+      choices:[{finish_reason:'stop', message:{content:'A', [key]:val}}]
+    })})
+    assert.equal(result.status, 'rejected')
+    assert.equal(result.reason, key === 'role' ? 'message' : key)
+    assert.equal(result.replied, null)
+  }
+})
+
+test('同类题共享通用指令，选项换序只影响选项行', async () => {
+  const templates = new Map()
+  for (const {task, id, text} of cases) for (const rotate of [0,1,2,3]) {
+    const {prompt, options, prompt_version} = await advise({id, rotate})
+    assert.equal(prompt_version, 'v2')
+    const lines = prompt.split('\n')
+    const start = lines.indexOf('操作员原话：' + text)
+    assert.ok(start > 0)
+    assert.deepEqual(lines.slice(start+1, start+5), options.map((v,i) => 'ABCD'[i] + '. ' + v))
+    const template = [...lines.slice(0, start), ...lines.slice(start+5)]
+    if (!templates.has(task)) templates.set(task, template)
+    assert.deepEqual(template, templates.get(task))
+  }
+})
+
+test('批测回放校验版本与重复记录，区分位置偏好和语义一致', () => {
+  const file = fileURLToPath(new URL('./benchmark.mjs', import.meta.url))
+  const run = (args, input) => spawnSync(process.execPath, [file, ...args], {encoding:'utf8', input, env:{}})
+  const plan = run([])
+  assert.equal(plan.status, 0)
+  const rows = plan.stdout.trim().split('\n').map(line => JSON.parse(line))
+  assert.equal(rows.length, 48)
+  const record = reply => rows.map(row => JSON.stringify(evaluate({
+    id:row.id, rotate:row.rotate, reply:reply(row)
+  }))).join('\n')
+  const fixed = record(() => 'A')
+  const replay = input => run(['--replay'], input)
+  assert.deepEqual(JSON.parse(replay(fixed).stdout), {
+    total:48, valid:48, correct:12, rejected:0, consistent:0, allCorrect:0,
+    letters:{A:48,B:0,C:0,D:0}
+  })
+  const exact = JSON.parse(replay(record(row => row.expected)).stdout)
+  assert.equal(exact.consistent, 12)
+  assert.equal(exact.allCorrect, 12)
+  assert.equal(replay(fixed + '\n' + fixed).status, 1)
+  assert.equal(replay(fixed.replace(rows[0].input_sha256, 'changed')).status, 1)
 })
 
 test('异常响应不泄露服务内容，不生成接线建议，不重复请求', async () => {

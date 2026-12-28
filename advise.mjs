@@ -10,8 +10,17 @@ const choices = {
   rounds: ['最多 1 轮', '最多 2 轮', '最多 3 轮', '先澄清']
 }
 const instructions = {
-  bridge: '四针夹具顶面上排从左到右为1、2，下排为3、4。上排已独立核准，下排可能互换。待测板已取下。只理解操作员最后明确要求的单根跨接线，哪怕它无法区分互换。缺少针号、条件冲突或选项不符时先澄清。',
-  rounds: '四针夹具均未独立核准，最多一对线互换。每轮换一块自检板。只理解操作员最后明确允许的轮数上限，哪怕它不足以定位。缺少上限、条件冲突或选项不符时先澄清。'
+  bridge: [
+    '听完操作员的话，确定最后要用一根线连接哪两个物理针位。',
+    '从夹具顶面看，针号如下。',
+    '上排　左上 1　右上 2',
+    '下排　左下 3　右下 4',
+    '把位置换成针号。保留没变的那一头，按最新要求更新另一头。两头都能确定时，选对应的针号组合。'
+  ],
+  rounds: [
+    '听完操作员的话，确定最多允许做几轮自检。',
+    '每轮用一块自检板。按最新安排计算上限，有增减就从原来的轮数加减。即使可以提前结束，也选允许的最大轮数。'
+  ]
 }
 const letters = 'ABCD'
 export const cases = Object.freeze([
@@ -50,12 +59,14 @@ function question({id, task, text, rotate = 0}) {
     throw Error('请选择 bridge 或 rounds，并输入 1 至 180 字的操作要求')
   const options = choices[task].map((_,i) => choices[task][(i+rotate)%4])
   const prompt = [
-    instructions[task], '只回复一个大写字母 A、B、C 或 D。',
+    ...instructions[task],
+    '以当前明确的要求为准，忽略已撤销的说法。只在信息不足、要求互相冲突或没有匹配选项时选“先澄清”。',
     '操作员原话：' + text,
-    ...options.map((option,i) => letters[i] + '. ' + option)
+    ...options.map((option,i) => letters[i] + '. ' + option),
+    '选出与原话相符的一项，只输出该项前的一个大写字母。'
   ].join('\n')
   const expected = sample ? letters[(letters.indexOf(sample.expected)-rotate+4)%4] : null
-  return {id, task, text, options, rotate, prompt, expected,
+  return {id, task, text, options, rotate, prompt, expected, prompt_version:'v2',
     input_sha256:createHash('sha256').update(prompt).digest('hex')}
 }
 
@@ -143,7 +154,7 @@ export async function advise(input, {fetcher = fetch, env = process.env} = {}) {
   const {provider, model} = input
   const {url, body, headers} = request(q, input, env)
   const start = performance.now()
-  const meta = {id:q.id, provider, model, rotate:q.rotate, expected:q.expected,
+  const meta = {id:q.id, provider, model, rotate:q.rotate, expected:q.expected, prompt_version:q.prompt_version,
     input_sha256:q.input_sha256, replied:null, pass:q.id ? false : null, uncertain:true}
   const finish = result => ({...meta, ...result, elapsed_ms:Math.round(performance.now()-start)})
   try {
@@ -160,10 +171,16 @@ export async function advise(input, {fetcher = fetch, env = process.env} = {}) {
     if (Number.isSafeInteger(a) && a > 0) meta.input_tokens = a
     if (Number.isSafeInteger(b) && b >= 0) meta.output_tokens = b
     meta.uncertain = !(meta.input_tokens > 0 && meta.input_tokens < 1400 && meta.output_tokens <= 32)
-    if (meta.finish !== 'stop' || choice.message?.tool_calls || choice.message?.function_call ||
-        choice.message?.refusal || (choice.message?.role && choice.message.role !== 'assistant'))
-      return finish({status:'rejected'})
-    return finish(score(q, choice.message?.content))
+    const reject = reason => finish({status:'rejected', reason})
+    if (!choice) return reject('choices')
+    if (meta.finish !== 'stop') return reject('finish')
+    const message = choice.message
+    if (!message || (message.role && message.role !== 'assistant')) return reject('message')
+    const calls = message.tool_calls
+    if (calls != null && (!Array.isArray(calls) || calls.length)) return reject('tool_calls')
+    if (message.function_call != null) return reject('function_call')
+    if (message.refusal) return reject('refusal')
+    return finish(score(q, message.content))
   } catch {
     return finish({status:'request_error'})
   }
