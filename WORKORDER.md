@@ -37,3 +37,9 @@ const result = reviewOrder(order, replyText)
 只有 `review` 返回可供人工复核的 `choice`。检查模型理解的优先级是否符合原话，再自行选择对应的 `choice.goal` 重新设计。遇到 `clarify` 或 `rejected` 时，查看 `reason` 和可行编号 `alternatives`。计算假定独立核准可靠、针序固定且一一对应、完整扫描、无源直连和稳定通断。实物接触、参考板正确性和制板检查须另行确认。
 
 运行 `node --test workorder.test.mjs` 可复核内置四针和 40 针样板、模拟扫描与拒绝条件。测试使用手写回复，无法反映模型理解偏好的准确率。
+
+## 当模型把目标听反
+
+[六张工单的实测](WORKORDER-RUN.md)中，一次回复满足工程硬条件，却误解了少换板的要求。网页先展示原话、模型理解的优先级与方案，再要求操作者独立选出自己的目标。默认没有勾选项，改动原话、条件或回复就清除选择。目标不同会重新比较全部可行候选，同时显示换板数、线数与失联可辨位置。最后一步只会重建预览，旧读数需要重新导入，导出另行操作。
+
+Node.js 可使用 [checkPreference](preference.mjs)。不传第三个参数先核对建议，得到 `confirm` 后再由操作者给出数字 1、2 或 3。仅当 `approved` 存在时才能按它的 `goal` 重算。使用 `node --test preference.test.mjs` 检查偏好不一致、过期、歧义和失效。

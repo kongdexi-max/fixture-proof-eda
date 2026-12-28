@@ -200,3 +200,12 @@ body.project .lead{font-size:17px}
 @media(min-width:401px) and (max-width:740px){#watch span{display:inline}}
 @media(max-width:480px){#film>div{padding:0 10px 0 15px;gap:8px}#film strong{font-size:17px}#film a{font-size:15px}.resources{gap:9px}}
 @media(max-width:360px){.cap .brand{font-size:20px;gap:6px}.cap .open{padding:0 9px}#film a{display:none}}
+
+#pickPriority{border:0;display:flex;flex-wrap:wrap;gap:12px 21px;margin:22px 0 0;padding:0}
+#pickPriority legend{margin-bottom:9px;font-size:17px;font-weight:600}
+#pickPriority label{display:flex;align-items:center;gap:8px;min-height:38px;cursor:pointer}
+#pickPriority input{accent-color:var(--green);width:18px;height:18px;margin:0}
+#decision .readings{width:100%;max-width:none;margin:13px 0}
+#decision dd{overflow-wrap:anywhere;text-align:right;font-size:17px}
+#decision dt{flex:none}
+#confirmed:not(:empty){margin-top:19px}

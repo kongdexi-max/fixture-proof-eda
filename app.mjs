@@ -9,6 +9,7 @@ import {diagnoseCards} from './planner.mjs'
 import {resolveWiring} from './resolve.mjs'
 import {datumData,datumHTML} from './datum.mjs'
 import {prepareOrder,reviewOrder} from './workorder.mjs'
+import {preferences,checkPreference} from './preference.mjs'
 import {remapPairs} from './mirror.mjs'
 import {buildCard,verifyCard} from './card.mjs'
 
@@ -780,7 +781,7 @@ async function action(value){
   if(what==='compare')return comparePlans()
   if(what==='copyOrder')return copyOrder()
   if(what==='checkReply')return checkReply()
-  if(what==='applyOrder')return checkReply(true)
+  if(what==='applyOrder')return previewChoice()
   if(what==='tryBad')return tryBad()
   if(!p.plan?.rounds.length)throw Error('请先生成方案。')
   if(what==='round'){p.round=n;view='card';focus=null;work();if(!flat)bench?.home();window.scrollTo(0,0);return}
@@ -961,20 +962,46 @@ function tryBad(){
   f.dataset.demo='yes'
   checkReply()
 }
-async function checkReply(apply=false){
+function checkReply(){
   if(!order||!$('#reply'))throw Error('请重新生成工单。')
   const target=$('#decision'),reply=$('#reply')
-  const v=reviewOrder(order,reply.value)
-  if(apply&&v.status==='review'){
-    const goal=v.choice.goal
-    modal.close()
-    project.goal=goal
-    await designNow()
-    window.scrollTo(0,0)
-    return
-  }
+  const v=checkPreference(order,reply.value)
   target.innerHTML=(reply.dataset.demo?note('手写的错误示例，未调用模型。'):'')+
-    note(esc(v.reason),v.status==='rejected')+
-    (v.status==='review'?note('请确认优先级与原话一致。切换后需重新导入读数，原工程不会改变。')+cmds(cta('applyOrder','用方案 '+v.choice.number+' 预览')):'')
+    (v.status!=='confirm'?note(esc(v.reason),v.status==='rejected'):
+      '<h3>模型理解对了吗？</h3>'+
+      readouts(['你的原话',esc(order.options.text||'未填写')],['模型优先考虑',preferences[v.proposed-1]],
+        ['模型建议','方案 '+v.review.choice.number+'，共 '+v.review.choice.rounds+' 块板'])+
+      '<fieldset id="pickPriority"><legend>请选出你真正关心的目标</legend>'+
+        preferences.map((name,i)=>'<label><input type="radio" name="preference" value="'+(i+1)+'">'+name+'</label>').join('')+
+      '</fieldset><div id="confirmed" aria-live="polite"></div>')
+  if(v.status==='confirm'){
+    const expected=reply.value
+    $('#pickPriority').addEventListener('change',()=>{
+      if(reply.value!==expected)return checkReply()
+      const d=decision()
+      const box=$('#confirmed'),pick=d.approved
+      if(!pick){box.innerHTML=note(esc(d.reason||'请重新选择优先级。'),true);return}
+      const different=d.status==='corrected'
+      const comparison=different?'模型理解的优先级和你不同。已按「'+preferences[d.confirmed-1]+'」重新计算。':'优先级一致。方案通过了本机复核。'
+      box.innerHTML=note(comparison,different)+readouts(['按你的选择','方案 '+pick.number],
+        ['换板与接线',pick.rounds+' 块，'+pick.links+' 条线'],['失联位置可区分',pick.lossSolved+' / '+project.rows.length])+
+        note('切换方案会清空当前读数。原工程保持不变。')+cmds(cta('applyOrder','预览方案 '+pick.number))
+      box.scrollIntoView({block:'nearest'})
+    })
+  }
   target.scrollIntoView({block:'nearest'})
+}
+
+function decision(){
+  if(!order||!$('#reply'))throw Error('请重新生成工单。')
+  return checkPreference(order,$('#reply').value,Number($('#pickPriority input:checked')?.value))
+}
+
+async function previewChoice(){
+  const d=decision()
+  if(!d.approved)return checkReply()
+  modal.close()
+  project.goal=d.approved.goal
+  await designNow()
+  window.scrollTo(0,0)
 }
