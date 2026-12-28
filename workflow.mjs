@@ -2,8 +2,9 @@
 import {readBoard} from './eda.mjs'
 import {parseCSV,writeCSV,validChannel,makeScan,readScan} from './scan.mjs'
 import {buildCard,canRoute,verifyCard} from './card.mjs'
-import {planCards,fitBudget,fitResilient,diagnoseCards} from './planner.mjs'
-import {resolveWiring} from './resolve.mjs'
+import {planCards,fitBudget,diagnoseCards} from './planner.mjs'
+import {resilientPlan} from './fallback.mjs'
+import {resolveWiring,suggestBridge} from './resolve.mjs'
 import {header40} from './mirror.mjs'
 
 const requireThat=(b,reason)=>{if(!b) throw new Error(reason)}
@@ -118,13 +119,13 @@ export async function design(source,rows,{face='top',goal='auto'}={}){
   const options={canRoute,fixed}
   let proposed
   if(goal==='economy')proposed=fitBudget(points,options)
-  else if(goal==='resilient')proposed=fitResilient(points,options)
+  else if(goal==='resilient')proposed=resilientPlan(points,options)
   else proposed=planCards(points,{...options,maxRounds:goal==='one'?1:goal==='reference'?2:3})
   const {rounds,audit,edit=null,tested=0}=proposed
   const sourceId=source.id
   const base={format:'fixture-proof-eda/1',sourceId,binding:source.binding,face,goal,points,fixed,rounds}
   const id=await digest(JSON.stringify(base))
-  return {...base,id,audit,edit,tested}
+  return {...base,id,audit,edit,tested,reason:proposed.reason||null}
 }
 
 export function makeCards(plan){
@@ -150,7 +151,8 @@ export function analyze(plan,text){
   const single=diagnoseCards(plan.points,rounds,scan.readings,opt)
   const healthy=resolveWiring(plan.points,rounds,scan.readings,{...opt,allowLoss:false})
   const any=resolveWiring(plan.points,rounds,scan.readings,{...opt,allowLoss:true})
-  return {scan,single,healthy,any}
+  const next=any.status==='ambiguous'?suggestBridge(plan.points,rounds,scan.readings,{...opt,allowLoss:true}):null
+  return {scan,single,healthy,any,next}
 }
 
 export function expectedCSV(plan){
@@ -175,7 +177,7 @@ export async function exportPlan(source,rows,plan) {
     manifest.push({projectHash:await digest(c.projectText),pcbHash:await digest(c.pcbText)})
   }
   const {format,id,binding,points,fixed,rounds,audit,edit}=rebuilt
-  const summary={format,id,binding,face,goal,points,fixed,rounds,manifest,edit,
+  const summary={format,id,binding,face,goal,points,fixed,rounds,manifest,edit,reason:rebuilt.reason,
     total:audit.total,detected:audit.detected,localized:audit.localized,
     missed:audit.missed,permutations:audit.permutations,witness:audit.witness,loss:audit.loss}
   files.set('plan.json',JSON.stringify(summary,null,2)+'\n')
@@ -208,6 +210,7 @@ export async function verifyExport(source,files) {
     requireThat(JSON.stringify(meta[key])===JSON.stringify(plan[key]),'方案字段不符 '+key)
   for(const key of ['total','detected','localized','missed','permutations','witness','loss'])
     requireThat(JSON.stringify(meta[key])===JSON.stringify(plan.audit[key]),'覆盖结果已变化 '+key)
+  requireThat((meta.reason??null)===plan.reason,'方案解释与计算结果不符')
   requireThat(get('expected.csv')===expectedCSV(plan),'预期通断表与计算结果不符')
   const reports=[]
   for(const [i,pairs] of plan.rounds.entries()){

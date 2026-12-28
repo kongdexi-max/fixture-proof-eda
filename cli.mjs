@@ -88,7 +88,7 @@ async function readFolder(source,dir){
 }
 function describe(plan){
   const {audit,rounds,points,fixed,face,id,edit}=plan
-  return {id,face,fixed,contacts:points.length,rounds,edit,scheduled:rounds.length>0,
+  return {id,face,fixed,contacts:points.length,rounds,edit,reason:plan.reason,scheduled:rounds.length>0,
     swaps:{total:audit.total,detected:audit.detected,localized:audit.localized,missed:audit.missed},
     compatibleWithNormal:audit.permutations,hiddenWiring:audit.witness,
     uniqueWithOneDropout:audit.loss.unique,scope:'理想全扫，单对互换统计与任意针序解数分列。未实测。'}
