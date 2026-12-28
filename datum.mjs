@@ -158,7 +158,8 @@ function render() {
   text('status',status+'。'+(plated && (holes.length || unknown) ? '镀孔 '+plated+' 个。' : '')+
     (unknown ? '另有 '+unknown+' 个孔未能判定。' : ''))
   function row(table,values) {
-    const line = get(table).insertRow()
+    const target=get(table)
+    const line=(target.tBodies?.[0]??target).insertRow()
     for (const v of values) line.insertCell().textContent = v
   }
   for (const p of pins) {

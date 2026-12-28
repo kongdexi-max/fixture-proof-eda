@@ -75,6 +75,45 @@ function trail(labels){
   strip.innerHTML='<div class="trail">'+labels.map((v,i)=>
     btn('step:'+i,'<span class="num">'+(i+1)+'</span>'+v,i===step?'active':'',i===step?'aria-current="step"':'')).join('')+'</div>'
 }
+function layoutPins(screen){
+  if(!marks.length)return
+  const w=$('#viewport').clientWidth,h=$('#viewport').clientHeight
+  const r=marks[0].offsetHeight/2
+  const cx=screen.reduce((n,p)=>n+p.x,0)/(screen.length||1)
+  const placed=[]
+  for(const m of marks){
+    const p=screen[Number(m.dataset.pin)-1]
+    if(!p||p.x<0||p.y<0||p.x>w||p.y>h){
+      m.style.visibility='hidden';continue
+    }
+    const small=screen.length<=6&&!focus
+    const theta=small?(p.x<cx?-2.72:-.42):-Math.PI/2
+    const d=p.radius+r+(small?15:11)
+    let best=null
+    for(const a of [0,-.48,.48,-.9,.9,-1.35,1.35,-1.8,1.8,-2.35,2.35,Math.PI]){
+      const angle=theta+a
+      const x=p.x+Math.cos(angle)*d,y=p.y+Math.sin(angle)*d
+      if(x<r+2||x>w-r-2||y<r+2||y>h-r-2)continue
+      const dist=v=>Math.hypot(v.x-x,v.y-y)
+      if(placed.some(v=>dist(v)<2*r+3))continue
+      let score=Math.abs(a)*3
+      for(const q of screen){
+        if(q!==p)score+=Math.max(0,r+Math.min(15,q.radius)+5-dist(q))*6
+        score+=Math.max(0,r+8-dist(q.pad))*4
+        if(q.silk)score+=Math.max(0,r+8-dist(q.silk))*.6
+      }
+      if(!best||score<best.score)best={x,y,angle,score}
+      if(score===0)break
+    }
+    if(!best){m.style.visibility='hidden';continue}
+    placed.push(best)
+    m.style.left=best.x+'px';m.style.top=best.y+'px'
+    m.style.setProperty('--turn',best.angle+Math.PI/2+'rad')
+    m.style.setProperty('--r',(r-2)+'px')
+    m.style.setProperty('--length',(d-r-p.radius+1)+'px')
+    m.style.visibility='visible'
+  }
+}
 function stageView(model,caption) {
   if(gpuLost)flat=true
   frame=model
@@ -91,20 +130,7 @@ function stageView(model,caption) {
     try{
       bench=createBench($('#canvas'),{onPick:id=>pick(id),onHover:id=>{
         for(const m of marks)m.classList.toggle('hot',Number(m.dataset.pin)===id)
-      },onProject:screen=>{for(const m of marks){
-        const p=screen[Number(m.dataset.pin)-1]
-        if(!p){m.style.visibility='hidden';continue}
-        const pin=Number(m.dataset.pin)
-        const shift=Number(m.dataset.offset)||0
-        m.style.left=p.x+shift+'px'
-        const lift=Math.max(0,p.radius-3)
-        m.style.setProperty('--lift',lift+'px')
-        m.style.top=p.y-12-lift+'px'
-        m.style.setProperty('--shift',-shift+'px')
-        const neighbor=screen[pin>1?pin-2:1]
-        const dense=!focus&&frame.points.length<=6&&neighbor&&Math.hypot(neighbor.x-p.x,neighbor.y-p.y)<31&&pin%2===0
-        m.style.visibility=dense||p.y-lift<46||p.x+shift<16||p.x+shift>$('#viewport').clientWidth-16?'hidden':'visible'
-      }}})
+      },onProject:layoutPins})
       const canvas=$('#canvas canvas')
       canvas.addEventListener('webglcontextlost',event=>{
         event.preventDefault()
@@ -123,7 +149,7 @@ function stageView(model,caption) {
     const b=document.createElement('button')
     b.className='pin'+(selected.has(id)?' picked':'')+(wrong.has(id)?' wrong':'')
     b.textContent=id;b.dataset.pin=id
-    if(model.callouts?.length===2&&!focus)b.dataset.offset=id===model.callouts[0]?-12:12
+    b.style.visibility='hidden'
     b.setAttribute('aria-label','第 '+id+' 针')
     b.title='第 '+id+' 针'
     $('#pins').append(b);marks.push(b)

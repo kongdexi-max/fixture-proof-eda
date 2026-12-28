@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import {frame, labelsFor} from './card.mjs'
+import {envelope,frameLens} from './lens.mjs'
 
 const mil = .0254
 const clamp = THREE.MathUtils.clamp
@@ -400,12 +401,12 @@ function fixture(group,{w,h,points},targets) {
 
 function overview(model,view) {
   const bed = view==='fixture', wide = model.w>1.35*model.h
-  const yaw = (bed ? 22 : wide ? 9 : 23)*Math.PI/180
-  const tilt = (bed ? 54 : view==='source' ? 0 : wide ? 36 : 49)*Math.PI/180
+  const yaw = (bed ? (wide?13:17) : wide ? 10 : 16)*Math.PI/180
+  const tilt = (bed ? (wide?46:39) : view==='source' ? 0 : wide ? 34 : 39)*Math.PI/180
   const w=model.w+(bed?5.6:0), h=model.h+(bed?5.6:0)
   const sin=Math.sin(yaw), cos=Math.cos(yaw)
   const depth=bed?11.4:1.6
-  return {x:0,y:0,z:bed?1.35:view==='source'?0:-.8,yaw:view==='source'?0:yaw,tilt,
+  return {x:0,y:0,z:bed?1.35:view==='source'?0:-.8,yaw:view==='source'?0:yaw,tilt,fit:1,dx:0,dy:0,
     width:view==='source'?w:cos*w+sin*h,
     height:view==='source'?h:(sin*w+cos*h)*Math.cos(tilt)+depth*Math.sin(tilt)}
 }
@@ -419,7 +420,8 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   Object.assign(canvas.style,{display:'block',width:'100%',height:'100%',touchAction:'none',cursor:'grab'})
   canvas.setAttribute('aria-label','三维针位图，拖动旋转，滚轮缩放，点选探针或焊盘，双击空白复位')
   container.append(canvas)
-  const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera()
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera()
+  let hull,lens
   const product = new THREE.Group(), traces = new THREE.Group()
   const targets = new Map(), ray = new THREE.Raycaster()
   scene.add(product,traces,new THREE.HemisphereLight(0xfffcf4,0xc2cbc7,1.64))
@@ -472,14 +474,17 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       else flight=null
     }
     const {x,y,z,tilt,yaw} = pose
-    const scale = Math.max(pose.width/width,pose.height/height)/.87
-    const distance = Math.max(120, model.w+model.h)*3
-    camera.left = -width*scale/2
-    camera.right = -camera.left
-    camera.top = height*scale/2
-    camera.bottom = -camera.top
-    camera.near = .01
-    camera.far = distance*2
+    const active=transit?.old.visible?transit.hull:hull
+    const {distance}=active
+    const fit=frameLens(active,pose,width,height)
+    const scale=THREE.MathUtils.lerp(Math.max(pose.width/width,pose.height/height)/.87,fit.scale,pose.fit)
+    const dx=THREE.MathUtils.lerp(pose.dx,fit.dx,pose.fit)
+    const dy=THREE.MathUtils.lerp(pose.dy,fit.dy,pose.fit)
+    lens={dx,dy,scale}
+    camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(height*scale*.5/distance))
+    camera.near=distance*.02
+    camera.far=distance*4
+    camera.setViewOffset(width,height,dx,dy,width,height)
     // Explicit axes keep +Y upward, including a true top-down camera at tilt=0.
     const direction = new THREE.Vector3(Math.sin(yaw)*Math.sin(tilt),
       -Math.cos(yaw)*Math.sin(tilt), Math.cos(tilt))
@@ -489,10 +494,15 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     camera.updateProjectionMatrix()
     renderer.render(scene,camera)
     if (onProject) onProject((transit?.old.visible?[]:model.points).map(({id,x,y})=>{
-      const q=new THREE.Vector3(x,y,view==='fixture'?7.59:0).project(camera)
+      const pt=new THREE.Vector3(x,y,view==='fixture'?7.59:.087)
+      const depth=pt.clone().sub(camera.position).dot(direction)*-1
+      const q=pt.project(camera)
       const padRadius=targets.get(id)?.ring.scale.x||1
-      const radius=view==='fixture'?0:Math.min(112,padRadius*1.18/scale)
-      return {id,x:(1+q.x)*width/2,y:(1-q.y)*height/2,radius}
+      const radius=Math.min(112,(view==='fixture'?.42:padRadius*1.18)*distance/(scale*depth))
+      const px=v=>({x:(1+v.x)*width/2,y:(1-v.y)*height/2})
+      const silk=model.labels[id-1]
+      const pad=px(new THREE.Vector3(x,y,.087).project(camera))
+      return {id,...px(q),radius,pad,silk:silk?px(new THREE.Vector3(silk.x,silk.y,0).project(camera)):null}
     }))
   }
   function resize() {
@@ -543,7 +553,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     const {x,y}=target.pad.position,bed=view==='fixture'
     const s=model.points[id-1].size
     const width=s?.draw?clamp(Math.max(s.w,s.h)*5.5,3,50):8
-    return {x,y,z:bed ? 1.85 : 0,yaw:view==='source' ? 0 : .41,
+    return {x,y,z:bed ? 2.7 : 0,yaw:view==='source' ? 0 : .33,fit:0,dx:0,dy:0,
       tilt:bed ? .89 : view==='source' ? 0 : .47,width:bed?11:width,height:bed?10:width*.84}
   }
   function focus(id){
@@ -566,10 +576,10 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
         for(const obj of probes)obj.userData.fromZ=obj.position.z
         const from={...pose}
         from.yaw-=tau*Math.round(from.yaw/tau)
-        const via={x,y,z:0,yaw:.12,tilt:.24,width:9,height:8}
+        const via={x,y,z:0,yaw:.12,tilt:.24,width:9,height:8,fit:0,dx:0,dy:0}
         for(const child of [...product.children,...traces.children])old.add(child)
         scene.add(old)
-        match={from,via,old,probes}
+        match={from,via,old,probes,hull}
       }
       dispose(product)
       targets.clear()
@@ -580,6 +590,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       board(product,model,view==='source')
       pads(product,model.points,targets,view==='source')
       if (view==='fixture') fixture(product,model,targets)
+      hull=envelope(model,view,jumpers)
       homePose=overview(model,view)
       if(match){
         flight=null
@@ -620,7 +631,12 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   const listen = (name,fn) => canvas.addEventListener(name,fn,{signal:events.signal})
   let drag
   function pan(dx,dy) {
-    const scale=(camera.right-camera.left)/width
+    if(!lens)return
+    if(pose.fit){
+      pose.width=lens.scale*width*.87;pose.height=lens.scale*height*.87
+      pose.dx=lens.dx;pose.dy=lens.dy;pose.fit=0
+    }
+    const scale=Math.max(pose.width/width,pose.height/height)/.87
     const offset = new THREE.Vector3(-dx*scale,dy*scale,0).applyQuaternion(camera.quaternion)
     pose.x+=offset.x
     pose.y+=offset.y
@@ -628,8 +644,9 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   }
   function zoom(factor,clientX,clientY) {
     const r=canvas.getBoundingClientRect()
-    factor=clamp(factor,Math.min(2,homePose.width)/pose.width,homePose.width*2/pose.width)
-    pan((clientX-r.left-r.width/2)*(factor-1),(clientY-r.top-r.height/2)*(factor-1))
+    pan(0,0)
+    factor=clamp(factor,Math.min(2,homePose.width)/pose.width,Math.max(homePose.width,width/height*homePose.height)*2/pose.width)
+    pan((clientX-r.left-r.width/2+pose.dx)*(factor-1),(clientY-r.top-r.height/2+pose.dy)*(factor-1))
     pose.width*=factor
     pose.height*=factor
     request()

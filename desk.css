@@ -70,9 +70,9 @@ h3{font-size:20px;line-height:1.45}
 #viewport{position:relative;isolation:isolate;overflow:hidden}
 #canvas,#pins,#flat{position:absolute;inset:0}
 #pins{pointer-events:none}
-.pin{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:auto;min-width:34px;height:34px;padding:0 4px;border-radius:22px;transform:translate(-50%,-100%);font:650 18px Arial;color:white;background:var(--ink);border:2px solid var(--paper);box-shadow:0 2px 4px #23231d20}
-.pin:after{content:"";height:11px;width:1.5px;background:currentColor;border-right:1.5px solid var(--ink);position:absolute;top:100%;left:50%}
-.pin:is(:active,:focus-visible,.hot),.pin:hover{transform:translate(-50%,-100%) scale(1.12)}
+.pin{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:auto;min-width:34px;height:34px;padding:0 4px;border-radius:22px;transform:translate(-50%,-50%);font:650 18px Arial;color:white;background:var(--ink);border:2px solid var(--paper);box-shadow:0 2px 4px #23231d20}
+.pin:after{content:"";height:var(--length);position:absolute;top:50%;left:50%;width:1.5px;background:var(--ink);box-shadow:0 0 0 .65px #fff9;transform-origin:center 0;transform:translateX(-50%) rotate(var(--turn)) translateY(var(--r));pointer-events:none}
+.pin:is(:active,:focus-visible,.hot),.pin:hover{transform:translate(-50%,-50%) scale(1.12)}
 .pin.picked,.pin:hover,.pin.hot{background:var(--green)}
 .pin.wrong{background:var(--red)}
 #flat{display:grid;place-items:center}#flat svg{width:100%;height:100%;position:absolute;inset:0}
@@ -161,8 +161,6 @@ body.project .lead{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-.pin[data-offset]::after{width:2px;border:0;height:16px;transform-origin:top center;transform:rotate(-46deg);background:var(--ink)}
-.pin[data-offset="12"]::after{transform:rotate(46deg)}
 .result{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0 30px;margin:10px 0 32px}
 .result h3{margin-top:18px}
 .result h3+.tip{max-width:84ch;margin-top:5px}
@@ -173,7 +171,6 @@ body.project .lead{font-size:17px}
 .panel-list select{max-width:100%}
 @media(max-width:740px){body.project .instrument{grid-template-rows:auto minmax(220px,36svh) auto}.instrument-bar>.plain{font-size:15px}.filters{max-width:100%}.result h3{font-size:18px}}
 
-.pin:not([data-offset])::after{height:calc(11px + var(--lift,0px))}
 #result .toolstrip{justify-content:flex-start}
 
 #proposals{scroll-margin-top:15px}
