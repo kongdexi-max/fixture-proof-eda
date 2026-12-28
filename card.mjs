@@ -207,7 +207,9 @@ export function buildCard(points, pairs, {name='Check_A', seed, time=Date.now()}
   }
   return {
     projectName:name + '.eprj3', pcbName:name + '.epcb2',
-    projectText:json(projectIndex(name, board, pcb, time), null, 2) + '\n', pcbText:records.join('\n') + '\n'
+    // 4.1.140 writes the index without a final LF on open. Emit that exact
+    // representation so verification can continue to bind the original bytes.
+    projectText:json(projectIndex(name, board, pcb, time), null, 2), pcbText:records.join('\n') + '\n'
   }
 }
 
@@ -289,6 +291,9 @@ function readProject(card, fp, pcb) {
     && ref.version === pcb.head.version && ref.updateTime === pcb.head.updateTime
     && Object.keys(project.profile.boards).length === 1 && Object.keys(project.profile.pcbs).length === 1,
     '工程索引、板号或 PCB 文档绑定不符')
+  requireThat(Number.isSafeInteger(ref.updateTime) && ref.updateTime > 0 && ref.updateTime < 253402300800000
+    && json(project) === json(projectIndex(name, board, uuid, ref.updateTime)),
+    '工程索引存在额外文档、配置或不是自检板原始格式')
   requireThat((card.projectName === undefined || card.projectName === name+'.eprj3')
     && (card.pcbName === undefined || card.pcbName === name+'.epcb2'), '工程或 PCB 文件名不符')
   for (const doc of [fp, pcb]) {
@@ -309,7 +314,9 @@ function readPads(fp, pcb, expected) {
   requireThat(take(fp, 'META', 'META').title === footprintTitle && pad.length === 1
     && json(pad[0].body) === json(contact), '需要单脚顶层 50 mil 无孔圆焊盘，封装定义不符')
   const attrs = new Map()
-  for (const {body, where} of collect(pcb, 'ATTR')) {
+  for (const {id, body, where} of collect(pcb, 'ATTR')) {
+    // Pad instances are implicit. Their editor IDs still occupy the same namespace.
+    requireThat(id !== body.parentId + pad[0].id, where + ' 属性与完整焊盘编号重复')
     const key = body.parentId + '/' + body.key
     requireThat(isId(body.parentId) && !attrs.has(key) && body.layerId === 3, where + ' 属性重复或图层错误')
     attrs.set(key, body)
@@ -363,6 +370,22 @@ function readCopper(pcb, pads, expected) {
   requireThat(!pending.size, '漏接 ' + [...pending].join('、'))
   checkClearance(pads, lines)
   return lines
+}
+
+// A rejected card may itself be a complete, internally consistent circuit.
+// Derive its links from copper endpoints first, then demand that the entire
+// file, including pad nets and isolation, proves this alternative. Never
+// repair or approve a mismatched export by using the recovered links.
+export function recoverWiring(points, card) {
+  try {
+    const {pads} = layout(points, [])
+    const [,pcb] = readRecords(card.pcbText)
+    const at = (x,y) => pads.find(p => p.x === x && p.y === y)?.id
+    const pairs = collect(pcb,'LINE').map(({body:t}) =>
+      [at(t.startX,t.startY),at(t.endX,t.endY)])
+    const proof = verifyCard(points, pairs, card)
+    return proof.ok ? proof.pairs : null
+  } catch { return null }
 }
 
 /** Only accepts this tool's native subset. This is not a general PCB editor parser or a CLI invocation. */

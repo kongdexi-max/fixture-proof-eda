@@ -160,3 +160,22 @@ test('拒绝位号字号篡改、轮次镜像、过宽板框和器件分区',()=
   reject(edit(card,'POLY',d=>d.width=500),/板框/)
   reject(edit(card,'COMPONENT',d=>d.partitionId='P1'),/分区/)
 })
+
+
+test('完整器件焊盘已经占用了 ID，即便属性隶属同一器件也不能复用',()=>{
+  const pin=JSON.parse(card.pcbText.split('\n').find(r=>r.startsWith('{"type":"PAD"')).split('||')[0])
+  reject(edit(card,'ATTR',(d,h)=>{h.id=d.parentId+pin.id}),/焊盘编号重复/)
+})
+test('独立工程索引不接受其它文档、外部引用或附加配置',()=>{
+  for(const vary of [
+    p=>{p.profile.schematics.other={uuid:'extra'}},
+    p=>{p.profile.panels.test={}},
+    p=>{p.profile.pcbs[p.default_sheet].source='elsewhere'},
+    p=>{p.config.settings={custom:1}},
+    p=>{p.unexpected=[]}
+  ]){
+    const project=JSON.parse(card.projectText)
+    vary(project)
+    reject({...card,projectText:JSON.stringify(project)},/额外文档/)
+  }
+})

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {runInNewContext} from 'node:vm'
+import {acceptDesktopCopy,detailedResult} from './desktop.mjs'
 import {inspectEditor, locatePad, verifyEditorCard} from './editor.mjs'
 
 const path = 'D:/示例 文件/Check_A.eprj3'
@@ -41,7 +42,9 @@ function mock() {
       getAll:() => state.components.map(record),
       getAllPinsByPrimitiveId:id => state.components.find(c => c.PrimitiveId === id).pins.map(record)
     },
-    pcb_PrimitivePad:{getAll:() => state.standalone.map(record)},
+    pcb_PrimitivePad:{getAll:() => (state.inventory ?? state.components.flatMap(c => c.pins.map(p => ({
+      ...p, PrimitiveId:p.PrimitiveId==='p1' ? c.PrimitiveId+'p1' : p.PrimitiveId
+    }))).concat(state.standalone)).map(record)},
     pcb_PrimitiveLine:{getAll:() => state.lines.map(record)},
     pcb_Document:{
       navigateToCoordinates(x,y) {
@@ -61,6 +64,7 @@ function mock() {
       getAllSelectedPrimitives_PrimitiveId:() => state.selected
     }
   }
+  state.eda = eda
   state.pin = state.components[0].pins[0]
   state.run = async argv => {
     state.calls.push(argv[0])
@@ -71,7 +75,7 @@ function mock() {
     assert.equal(arg('--session'), session)
     state.source = arg('--code')
     const args = JSON.parse(arg('--args'))
-    const result = await runInNewContext('(async () => {\n'+state.source+'\n})()', {eda, __CLI__:{args}})
+    const result = await runInNewContext('(async () => {\n'+state.source+'\n})()', {eda, __CLI__:{args}, setTimeout:f=>f(), btoa})
     return {ok:true, value:JSON.parse(JSON.stringify(result))}
   }
   return state
@@ -215,5 +219,163 @@ test('整板回读允许铜线反向记录，核对顶层、线宽、端点、�
     const scene = mock(), o = options()
     alter(scene,o)
     await assert.rejects(verifyEditorCard(o,scene.run))
+  }
+})
+
+
+function mirroredInventory(){
+  const s=mock()
+  // Professional 4.1.140 reports the component pads again in PrimitivePad.
+  // This second API supplies composite IDs without a separate owner field.
+  for(const c of s.components){
+    const p=c.pins[0]
+    p.PrimitiveId=c.PrimitiveId+p.PrimitiveId
+    const {ParentComponentPrimitiveId,...flat}=p
+    s.standalone.push(flat)
+  }
+  s.inventory=s.standalone.reverse()
+  return s
+}
+
+test('全板列表回传同一批器件焊盘，须逐个核对完整 ID 与电气、几何字段',async()=>{
+  const s=mirroredInventory()
+  const ok=await verifyEditorCard(options(),s.run)
+  assert.equal(ok.padCount,3)
+  assert.equal(ok.pads[0].padId,'c1p1')
+  assert.equal(ok.lineCount,1)
+  // Component-specific APIs may return a local pin ID.
+  for(const c of s.components)c.pins[0].PrimitiveId='p1'
+  assert.equal((await verifyEditorCard(options(),s.run)).padCount,3)
+  for(const change of [
+    p=>{p[0].X++},p=>{p[0].Net='UNKNOWN'},p=>{p[0].Layer=2},p=>{p[0].PadNumber='2'},
+    p=>{p[0].PrimitiveId='p1'},p=>{p[0].PrimitiveId='fakec3p1'},p=>p.pop(),p=>p.splice(0),
+    p=>p.push({...p[1],PrimitiveId:'independent'}),p=>{p[0]={...p[1]}},p=>p.push(p[0])
+  ]){
+    const bad=mirroredInventory()
+    change(bad.standalone)
+    await assert.rejects(verifyEditorCard(options(),bad.run))
+  }
+})
+
+test('空窗口仍是已连接状态，能验收新副本，不能对未打开的会话调用',async()=>{
+  const s=mock()
+  s.sessions=[{status:'alive',path:''}]
+  const result=await inspectEditor(s.run)
+  assert.equal(result.ok,true)
+  assert.equal(result.hasProject,false)
+  assert.match(result.hint,/desktop/)
+  await assert.rejects(locatePad(options(),s.run),/指定会话/)
+  assert.ok(!s.calls.includes('invoke'))
+  delete s.health.versionMatch
+  assert.equal((await inspectEditor(s.run)).ok,false)
+})
+
+const clean=()=>({state:'passed',totalCount:0,failedItems:0,violations:[],checkedAt:1780000000000,
+  groups:[{name:'Clearance Error',count:0},{name:'Connection Error',count:0}]})
+test('DRC 不能把未执行、失败项或统计矛盾记为通过，分组数与明细数可不同',()=>{
+  assert.equal(detailedResult(clean()).totalCount,0)
+  const two={...clean(),state:'failed',totalCount:2,violations:[{errorType:'No Connection'},{errorType:'No Connection'}]}
+  two.groups[1].count=1
+  assert.equal(detailedResult(two).violations.length,2)
+  for(const delta of [{failedItems:1},{state:'failed'},{groups:[]},{groups:two.groups},{checkedAt:0},{totalCount:1},
+    {groups:[clean().groups[0],clean().groups[0]]},{violations:[{}]}])
+    assert.throws(()=>detailedResult({...clean(),...delta}),/DRC/)
+})
+
+function stage(){
+  const s=mock(), o=options(), name='FP_12345678_A'
+  s.pcb.name=o.board.name=name
+  o.projectPath='D:/导出/'+name+'/'+name+'.eprj3'
+  s.health.bridgeVersion='4.1.140'
+  s.sessions=[{sessionId:'visible',headless:false,status:'alive',mode:'ONLINE',origin:'user',path:''}]
+  s.opened={sessionId:session,renderId:9,headless:true,mode:'OFFLINE',path:o.projectPath}
+  s.drc=clean()
+  s.eda.dmt_Project={waitForReady:()=>true}
+  s.eda.dmt_Pcb.getAllPcbsInfo=()=>s.list??[s.pcb]
+  s.eda.pcb_Drc={checkDetailed:({includeGroups})=>{assert.equal(includeGroups,true);s.afterDrc?.();return s.drc}}
+  Object.assign(s.eda.dmt_EditorControl,{
+    activateDocument:id=>id==='tab1',openDocument:()=>s.document.tabId,zoomToAllPrimitives:()=>true,
+    getCurrentRenderedAreaImage:()=>new Blob([s.picture||'invalid'],{type:'image/png'})
+  })
+  s.opens=s.closes=s.lists=s.invokes=0
+  s.runner=async a=>{
+    if(a[0]==='open'){
+      s.opens++
+      assert.deepEqual(a,['open','--path',o.projectPath,'--headless','--mode','offline'])
+      s.mine={...s.opened,status:'alive',origin:'cli'}
+      s.sessions.push(s.mine)
+      return {ok:true,value:s.opened}
+    }
+    if(a[0]==='session'&&a[1]==='close'){
+      assert.deepEqual(a,['session','close','--session',session])
+      s.closes++
+      return {ok:true,value:{status:'closed',sessionId:session,headless:true}}
+    }
+    if(a[0]==='session')s.beforeList?.(++s.lists)
+    if(a[0]==='invoke'){
+      s.invokes++
+      if(s.timeout===s.invokes)return {ok:false,error:{message:'超时',code:'REQUEST_TIMEOUT'}}
+    }
+    return s.run(a)
+  }
+  s.options=o
+  s.accept=()=>acceptDesktopCopy(o,s.runner)
+  return s
+}
+test('桌面验收走完实际传入编辑器的三段脚本，只关闭自己新建的一个离线副本',async()=>{
+  const s=stage()
+  s.options.image=true
+  s.picture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')
+  const result=await s.accept()
+  assert.equal(result.ok,true)
+  assert.equal(result.padCount,3)
+  assert.equal(result.lineCount,1)
+  assert.deepEqual(result.picture,s.picture)
+  assert.deepEqual([s.opens,s.invokes,s.closes],[1,3,1])
+  assert.equal(s.sessions[0].status,'alive')
+  const t=stage()
+  Object.assign(t.drc,{totalCount:1,state:'failed',violations:[{errorType:'No Connection'}]})
+  t.drc.groups[1].count=1
+  assert.equal((await t.accept()).ok,false)
+  assert.equal(t.closes,1)
+})
+test('拒绝覆盖已打开工程、旧会话号、非自检板路径和身份不完整的回执',async()=>{
+  for(const vary of [
+    s=>{s.sessions[0].path=s.options.projectPath},s=>{s.sessions[0].sessionId=session},
+    s=>{s.options.board.name='Manual'},s=>{s.options.projectPath='D:/other/FP_12345678_A.eprj3'},
+    s=>{s.opened.headless=false},s=>{s.opened.renderId=null},s=>{s.opened.path='D:/project.eprj3'}
+  ]){
+    const s=stage()
+    vary(s)
+    await assert.rejects(s.accept())
+    assert.deepEqual([s.invokes,s.closes],[0,0])
+  }
+})
+test('每次调用和关闭前都检查归属、渲染实例、路径及离线隐藏状态，丢失身份立即停止',async()=>{
+  for(const step of [2,3,4,5])for(const delta of [
+    {origin:'user'},{headless:false},{mode:'ONLINE'},{status:'closed'},{path:'D:/elsewhere'},{renderId:2}
+  ]){
+    const s=stage()
+    s.beforeList=n=>{if(n===step)Object.assign(s.mine,delta)}
+    await assert.rejects(s.accept(),e=>e.copy===s.options.projectPath&&e.sessionId===session)
+    assert.deepEqual([s.invokes,s.closes],[step-2,0])
+  }
+})
+test('命令超时保留后台并报告副本，不自动重试。已确认归属的普通失败能正常关闭',async()=>{
+  for(const index of [1,2,3]){
+    const s=stage()
+    s.timeout=index
+    await assert.rejects(s.accept(),e=>e.code==='REQUEST_TIMEOUT'&&e.copy===s.options.projectPath&&e.sessionId===session)
+    assert.deepEqual([s.invokes,s.closes],[index,0])
+  }
+  for(const change of [
+    s=>{s.drc.failedItems=1},s=>{s.pin.X++},s=>{s.list=[s.pcb,s.pcb]},
+    s=>{s.afterDrc=()=>{s.document.tabId='switched'}},s=>{s.options.image=true},
+    s=>{s.health.versionMatch=false}
+  ]){
+    const s=stage()
+    change(s)
+    await assert.rejects(s.accept())
+    assert.equal(s.closes,1)
   }
 })

@@ -4,6 +4,7 @@ import {openSource, pickRows, parseMap, pinCSV, exampleFile, design,exportPlan,v
 import {makeScan,parseCSV,writeCSV} from './scan.mjs'
 import {remapPairs} from './mirror.mjs'
 import {assessFormat} from './native.mjs'
+import {buildCard} from './card.mjs'
 
 const original=exampleFile('four')
 const source=await openSource(original)
@@ -24,6 +25,16 @@ test('保留源工程绑定，针表、读数和自检板三方能复算',async(
   assert.deepEqual(wrong.single.candidates,[[3,4]])
   assert.deepEqual(wrong.healthy.examples[0].mapping,[1,2,4,3])
   assert.deepEqual(exampleFile('four'),original)
+})
+test('专业版打开时把工程索引保存到最后一个右花括号，出厂字节与之相同',async()=>{
+  const path=card+'/'+card+'.eprj3'
+  for(const text of [original.projectText,exampleFile('forty').projectText,files.get(path)])
+    assert.equal(text,JSON.stringify(JSON.parse(text),null,2))
+  for(const suffix of ['\n',' ','\r\n']){
+    const changed=new Map(files)
+    changed.set(path,files.get(path)+suffix)
+    await assert.rejects(verifyExport(source,changed),/文件版本改变/)
+  }
 })
 test('能拦下工程保持原文件名与版本号、焊盘却微移的旧针表',async()=>{
   const altered={...original,pcbText:original.pcbText.replace('"x":300,"y":-275','"x":301,"y":-275')}
@@ -122,4 +133,29 @@ test('只完成首轮时先做计划内下一轮，不另开补测板',async()=>
   assert.equal(report.scan.status,'partial')
   assert.equal(report.next,null)
   assert.equal(report.single.next,null)
+})
+
+
+test('同一板名下的完整改线始终拒绝，只有实际新增漏检才给出互换反例',async()=>{
+  for(const [a,b,miss] of [[3,4,true],[2,4,false]]){
+    const valid=buildCard(plan.points,[[a,b]],{name:card})
+    const changed=new Map(files)
+    changed.set(card+'/'+card+'.eprj3',valid.projectText)
+    changed.set(pcbFile,valid.pcbText)
+    await assert.rejects(verifyExport(source,changed),e=>{
+      assert.equal(e.code,'WIRING_DIFF')
+      assert.equal(e.difference.changes.length,1)
+      const {missing,extra}=e.difference.changes[0]
+      assert.deepEqual(missing,[[1,3]])
+      assert.deepEqual(extra,[[a,b]])
+      assert.deepEqual(e.difference.newlyMissed,miss?[[3,4]]:[])
+      assert.equal(e.difference.detectedAfter,miss?0:1)
+      assert.equal(e.message.includes('接反也会通过'),miss)
+      return true
+    })
+    // A damaged alternative cannot be treated as a known wiring scheme.
+    changed.set(pcbFile,valid.pcbText.replace('"width":12}', '"width":13}'))
+    assert.notEqual(changed.get(pcbFile),valid.pcbText)
+    await assert.rejects(verifyExport(source,changed),e=>e.code!=='WIRING_DIFF')
+  }
 })

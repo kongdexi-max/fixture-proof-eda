@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
+import {mkdtemp, readFile, rm, writeFile, symlink, lstat} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -41,4 +41,33 @@ test('从空目录执行 sample → plan → verify → scan，检查磁盘文�
   await writeFile(join(next,'README.txt'),'这是另一张板')
   assert.match(cli(verify,1).error,/README\.txt/)
   assert.deepEqual(await readFile(input),original)
+})
+
+test('desktop 先校验原计划，不能把输出放进原工程、原自检板或指向它们的目录联接',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'fp-path-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const demo=join(dir,'样板')
+  const sample=cli(['sample','four','--out',demo])
+  const input=join(demo,sample.input), cards=join(demo,'cards')
+  const request=['desktop',input,'--dir',cards]
+  if(process.platform==='win32'){
+    for(const [i,protectedDir]of [join(demo,'source'),cards].entries()){
+      const alias=join(dir,'junction-'+i)
+      await symlink(protectedDir,alias,'junction')
+      for(const base of [protectedDir,alias]){
+        const folder=join(base,'禁止写入')
+        const response=cli([...request,'--out',join(folder,'验收')],1)
+        assert.match(response.error,/原工程目录以外|自检板目录之外/)
+        await assert.rejects(lstat(folder),{code:'ENOENT'})
+      }
+    }
+    for(const opt of [['--session','1'],['--select'],['--cli','other']])
+      assert.match(cli([...request,'--out',join(dir,'不新建'),...opt],1).error,/自己新开的隐藏会话/)
+  }
+  const meta=JSON.parse(await readFile(join(cards,'plan.json'),'utf8'))
+  meta.detected=42
+  await writeFile(join(cards,'plan.json'),JSON.stringify(meta))
+  const target=join(dir,'禁止写入')
+  assert.match(cli([...request,'--out',target],1).error,/覆盖结果/)
+  await assert.rejects(lstat(target),{code:'ENOENT'})
 })

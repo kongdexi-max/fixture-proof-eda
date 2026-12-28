@@ -1,8 +1,8 @@
 // The browser and CLI share this complete read-only input → card → scan path.
 import {readBoard} from './eda.mjs'
 import {parseCSV,writeCSV,validChannel,makeScan,readScan} from './scan.mjs'
-import {buildCard,canRoute,verifyCard} from './card.mjs'
-import {planCards,fitBudget,diagnoseCards} from './planner.mjs'
+import {buildCard,canRoute,verifyCard,recoverWiring} from './card.mjs'
+import {planCards,fitBudget,diagnoseCards,auditCards} from './planner.mjs'
 import {resilientPlan} from './fallback.mjs'
 import {resolveWiring,suggestBridge} from './resolve.mjs'
 import {header40} from './mirror.mjs'
@@ -200,6 +200,30 @@ function readme({id,binding,face}){
   ].join('\r\n')
 }
 
+function wiringError(plan, changes) {
+  const rounds=plan.rounds.slice()
+  for(const {round,actual} of changes)rounds[round]=actual
+  const after=auditCards(plan.points,rounds,{fixed:plan.fixed,loss:false})
+  const previous=new Set(plan.audit.missed.map(pair=>pair.join('-')))
+  const newlyMissed=after.missed.filter(pair=>!previous.has(pair.join('-')))
+  const first=changes[0]
+  const difference=(xs,ys)=>xs.filter(([a,b])=>!ys.some(([x,y])=>a===x&&b===y||a===y&&b===x))
+  for(const d of changes){
+    d.missing=difference(d.expected,d.actual)
+    d.extra=difference(d.actual,d.expected)
+  }
+  const describe=list=>list.slice(0,3).map(pair=>pair.join('–')).join('、')+(list.length>3?' 等':'')
+  const issue=[first.missing.length?'少了 '+describe(first.missing):'',
+    first.extra.length?'多了 '+describe(first.extra):''].filter(Boolean).join('，')
+  const reason=newlyMissed.length?'照这套板验线，'+newlyMissed[0].join('、')+' 号针接反也会通过。':
+    '接法已变，不能沿用这份复测表。'
+  const message=letters[first.round]+' 板与计划不符，'+issue+'。'+reason
+  return Object.assign(Error(message),{code:'WIRING_DIFF',difference:{
+    changes,newlyMissed,detectedBefore:plan.audit.detected,detectedAfter:after.detected,
+    total:after.total,permutationsBefore:plan.audit.permutations,permutationsAfter:after.permutations
+  }})
+}
+
 // Reconstruct against the original input and pin map. Do not trust counters,
 // user-editable answers or directories embedded in a saved report.
 export async function verifyExport(source,files,{checkExtras=true}={}) {
@@ -217,16 +241,23 @@ export async function verifyExport(source,files,{checkExtras=true}={}) {
     requireThat(JSON.stringify(meta[key])===JSON.stringify(plan.audit[key]),'覆盖结果已变化 '+key)
   requireThat((meta.reason??null)===plan.reason,'方案解释与计算结果不符')
   requireThat(get('expected.csv')===expectedCSV(plan),'预期通断表与计算结果不符')
-  const reports=[]
+  const reports=[],changes=[]
   for(const [i,pairs] of plan.rounds.entries()){
     const name=dirName(i,plan.id), item=meta.manifest[i]
     const projectText=get(name+'/'+name+'.eprj3'), pcbText=get(name+'/pcb/'+name+'.epcb2')
-    const result=verifyCard(plan.points,pairs,{projectText,pcbText})
-    requireThat(result.ok,name+' · '+result.issues.join('、'))
+    const card={projectText,pcbText,projectName:name+'.eprj3',pcbName:name+'.epcb2'}
+    const result=verifyCard(plan.points,pairs,card)
+    if(!result.ok){
+      const actual=recoverWiring(plan.points,card)
+      requireThat(actual!==null,name+' · '+result.issues.join('、'))
+      changes.push({round:i,expected:pairs,actual})
+      continue
+    }
     requireThat(item.projectHash===await digest(projectText)&&item.pcbHash===await digest(pcbText),
       name+' 文件版本改变，需再次独立复核')
     reports.push({name,padCount:result.padCount,lineCount:result.lineCount})
   }
+  if(changes.length)throw wiringError(plan,changes)
   if(!checkExtras)return {plan,reports}
   requireThat(get('README.txt')===readme(plan),'README.txt 与本轮导出说明不符，请保留原版并另存备注')
   const text=get('scan.csv')

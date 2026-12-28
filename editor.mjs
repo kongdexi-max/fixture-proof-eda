@@ -10,14 +10,17 @@ function check(ok, reason) {
   if (!ok) throw new Error(reason)
 }
 
-function command(args) {
+export function command(args) {
   return new Promise((resolve, reject) => {
-    execFile(exe, args, {windowsHide:true, shell:false, timeout:45000, maxBuffer:8*1024*1024}, (error, stdout) => {
+    const timeout=args[0]==='invoke'?95000:45000
+    execFile(exe, args, {windowsHide:true, shell:false, timeout, maxBuffer:8*1024*1024}, (error, stdout) => {
       let result
       try { result = JSON.parse(stdout) } catch {}
       if (error?.code === 'ENOENT') return reject(new Error('未找到嘉立创 EDA 专业版 ' + exe))
       if (error?.killed || result?.error?.code === 'REQUEST_TIMEOUT')
-        return reject(new Error('桌面命令超时，编辑器可能仍在执行。请先检查当前画布，勿自动重试'))
+        return reject(Object.assign(new Error('桌面命令超时，编辑器可能仍在执行。请先检查当前画布，勿自动重试'),{code:'REQUEST_TIMEOUT'}))
+      if (result?.error?.code === 'SPAWN_OWNER_TIMEOUT' || result?.error?.code === 'ENDPOINT_UNAVAILABLE')
+        return reject(new Error(result.error.code+' · 无法连接桌面端。请先保存工程，确认嘉立创和终端都是同一用户的普通权限进程。若客户端由安装器或管理员启动，请正常退出后用普通方式重开并运行 doctor。'))
       if (error || !result) return reject(new Error(result?.error?.message || '桌面命令失败或未返回 JSON'))
       resolve(result)
     })
@@ -26,7 +29,8 @@ function command(args) {
 
 async function query(run, args) {
   const result = await run(args)
-  check(result?.ok === true, result?.error?.message || args[0] + ' 执行失败')
+  if (result?.ok !== true) throw Object.assign(Error(result?.error?.message || args[0] + ' 执行失败'),
+    {code:result?.error?.code})
   return result.value
 }
 
@@ -36,11 +40,14 @@ export async function inspectEditor(run = command) {
   const sessions = Array.isArray(list.value) ? list.value : []
   const connected = doctor?.connected === true
   const issues = []
-  if (!connected) issues.push(health.reason?.message || '桌面桥接未连接，请核对编辑器与 CLI 的运行环境')
-  if (doctor?.versionMatch === false) issues.push('桌面桥接与 CLI 版本不匹配')
-  if (!sessions.some(s => s?.status === 'alive' && s.path))
-    issues.push(list.reason?.message || '没有可核对工程路径的活动会话，请先手动打开本地工程及目标 PCB')
-  return {ok:!issues.length, connected, doctor, sessions, issues}
+  if (!connected) issues.push(health.reason?.message || '桌面桥接未连接。请核对客户端路径与用户，确认客户端和命令行都以普通权限运行')
+  if (connected && doctor.versionMatch !== true) issues.push('无法确认桌面桥接与 CLI 版本一致')
+  const hasProject = sessions.some(s => s?.status === 'alive' && s.path)
+  if (!Array.isArray(list.value)) issues.push(list.reason?.message || '无法核对桌面会话')
+  else if (!connected && !hasProject) issues.push('未检测到打开的本地工程')
+  const ok = !issues.length
+  const hint = ok && !hasProject ? '已连接。desktop 可直接验收副本，使用 locate 或 live 前请先打开对应本地工程和 PCB。' : undefined
+  return {ok, connected, hasProject, hint, doctor, sessions, issues}
 }
 
 function canonical(path) {
@@ -119,7 +126,7 @@ async function inEditor(eda, args, match) {
         for (const pin of pins) rows.push(read(pin, c))
       }
     }
-    if (!target || target.ownerId === null) {
+    if (target && target.ownerId === null) {
       for (const pad of await eda.pcb_PrimitivePad.getAll()) rows.push(read(pad))
     }
     if (!target) return rows
@@ -131,11 +138,14 @@ async function inEditor(eda, args, match) {
   }
   if (!target) {
     const pads = await scan()
+    // 4.1.140 also lists footprint pins in the global pad collection.
+    // Keep the two readings independent and require a one-to-one match.
+    const inventory = (await eda.pcb_PrimitivePad.getAll()).map(p => read(p))
     const lines = (await eda.pcb_PrimitiveLine.getAll()).map(l => ({
       net:l.getState_Net(), layer:l.getState_Layer(), width:l.getState_LineWidth(),
       startX:l.getState_StartX(), startY:l.getState_StartY(), endX:l.getState_EndX(), endY:l.getState_EndY()
     }))
-    return {verified:true, document:await focus(), pads, lines}
+    return {verified:true, document:await focus(), pads, inventory, lines}
   }
 
   let pad = await scan(), selectedId = null
@@ -159,7 +169,7 @@ async function inEditor(eda, args, match) {
 
 const source = 'return await (' + inEditor.toString() + ')(eda, __CLI__.args, ' + matchPad.toString() + ')'
 
-async function invoke({session, projectPath, board}, args, run) {
+async function invoke({session, projectPath, board, assertSession}, args, run) {
   const {uuid, name} = board
   check(board.bound === true && text(uuid) && text(name) && text(board.version), '需要已绑定工程的 PCB')
   check((typeof session === 'string' && /^[a-z0-9][a-z0-9_-]*$/i.test(session))
@@ -168,6 +178,7 @@ async function invoke({session, projectPath, board}, args, run) {
   const state = await inspectEditor(run)
   check(state.ok, state.issues.join('。'))
   const matches = state.sessions.filter(s => s && String(s.sessionId) === String(session))
+  assertSession?.(matches.length === 1 ? matches[0] : null)
   check(matches.length === 1 && matches[0].status === 'alive' && canonical(matches[0].path) === path,
     '指定会话不存在、已关闭或工程路径不符')
   const data = await query(run, ['invoke','--session',String(session),'--timeout','30000',
@@ -199,15 +210,24 @@ export async function verifyEditorCard(options, run = command) {
     return {...item, ids:padIds(item.ownerId,item.padId)}
   })
   check(expected.length && expected.length <= 256 && Array.isArray(pairs), '缺少自检板焊盘或接线表')
-  const {document, pads, lines} = await invoke(options, {}, run)
+  const {document, pads, inventory, lines} = await invoke(options, {}, run)
   check(Array.isArray(pads) && pads.length === expected.length && Array.isArray(lines), '回读焊盘数量或铜线数据不符')
+  check(Array.isArray(inventory) && inventory.length === expected.length, '全板焊盘数量不符')
+  const byId = new Map(inventory.map(p => [p.padId,p]))
+  check(byId.size === expected.length, '全板存在重复焊盘 ID')
   const pending = new Map()
   for (let i = 1; i <= expected.length; i++) {
     const ref = 'TP' + i
     const wanted = expected.filter(p => p.ref === ref), seen = pads.filter(p => p.ref === ref)
     check(wanted.length === 1 && seen.length === 1 && wanted[0].ownerId && wanted[0].pin === '1'
       && wanted[0].side === 'top', ref + ' 应为唯一顶层单脚器件')
-    matchPad(wanted[0], seen[0])
+    const pad = wanted[0]
+    matchPad(pad, seen[0])
+    const id = pad.ownerId + pad.padId
+    const flat = byId.get(id)
+    check(flat, ref + ' 在全板列表中缺少唯一的完整焊盘 ID')
+    matchPad({...pad, ids:[id], ref:'@PAD', ownerId:null}, flat)
+    byId.delete(id)
     pending.set(i, seen[0])
   }
   const points = Array.from(pending, ([id, {x,y}]) => ({id,x,y}))
@@ -229,5 +249,6 @@ export async function verifyEditorCard(options, run = command) {
   for (const [id, pad] of pending) check(pad.net === 'OPEN_' + id, pad.ref + ' 未保持独立网络')
   check(lines.length === confirmed.length, '存在额外直线')
   check(canRoute(points, confirmed), '回读点位与连线存在交叉、间距不足或超出自检板支持范围')
-  return {ok:true, document, padCount:pads.length, lineCount:lines.length, pairs:confirmed, pads, lines}
+  return {ok:true, document, padCount:pads.length, inventoryCount:inventory.length,
+    lineCount:lines.length, pairs:confirmed, pads, lines}
 }
