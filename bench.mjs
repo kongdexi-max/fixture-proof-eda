@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import {frame, labelsFor} from './card.mjs'
 import {envelope,frameLens} from './lens.mjs'
+import {hitPads} from './reference.mjs'
+import {drawReference} from './reference-layer.mjs'
 import {headerRows,couplingAt,withCouplers} from './row-motion.mjs'
 
 const mil = .0254
@@ -27,9 +29,14 @@ function layout(points, name) {
 // A missing outline stays a field of centres. A drilled hole is drawn only
 // when its round shape and centred position were recovered from the source.
 function sourceLayout(points, sheet) {
-  const field=layout(points,'Source')
-  if(!sheet)return field
+  if(!sheet)return layout(points,'Source')
   const outline=sheet.frame
+  if(sheet.layer){
+    const {w,h,cx,cy}=sheet.layer
+    const local=p=>({...p,x:p.x-cx,y:p.y-cy})
+    return {w,h,points:sheet.pins.map(local),labels:[],name:'Source',outline,
+      holes:sheet.holes.map(local),layer:sheet.layer,only:sheet.only}
+  }
   const xs=sheet.pins.map(p=>p.x),ys=sheet.pins.map(p=>p.y)
   const left=Math.min(...xs)-3,right=Math.max(...xs)+3
   const top=Math.max(...ys)+3,bottom=Math.min(...ys)-3
@@ -46,7 +53,12 @@ function sourcePad(group,p,gold){
   const {id,x,y,size,hole}=p
   let mesh
   if(!size?.draw){
-    mesh=add(group,new THREE.RingGeometry(.12,.21,40),flat(0x675941),x,y,.08)
+    const cross=new THREE.Shape()
+    cross.moveTo(-.24,-.05)
+    for(const [u,v] of [[-.05,-.05],[-.05,-.24],[.05,-.24],[.05,-.05],[.24,-.05],
+      [.24,.05],[.05,.05],[.05,.24],[-.05,.24],[-.05,.05],[-.24,.05]])cross.lineTo(u,v)
+    cross.closePath()
+    mesh=add(group,new THREE.ShapeGeometry(cross),flat(0xb7691a),x,y,.08)
   }else{
     const {w,h,shape,angle}=size
     let geo
@@ -315,6 +327,7 @@ function padFace() {
 }
 
 function pads(group, points, targets, source) {
+  if(!points.length)return
   const face = new THREE.CircleGeometry(25*mil,64), gold = padFace()
   const collar = turn([[.632,.014],[.635,.026],[.635,.056],[.604,.086]])
   const rim = polished(true)
@@ -611,6 +624,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
 
   function highlight() {
     const row=swap?swap.coupled:swapped
+    if(model?.selectNet)model.selectNet(model.points[selected[0]-1]?.net)
     for (const [id,{ring,outline,band}] of targets) {
       const hot = id===hover, bad=fault.includes(id), active=selected.includes(id)
       ring.visible = bad || hot || active
@@ -628,6 +642,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     if (id===hover) return
     hover=id
     canvas.style.cursor = id?'pointer':'grab'
+    canvas.title=typeof id==='string'?model.layer.pads.get(id)?.label||'':Array.isArray(id)?'多个焊盘重叠，请点按确认':''
     highlight()
     onHover(id)
   }
@@ -661,7 +676,9 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   function update({points,pairs=[],selected:next=[],fault:wrong=[],view:mode='card',animate=true,name='Check_A',jumpers=false,sheet=null,trace=null,rowSwap=null}) {
     clearSwap()
     swapped=rowSwap
-    const geometry = JSON.stringify([name,sheet?.hash,points.map(({id,x,y})=>[id,x,y])])
+    const geometry = JSON.stringify([name,sheet?.hash,sheet?.face,points.map(({id,x,y,key})=>[id,x,y,key])])
+    const sameLayer=view===mode && mode==='source' && sheet?.layer && model?.layer===sheet.layer
+    if(sameLayer)model.only=sheet.only
     const changed = key!==geometry
     motion=animate
     selected=next
@@ -692,6 +709,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       routes=null
       model=view==='source'?sourceLayout(points,sheet):layout(points,name)
       board(product,model,view==='source')
+      if(model.layer)model.selectNet=drawReference(product,model.layer)
       pads(product,model.points,targets,view==='source')
       if (view==='fixture') fixture(product,model,targets)
       hull=envelope(model,view,jumpers)
@@ -700,7 +718,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
         flight=null
         const to=closeup(trace)
         transit={...match,to,dest:{...match.via,x:to.x,y:to.y},start:performance.now()}
-      }else moveCamera(trace?closeup(trace):homePose,!changed && animate)
+      }else if(trace||!sameLayer)moveCamera(trace?closeup(trace):homePose,!changed && animate)
       hoverAt(null)
     }
     const routing = JSON.stringify([pairs,jumpers])
@@ -718,11 +736,20 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     const x=e.clientX-r.left, y=e.clientY-r.top
     const ndc = new THREE.Vector2(2*x/r.width-1,1-2*y/r.height)
     ray.setFromCamera(ndc,camera)
+    if(model.layer&&lens){
+      const pos=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-.014),new THREE.Vector3())
+      if(pos){
+        const hits=hitPads(model.layer,model.only,pos.x+model.layer.cx,pos.y+model.layer.cy,
+          Math.min(.34,lens.scale*(e.pointerType==='touch'?10:5)))
+        if(hits.length>1)return hits.map(p=>p.key)
+        if(hits.length)return model.points.find(p=>p.key===hits[0].key)?.id||hits[0].key
+      }
+    }
     const hit = ray.intersectObject(product).find(({object})=>object.visible && object.userData.id)
     if (hit) return hit.object.userData.id
     // Subpixel pads at low zoom have a small nearest-centre fallback. Rays
     // hitting real geometry always win. No second projection or reordered IDs.
-    let closest = e.pointerType==='touch'?18:10, id = null
+    let closest = model.layer?4:e.pointerType==='touch'?18:10, id = null
     for (const [n,{pad}] of targets) {
       const p = pad.position.clone().project(camera)
       const d = Math.hypot((p.x-ndc.x)*r.width/2,(p.y-ndc.y)*r.height/2)

@@ -33,8 +33,10 @@ function dimensions(pad, component) {
     (component?.data.layerId === 2 ? -1 : 1) * (pad.padAngle ?? 0)
   // The local width and height are useful even when the copper contour
   // or the registration of its centre cannot be inferred.
+  // TPcbPad.padOffsetX/Y are hole offsets in mil, not copper offsets.
+  // https://prodocs.lceda.cn/cn/format/primitives/pcb/pad/
   const draw = !!shape && Number.isFinite(angle) && !radius &&
-    (pad.padOffsetX ?? 0) === 0 && (pad.padOffsetY ?? 0) === 0
+    (pad.hole === null || ((pad.padOffsetX ?? 0) === 0 && (pad.padOffsetY ?? 0) === 0))
   return {shape:shape || '默认尺寸',w:mm(width),h:mm(height),angle,draw}
 }
 
@@ -74,6 +76,17 @@ function collect(board, records) {
   }
   for (const row of records.standalone.values()) add(null,null,row)
   return {pads,holes,plated,unknown}
+}
+
+// Standalone reference sheets deliberately never include the rest of the
+// board. This richer view exists only in the user's open, local project.
+export async function boardReference(source,pcbText) {
+  ensure(source?.binding?.pcbHash && await digest(pcbText)===source.binding.pcbHash,
+    '原板视图的文件与当前工程不符')
+  const records=boardGeometry(pcbText)
+  const {pads,holes}=collect(source.board,records)
+  return {hash:source.binding.pcbHash,frame:frame(records),pads,holes,
+    lines:records.lines,arcs:records.arcs,vias:records.vias}
 }
 
 export async function datumData(source,plan,pcbText,focus=1) {

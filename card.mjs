@@ -65,6 +65,18 @@ function layout(points, pairs) {
   return {pads, lines}
 }
 
+// Report every violated contact spacing in the same rounded mil geometry
+// used by the writer. This is the self-check card's rule, never a PCB DRC.
+export function spacingIssues(points) {
+  const {pads}=layout(points,[])
+  const issues=[]
+  for (let i=1;i<pads.length;i++) for (let j=0;j<i;j++) {
+    const d=distance(pads[i],pads[j])
+    if(d<DIAMETER+GAP)issues.push({ids:[j+1,i+1],distance:d*MM_PER_MIL,required:(DIAMETER+GAP)*MM_PER_MIL})
+  }
+  return issues.sort((a,b)=>a.distance-b.distance)
+}
+
 export function canRoute(points, pairs) {
   try {
     const {pads, lines} = layout(points, pairs)

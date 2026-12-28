@@ -332,3 +332,13 @@ body.project .lead{font-size:17px}
  .choicehead{font-size:17px}
  .casesides strong{font-size:20px}
 }
+
+
+/* Keep the consequences and the decision on screen while the pin rows scroll. */
+#modal:has(.review-table) .dialoginside{padding:clamp(24px,3vw,38px)}
+.review-table{display:flex;flex-direction:column;max-height:calc(88svh - 80px)}
+.review-table .tablebox{min-height:92px;flex:0 1 auto;margin-bottom:9px}
+.review-table :is(h2,p,.actions){flex-shrink:0}
+.review-table h2{padding-right:30px}
+#detail .review-table .actions{margin-top:12px}
+.review-table .tablebox thead th{position:sticky;top:0;z-index:1;background:var(--paper)}

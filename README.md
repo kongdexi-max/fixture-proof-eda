@@ -2,7 +2,7 @@
 
 [打开四针演示](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#four)　·　[工程对照与 AI 复算](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#compare)　·　[动手换两排插头](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#forty)　·　[核对自己的工程](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#project)
 
-[30 秒看懂错板为什么能过关](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-39e7187fd162a9bf.mp4)　·　[48 秒看四十针换排](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-e0d1963030fb0f76.mp4)　·　[2 分钟看嘉立创工程复核](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-50a4802263569a68.mp4)
+[B 站两分钟实操](https://www.bilibili.com/video/BV1yG1fzMEQw/)　·　[30 秒看懂错板为什么能过关](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-39e7187fd162a9bf.mp4)　·　[48 秒看四十针换排](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-e0d1963030fb0f76.mp4)　·　[2 分钟看嘉立创工程复核](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-50a4802263569a68.mp4)
 
 **电路板接错了，测试机却说合格。** 如果测试机的线恰巧也接反了，两处错误会互相抵消。先验夹具从嘉立创 EDA 专业版工程读取焊盘，配合实物针表，设计一套接法已知的自检板，先把测试机的线查清楚。
 
@@ -30,7 +30,9 @@ npm start
 
 浏览器打开 [本地工作台](http://127.0.0.1:4173/) 或直接双击 `dist/index.html`。Windows 下若 PowerShell 限制脚本，可用 `npm.cmd`。选择同一工程的 `.eprj3` 和 `pcb` 目录里的 `.epcb2`，核对接触面和可用针位，再按实物针序排列。源文件在浏览器本地处理。托管页点「看演示」才加载视频。离线 HTML 不请求它们。自建网站时，`node build.mjs --quick 入门.mp4 --film 换排.mp4 --proof 复核.mp4` 可选任意一段或多段，视频文件另备。
 
-**从嘉立创点进来**　完成上面的构建，另在专业版中打开一份已保存的本地文件夹工程，进入 PCB 选中完整器件。双击 `start-local.cmd`，点「读取嘉立创选区」，核准针表和接触面。点三维探针，再点「在嘉立创定位」，就能回查原板上的那一脚。定位会移动视野并替换选区。详见[本机联动与副本验收](EDITOR.md)。
+**从嘉立创点进来**　完成上面的构建，另在专业版中打开一份已保存的本地文件夹工程，进入 PCB 选中完整器件或独立测试焊盘。双击 `start-local.cmd`，点「读取嘉立创选区」，核准针表和接触面。点三维探针，再点「在嘉立创定位」，就能回查原板上的那一脚。定位会移动视野并替换选区。详见[本机联动与副本验收](EDITOR.md)。
+
+**换成自己的板**　在「我的工程」选本地文件。原板上的走线和焊盘可以缩放。点一个焊盘，核对位号、脚号、坐标后再加入针表。同网高亮只按文件网名，不推断通断。两面分别保留针表和结果，刷新或重读工程前记得导出。可从大选区筛出同一面的 2–64 个触点，或粘贴 `C101.2,C103.2,C108.2,C109.2,C112.2` 这样的清单。在[两块公开板](REAL-BOARDS.md)上试过整件取点、独立焊盘、反面针序和间距不足。
 
 [![三维模型的第 3 针定位回嘉立创 TP3.1，右边是客户端回传的画布](linked-four.png)](EDITOR.md)
 
@@ -102,7 +104,7 @@ node cli.mjs scan 索引.eprj3 --dir check --read 填写完成的表.csv
 | 换一块板是否还能用 | [两份公开工程的固定版本、针位、命令与结果](REAL-BOARDS.md)，只取焊盘位置，绝不在原板上跨接 |
 | 拿着图怎样找到焊盘 | [定位图](DATUM.md)标出原点、方向、焊盘尺寸、可识别的参考孔与相对距离。缺尺寸时保留未知 |
 | 生成的铜线是否真的连到焊盘 | [官方 CLI 文件检查与查看器逐点核对](EDITOR.md)。用 `node cli.mjs verify out/forty/source/Header40.eprj3 --dir out/forty/cards --native` 复查格式。文件检查、网页查看器、桌面场景与 DRC 分开记录 |
-| 编辑器里怎样选点 | [专业版本机联动与验收记录](EDITOR.md)。已读入 4 针、40 针两组桌面选区，分别定位到 TP3、TP5。另在 4 份自检板副本读回 124 个焊盘、41 条铜线，四轮 DRC 均无违规。[独立扩展包](EXTENSION.md)的安装和菜单尚未实测 |
+| 编辑器里怎样选点 | [专业版本机联动与验收记录](EDITOR.md)。已读入 4 针、40 针两组桌面选区，分别定位到 TP3、TP5。合并[两块公开工程的选点测试](REAL-BOARDS.md)后，在 13 份自检板副本读回 274 个焊盘、92 条铜线，13 轮 DRC 均无违规。只统计生成的自检板。[独立扩展包](EXTENSION.md)的安装和菜单尚未实测 |
 | 画错接法但 DRC 通过怎么办 | [同一板号的三份对照工程和原始画布](NATIVE.md)。用 `node controls.mjs --out out/cases` 复算纵线、横线和断线 |
 | 模型能做什么 | [工单与接入方式](WORKORDER.md)让模型提出候选方案。人确认优先级后由程序重新验算。见[模型选错目标的实例](WORKORDER-RUN.md)与[指令测试记录](RESULTS.md) |
 | 如何离线复查 | `node --test` 跑测试，`node model-results.mjs` 复算指令记录，`node workorder-replay.mjs` 核对工单记录。三者均不发起付费调用 |

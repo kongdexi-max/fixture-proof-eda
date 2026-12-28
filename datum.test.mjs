@@ -99,7 +99,9 @@ test('背面元件先翻转局部 Y 轴再旋转，保留元件面工程坐标�
 
 test('缺失、偏移、叠层或有冲突的几何只显示能确认的部分',async()=>{
   const noOutline = file.pcbText.split('\n').filter(line=>!line.includes('BOARD_OUTLINE')).join('\n')
-  const data = await datumData(...await setup(change(noOutline,'PAD',p=>{ p.padOffsetX = 1 })))
+  const data = await datumData(...await setup(change(noOutline,'PAD',p=>{
+    p.hole={holeType:'ROUND',width:20,height:20};p.padOffsetX=1
+  })))
   assert.equal(data.frame,null)
   assert.equal(data.pins[0].size.draw,false)
   const layered = change(file.pcbText,'PAD',p=>{ p.specialPad = [{layerId:1}] })
@@ -130,3 +132,15 @@ test('含脚本结束标签的位号只进入转义后的 JSON，不会插入标
   assert.equal(embedded.pins[0].name,payload+'.1')
 })
 
+
+
+test('无孔贴片的孔偏移不应把矩形变成十字或空心圆',async()=>{
+  const pcb=change(file.pcbText,'PAD',p=>{
+    p.hole=null;p.padOffsetX=-.005
+    p.defaultPad={padType:'RECT',width:31.496,height:35.433,radius:0}
+  })
+  const {pins}=await datumData(...await setup(pcb))
+  assert.equal(pins[0].hole,null)
+  assert.equal(pins[0].size.shape,'矩形')
+  assert.equal(pins[0].size.draw,true)
+})

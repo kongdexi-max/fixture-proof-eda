@@ -1,7 +1,7 @@
 // The browser and CLI share this complete read-only input → card → scan path.
 import {readBoard} from './eda.mjs'
 import {parseCSV,writeCSV,validChannel,makeScan,readScan} from './scan.mjs'
-import {buildCard,canRoute,verifyCard,recoverWiring} from './card.mjs'
+import {buildCard,canRoute,verifyCard,recoverWiring,spacingIssues} from './card.mjs'
 import {planCards,fitBudget,diagnoseCards,auditCards} from './planner.mjs'
 import {resilientPlan} from './fallback.mjs'
 import {resolveWiring,suggestBridge} from './resolve.mjs'
@@ -111,10 +111,14 @@ export async function design(source,rows,{face='top',goal='auto'}={}){
   requireThat(Object.hasOwn(goals,goal),'未识别的设计目标')
   const points=checkedPoints(source,rows,face)
   const fixed=points.filter(p=>p.verified).map(p=>p.id)
-  if(!canRoute(points,[])){
-    // Delegate to the writer for an actionable, pin-specific error.
-    buildCard(points,[],{name:'Geometry'})
-    throw Error('针距不满足当前顶层直连规则')
+  const spacing=spacingIssues(points)
+  if(spacing.length){
+    const {ids,distance,required}=spacing[0]
+    const labels=ids.map(i=>points[i-1].ref+'.'+points[i-1].pin)
+    const error=Error(labels.join(' 和 ')+' 的中心距为 '+Number(distance.toFixed(6))+
+      ' mm。自检板至少需要 '+Number(required.toFixed(6))+' mm。')
+    error.spacing=spacing
+    throw error
   }
   const options={canRoute,fixed}
   let proposed
