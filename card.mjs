@@ -196,8 +196,8 @@ export function buildCard(points, pairs, {name='Check_A', seed, time=Date.now()}
     emit('COMPONENT', parentId, {...primitive, layerId:1, x:p.x, y:p.y, angle:0, attrs,
       pinSwap:false, pinSwapInfo:{}, footprintPrimitives:true})
     const attr = {...silk, groupID:0, parentId, keyVisible:false, fontSize:24}
-    emit('ATTR', id(), {...attr, key:'Designator', value:`TP${p.id}`, ...labels[p.id-1]})
-    emit('ATTR', id(), {...attr, key:'Footprint', value:fp, x:null, y:null, valueVisible:false})
+    emit('ATTR', parentId + id(), {...attr, key:'Designator', value:`TP${p.id}`, ...labels[p.id-1]})
+    emit('ATTR', parentId + id(), {...attr, key:'Footprint', value:fp, x:null, y:null, valueVisible:false})
     emit('PAD_NET', ['PAD_NET', parentId, '1', padId], {
       partitionId:'', padNet:p.net, padLen:null, propagationDelay:null, attrsMap:{}
     })
@@ -262,7 +262,11 @@ function collect(doc, type) {
   const result = []
   for (const item of doc.items.values()) {
     if (item.type !== type) continue
-    requireThat(isId(item.id), item.where + ' 图元编号无效')
+    // LCEDA Pro TPcbAttr uses parentId + localId. Accept previously exported
+    // 16-digit attributes too. No other primitive may use this exception.
+    const owned = type === 'ATTR' && isId(item.body.parentId)
+      && item.id.startsWith(item.body.parentId) && isId(item.id.slice(16))
+    requireThat(isId(item.id) || owned, item.where + ' 图元编号无效')
     doc.items.delete(item.id)
     result.push(item)
   }

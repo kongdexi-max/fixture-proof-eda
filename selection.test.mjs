@@ -72,6 +72,21 @@ test('回读原对象，允许同脚号不同物理位置及跨器件相同封�
   assert.deepEqual(checkSelection(board,subset),board.pads.slice(0,2))
 })
 
+test('器件焊盘接受精确的父 ID + 局部 ID，禁止错父、别名重复和二义性',async()=>{
+  const d=JSON.parse(await mockExport(board))
+  for (const pad of d.pads) pad.padId=pad.componentId+pad.padId
+  const json=()=>JSON.stringify(d)
+  assert.deepEqual(checkSelection(board,json()),board.pads)
+  d.pads[0].padId='va'
+  assert.throws(()=>checkSelection(board,json()),/图元 ID/)
+  d.pads[0].padId='ua'
+  d.pads[1].padId='a'
+  assert.throws(()=>checkSelection(board,json()),/重复指向/)
+  d.pads[1].padId='b'
+  const extra={...board.pads[0],key:key('u','ua')}
+  assert.throws(()=>checkSelection({...board,pads:[...board.pads,extra]},json()),/身份重复/)
+})
+
 test('拒绝错误输入、缺项、重复、无效坐标、网名和层差异',async()=>{
   const text=await mockExport(board)
   for(const change of [

@@ -74,7 +74,7 @@ async function openProject(path,pcb) {
   const pcbText=await read(pcbPath)
   return {...await openSource({projectText,pcbName:choice.file,pcbText}),path,pcbPath}
 }
-async function readFolder(source,dir,checkExtras){
+async function readFolder(source,dir,checkExtras=true){
   need(dir,'缺少 --dir')
   const files=new Map()
   for(const k of ['plan.json','pinmap.csv','expected.csv'])files.set(k,await read(join(dir,k),3e6))

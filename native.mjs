@@ -13,7 +13,7 @@ export function assessFormat(raw) {
   const pcb=v.docs.filter(d=>d.docType==='PCB'&&!d.deleted)
   const ok=v.ok===true&&error===0&&pcb.length===1&&Boolean(pcb[0].uuid)
   return {ok,error,warning,info,byCode,uuid:pcb[0]?.uuid,records:v.input?.records,
-    problems:v.problems?.slice(0,8).map(({line,code,severity})=>({line,code,severity}))}
+    problems:v.problems?.slice(0,8).map(({fileLine,line,code,severity})=>({line:fileLine ?? line,code,severity}))}
 }
 export async function checkFormat(path,{cli=defaultCLI,uuid,hash}={}){
   const name=resolve(path)

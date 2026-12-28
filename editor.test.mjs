@@ -130,6 +130,26 @@ test('器件焊盘按真实脚位导航，回读唯一选中的父器件', async
   assert.equal(selected.pad.x,2.54)
 })
 
+test('在同一器件内兼容完整 ID 与局部 ID，禁止错父、别名冲突和重复命中', async () => {
+  const o=options(), s=mock()
+  for (const c of s.components) c.pins[0].PrimitiveId=c.PrimitiveId+'p1'
+  const hit=await locatePad({...o,select:true},s.run)
+  assert.equal(hit.pad.padId,'c1p1')
+  assert.equal(hit.selectedId,'c1')
+  assert.equal((await verifyEditorCard(o,s.run)).padCount,3)
+  for (const change of [
+    t=>{ t.pin.PrimitiveId='c3p1' },
+    t=>{ t.pin.PrimitiveId='otherc1p1' },
+    t=>{ t.components[0].pins.push({...t.pin,PrimitiveId:'c1p1'}) },
+    (t,f)=>{ f.board.pads.push({...f.pad,key:'["pcb1","c1","c1p1"]'}) }
+  ]) {
+    const t=mock(), f=options()
+    change(t,f)
+    await assert.rejects(locatePad({...f,select:true},t.run))
+    assert.deepEqual(t.actions,[])
+  }
+})
+
 test('独立双面焊盘只选自身图元', async () => {
   const s = mock(), o = options()
   Object.assign(o.pad, {kind:'standalone',ref:'@PAD',side:'both',key:'["pcb1",null,"tp"]'})

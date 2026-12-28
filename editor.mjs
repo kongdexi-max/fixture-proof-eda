@@ -2,6 +2,7 @@
 import {execFile} from 'node:child_process'
 import {win32} from 'node:path'
 import {canRoute} from './card.mjs'
+import {padIds, padIndex} from './selection.mjs'
 
 const exe = 'C:/Program Files/lceda-pro/lceda-pro.exe'
 const text = value => typeof value === 'string' && value.trim() && !/[\x00-\x1f]/.test(value)
@@ -64,7 +65,8 @@ function expectedPad(board, pad) {
 // the returned data in Node. Do not capture outer state in either function.
 function matchPad(expected, actual) {
   const where = expected.ref + '.' + expected.pin
-  for (const field of ['ownerId','padId','ref','pin','net','side']) {
+  if (!(expected.ids ?? [expected.padId]).includes(actual?.padId)) throw new Error(where + ' padId 不符')
+  for (const field of ['ownerId','ref','pin','net','side']) {
     if (actual?.[field] !== expected[field])
       throw new Error(where + ' ' + field + ' 不符，应为 ' + expected[field] + '，读到 ' + actual?.[field])
   }
@@ -121,7 +123,7 @@ async function inEditor(eda, args, match) {
       for (const pad of await eda.pcb_PrimitivePad.getAll()) rows.push(read(pad))
     }
     if (!target) return rows
-    const matches = rows.filter(p => p.padId === target.padId)
+    const matches = rows.filter(p => p.ownerId === target.ownerId && target.ids.includes(p.padId))
     if (matches.length !== 1) throw new Error('焊盘 ID 缺失或重复，目标 ' + target.padId
       + '，该器件下同脚号 ID ' + rows.filter(p => p.pin === target.pin).map(p => p.padId).slice(0,5).join(','))
     match(target, matches[0])
@@ -178,10 +180,11 @@ async function invoke({session, projectPath, board}, args, run) {
 export async function locatePad(options, run = command) {
   const {board, pad, select = false} = options
   check(typeof select === 'boolean', 'select 须为布尔值')
-  const found = board.pads.filter(p => p.key === pad?.key)
-  check(found.length === 1, '焊盘不在该板中或身份重复')
-  const target = expectedPad(board, found[0])
+  const found = padIndex(board).get(pad?.key)
+  check(found && found.key === pad.key, '焊盘不在该板中或身份重复')
+  const target = expectedPad(board, found)
   matchPad(target, expectedPad(board, pad))
+  target.ids = padIds(target.ownerId, target.padId)
   const {document, pad:actual, selectedId} = await invoke(options, {target, select}, run)
   matchPad(target, actual)
   check(selectedId === (select ? target.ownerId ?? target.padId : null), '缺少正确的选中回执')
@@ -190,7 +193,11 @@ export async function locatePad(options, run = command) {
 
 export async function verifyEditorCard(options, run = command) {
   const {board, pairs} = options
-  const expected = board.pads.map(p => expectedPad(board,p))
+  padIndex(board)
+  const expected = board.pads.map(p => {
+    const item = expectedPad(board,p)
+    return {...item, ids:padIds(item.ownerId,item.padId)}
+  })
   check(expected.length && expected.length <= 256 && Array.isArray(pairs), '缺少自检板焊盘或接线表')
   const {document, pads, lines} = await invoke(options, {}, run)
   check(Array.isArray(pads) && pads.length === expected.length && Array.isArray(lines), '回读焊盘数量或铜线数据不符')

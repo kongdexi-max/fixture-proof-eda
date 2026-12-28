@@ -43,6 +43,26 @@ test('四点样例保留原坐标与独立网络，既可复现也可使用独�
   assert.equal(verifyCard(four, [[3,1]], {projectText:card.projectText, pcbText:card.pcbText.replaceAll('\n','\r\n')}).ok, true)
 })
 
+test('嘉立创 ATTR 复合编号严格属于父器件，旧版独立编号仍可读', () => {
+  let count = 0
+  const legacy = card.pcbText.trimEnd().split('\n').map(row => {
+    const [h,b] = row.slice(0,-1).split('||')
+    const header = JSON.parse(h)
+    if (header.type !== 'ATTR') return row
+    count++
+    const {parentId} = JSON.parse(b)
+    assert.equal(header.id.slice(0,16), parentId)
+    assert.match(header.id, /^[a-f0-9]{32}$/)
+    return JSON.stringify({...header,id:header.id.slice(16)})+'||'+b+'|'
+  }).join('\n')+'\n'
+  assert.equal(count, 8)
+  assert.equal(verifyCard(four, pair, {...card, pcbText:legacy}).ok,true)
+  reject(edit(card, 'ATTR', (_,h)=>{ h.id='0123456789abcdef'+h.id.slice(16) }), /图元编号/)
+  reject(edit(card, 'ATTR', (_,h)=>{ h.id=h.id.slice(0,-1)+'g' }), /图元编号/)
+  reject(edit(card, 'ATTR', (_,h)=>{ h.id=h.id.slice(1) }), /图元编号/)
+  reject(edit(card, 'LINE', (_,h)=>{ h.id=h.id+h.id }), /图元编号/)
+})
+
 test('2 × 20 蛇形 2.54 mm 排针两轮，含上下排之间的一条竖线', () => {
   const pins = xy(Array.from({length:40}, (_,i) => [(i < 20 ? i : 39-i)*2.54, i < 20 ? 0 : -2.54]))
   for (const start of [1,2]) {

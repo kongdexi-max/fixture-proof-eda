@@ -13,7 +13,7 @@
 
 清单格式为 `pcb-selection/v1`。根字段有 `schema, pcbUuid, unit, pads`，单位为 mil。每条记录含 `ref, pad, x, y, net, layer, componentId, padId`。未分配网络用空字符串或 null 表示。PCB 文档 UUID 来自 [getCurrentPcbInfo](https://prodocs.lceda.cn/cn/api/reference/pro-api.dmt_pcb.getcurrentpcbinfo.html)，板分组名称不参与判断。
 
-先比较 PCB UUID 与图元键，再核对位号、脚号、网络、层号和坐标。按官方类型定义将 1、2、12 对照顶层、底层、多层，坐标按 [mil](https://prodocs.lceda.cn/cn/api/reference/pro-api.ipcb_primitivepad.getstate_hole.html) 乘 0.0254 转毫米，二维偏差上限取 0.001 mm，仅用于数值比对。ID 不同、位置未知、同一图元重复、所选器件焊盘缺失或任一字段不符均拒绝本批。未推测镜像、原点偏移或复合 ID 转换。
+先比较 PCB UUID 与图元键，再核对位号、脚号、网络、层号和坐标。按官方类型定义将 1、2、12 对照顶层、底层、多层，坐标按 [mil](https://prodocs.lceda.cn/cn/api/reference/pro-api.ipcb_primitivepad.getstate_hole.html) 乘 0.0254 转毫米，二维偏差上限取 0.001 mm，仅用于数值比对。ID 不同、位置未知、同一图元重复、所选器件焊盘缺失或任一字段不符均拒绝本批。不猜测镜像或原点偏移。按照专业版 4.1.140 文件契约，在同一器件下只接受文件中的局部焊盘 ID，或父 ID 与局部 ID 直接拼接的完整 ID。两种写法若指向不同焊盘，整批停止。编号和桌面回执的验证范围见[实测记录](EDITOR.md)。
 
 [选中图元](https://prodocs.lceda.cn/cn/api/reference/pro-api.pcb_selectcontrol.getallselectedprimitives.html) 和 [器件焊盘](https://prodocs.lceda.cn/cn/api/reference/pro-api.ipcb_primitivecomponent.getallpins.html) 仍为 Beta。官方文档没有保证 API 图元 ID 与文件内部编号逐字对应。建议先在四点样板核对原始输出，尤其注意负坐标、不同器件复用同一封装焊盘编号的情形。若编号或坐标系不同，应保留原始数据调查。底层、旋转、通孔等情况也需要独立桌面验证。扩展通过 [saveFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sys_filesystem.savefile.html) 发起保存，取消对话框后应以磁盘文件为准。
 

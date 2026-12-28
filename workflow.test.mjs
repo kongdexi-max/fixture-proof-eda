@@ -78,6 +78,9 @@ test('损坏的文件、错网、改判报告或换过的轮次必须重新核�
 test('官方命令外层成功不等于内部文件合格，不接受缺失的 PCB 文档',()=>{
   const value={ok:true,docs:[{docType:'PCB',uuid:'a'}],summary:{error:0}}
   assert.equal(assessFormat({ok:true,value}).ok,true)
+  const problems=[{fileLine:17,line:2,code:'REF_UNVERIFIABLE',severity:'info'}, {line:42,code:'OTHER',severity:'warning'}]
+  const report=assessFormat({ok:true,value:{...value,problems}})
+  assert.deepEqual(report.problems.map(p=>p.line),[17,42])
   for (const diff of [{ok:false},{docs:[]},{summary:{error:1}}])
     assert.equal(assessFormat({ok:true,value:{...value,...diff}}).ok,false)
   assert.throws(()=>assessFormat({ok:false,value}))
