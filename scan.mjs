@@ -111,7 +111,7 @@ function* schedule({id, points, rounds}) {
   }
 }
 
-export function makeScan(plan, {simulated = null} = {}) {
+export function makeScan(plan, {simulated = null, simulationTemplate = false} = {}) {
   checkPlan(plan)
   const rows = [header]
   let connected
@@ -124,7 +124,7 @@ export function makeScan(plan, {simulated = null} = {}) {
   for (const fields of schedule(plan)) {
     const [, round, a, , b] = fields
     const value = connected ? (connected[round-1].has(a + ',' + b) ? '1' : '0') : ''
-    rows.push([...fields, value, value, connected ? labels.simulation : labels.manual])
+    rows.push([...fields, value, value, (connected || simulationTemplate) ? labels.simulation : labels.manual])
   }
   return writeCSV(rows)
 }

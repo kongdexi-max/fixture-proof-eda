@@ -148,7 +148,12 @@ export function makeCards(plan){
 }
 
 export function analyze(plan,text){
-  const scan=readScan(plan,text)
+  return evaluateReadings(plan,readScan(plan,text))
+}
+
+// All callers must first validate each original CSV with readScan. Recompute
+// from the complete history, never from the previously displayed answers.
+export function evaluateReadings(plan,scan){
   if(!['complete','partial'].includes(scan.status))return {scan}
   const rounds=plan.rounds.slice(0,scan.readings.length)
   const opt={fixed:plan.fixed,canRoute}
@@ -157,7 +162,11 @@ export function analyze(plan,text){
   const any=resolveWiring(plan.points,rounds,scan.readings,{...opt,allowLoss:true})
   // An ordinary later round may already contain the recommended pair.
   if(scan.status==='partial')single.next=null
-  const next=scan.status==='complete'&&any.status==='ambiguous'?suggestBridge(plan.points,rounds,scan.readings,{...opt,allowLoss:true}):null
+  let next=null
+  if(scan.status==='complete'&&any.status==='ambiguous'){
+    next=rounds.length>=8?{status:'round-limit',pair:null}:
+      suggestBridge(plan.points,rounds,scan.readings,{...opt,allowLoss:true})
+  }
   return {scan,single,healthy,any,next}
 }
 

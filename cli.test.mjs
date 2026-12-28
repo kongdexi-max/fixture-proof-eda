@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {mkdtemp, readFile, rm, writeFile, symlink, lstat} from 'node:fs/promises'
+import {openSource,pickRows,pinCSV,exampleFile,design} from './workflow.mjs'
+import {acceptStep,stepFiles,startSeries,simulateTable,recordFiles} from './followup.mjs'
+import {mkdir,mkdtemp, readFile, rm, writeFile, symlink, lstat} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const entry = fileURLToPath(new URL('./cli.mjs', import.meta.url))
@@ -41,6 +43,32 @@ test('从空目录执行 sample → plan → verify → scan，检查磁盘文�
   await writeFile(join(next,'README.txt'),'这是另一张板')
   assert.match(cli(verify,1).error,/README\.txt/)
   assert.deepEqual(await readFile(input),original)
+})
+
+test('scan --record 从原方案重算两次补测，报告和链条不一致时拒绝',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'fp-replay-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const demo=join(dir,'四针')
+  const info=cli(['sample','four','--out',demo])
+  const source=await openSource(exampleFile())
+  const rows=pickRows(source,source.board.pads,[1,2])
+  const plan=await design(source,rows),map=pinCSV(source,rows)
+  const fault={ids:[1,2,4,3],bad:2}
+  let series=startSeries(plan,simulateTable(plan,fault))
+  for(let i=0;i<2;i++)series=await acceptStep(series,map,await stepFiles(series,map,fault))
+  const record=join(dir,'记录')
+  const files=recordFiles(series,map)
+  for(const [path,data]of files){
+    await mkdir(dirname(join(record,path)),{recursive:true})
+    await writeFile(join(record,path),data)
+  }
+  const args=['scan',join(demo,info.input),'--dir',join(demo,'cards'),'--record',record]
+  const result=cli(args)
+  assert.deepEqual(result.history.map(s=>s.after),['2','1'])
+  assert.equal(result.any.examples[0].missing,2)
+  assert.match(cli([...args,'--read','x'],1).error,/二选一/)
+  await writeFile(join(record,'step-2','scan.csv'),files.get('step-1/scan.csv'))
+  assert.match(cli(args,1).error,/编号已变/)
 })
 
 test('desktop 先校验原计划，不能把输出放进原工程、原自检板或指向它们的目录联接',async t=>{

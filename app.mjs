@@ -2,19 +2,19 @@ import {zipSync,strToU8} from 'fflate'
 import {createBench} from './bench.mjs'
 import {showComparison,handleProof} from './compare.mjs'
 import {openSource,exampleFile,eligible,pickRows,pinCSV,parseMap,design,exportPlan,
-  verifyExport,analyze,goals,dirName,faceLabels} from './workflow.mjs'
+  verifyExport,goals,dirName,faceLabels} from './workflow.mjs'
 import {listBoards} from './eda.mjs'
-import {makeScan} from './scan.mjs'
+import {startSeries,simulateTable,requestFor,stepPaths,stepFiles,acceptStep,recordFiles,replayRecord} from './followup.mjs'
 import {checkSelection} from './selection.mjs'
 import {contactSet,otherSide,switchFace,visiblePads,findContacts,byPin,emptyDesign,commonPins} from './workspace.mjs'
 import {diagnoseCards} from './planner.mjs'
-import {resolveWiring} from './resolve.mjs'
+import {resolveWiring,suggestBridge} from './resolve.mjs'
 import {datumData,datumHTML} from './datum.mjs'
 import {readReference,sceneSheet} from './reference.mjs'
 import {prepareOrder,reviewOrder} from './workorder.mjs'
 import {preferences,checkPreference} from './preference.mjs'
 import {remapPairs} from './mirror.mjs'
-import {buildCard,verifyCard} from './card.mjs'
+import {canRoute} from './card.mjs'
 
 const $=s=>document.querySelector(s)
 const panel=$('#panel'),more=$('#more'),strip=$('#strip'),modal=$('#modal')
@@ -258,7 +258,7 @@ function four(){
     headline=title('同一块坏板 · 更正夹具后复测','这次，<br>坏板被<strong>拦下。</strong>',
       '板子一处没改。现在测到的两路和要求不符，机器终于能把它挑出来了。')+
       readouts(['好板应该是',links(normalBoard)],['复测读到',links(after),same(after,normalBoard)?'ok':'bad'])+
-      cmds(cta('start4','生成自检板'),btn('step:0','再来一次','plain'))
+      cmds(cta('start4','生成自检板'),btn('follow','再藏一个故障 ↗','plain'))
     caption=tip('被测板没变，机器读到的通路变了。')
   }
   panel.innerHTML=headline
@@ -267,6 +267,79 @@ function four(){
   trail(['错板过关','接两根针','找出错线','同板复测'])
   $('#scope').textContent='原理模拟 · 只看断电后的通断，读数由接线关系计算。'
   more.replaceChildren()
+}
+
+// A second four-pin experiment. Only the simulator knows which contact
+// is open. The two variants have identical readings until the last card.
+let lesson
+function restartLesson(bad=2){
+  const {plan,map}=cache.get('four')
+  const fault={ids:swapped,bad}
+  const first=startSeries(plan,simulateTable(plan,fault))
+  lesson={fault,map,history:[first]}
+  picking=[];focus=null
+}
+async function playLesson(again=false){
+  const snapshot=lesson
+  const history=again?snapshot.history.slice(0,-1):snapshot.history
+  const series=history.at(-1)
+  const fault=again?{ids:swapped,bad:snapshot.fault.bad===2?4:2}:snapshot.fault
+  const files=await stepFiles(series,snapshot.map,fault)
+  const next=await acceptStep(series,snapshot.map,files)
+  if(lesson!==snapshot||mode!=='follow')return
+  lesson={...snapshot,fault,history:[...history,next]}
+  picking=[];focus=null
+  drawLesson()
+}
+function drawLesson(){
+  const {history}=lesson
+  const s=history.at(-1),{plan,steps,report}=s
+  const {scan,any,next}=report
+  const last=steps.at(-1)
+  const observed=scan.readings.at(-1).pairs
+  const lastPair=last?.pair??plan.rounds[0][0]
+  const end=any.status==='unique'
+  const missing=end?any.examples[0].missing:null
+  const ask=next?.pair
+  const selected=picking.toSorted((a,b)=>a-b)
+  const probing=!end&&selected.length>0
+  let caption=tip(end?'橙色标出持续失联的探针。点任意一针可拉近查看。':'刚测完 '+lastPair.join('–')+'。点两根探针，先算算这一步值不值得测。')
+  if(probing){
+    if(selected.length===1)caption=tip('已选 '+selected[0]+' 号针，再选一根。')
+    else{
+      const path=[...plan.rounds,...steps.map(x=>[x.pair])]
+      const trial=suggestBridge(plan.points,path,scan.readings,{fixed:plan.fixed,
+        canRoute:(pts,pairs)=>same(pairs,[selected])&&canRoute(pts,pairs)})
+      const left=trial.worst??any.count
+      caption=tip('<b>试接 '+selected.join('–')+'</b>'+(Number(left)===Number(any.count)?
+        '仍有 '+left+' 种解释，分不出新结果。':'最坏还剩 '+left+' 种。'+(same([ask],[selected])?'这就是推荐接法。':'和推荐接法一样有效。')))
+    }
+  }
+  const h=end?'找到了。<br><strong>'+missing+' 号针失联。</strong>':last?'这两根不通。<br><strong>究竟是哪根？</strong>':'线序查清了。<br><strong>针都碰到了吗？</strong>'
+  const story=end?(observed.length?'1 和 2 能通，说明 2 号针没问题。刚才 2 和 4 没通，问题就在 4 号。':'1 号在第一轮通了。这次它和 2 号不通，说明 2 号针没碰到。')+' 另外，3 和 4 的线接反了。':
+    last?'刚接的 2 和 4 没通，可能有一根没碰到。拿刚才确认能通的 1 号针，单独试试 2 号。':
+    '接 1 和 3，仪表却说 1 和 4 通。下排两根线反了。那 2 号和 4 号针呢？可能都正常，也可能有一根没碰到。'
+  const counts=history.map(x=>x.report.any.count).join(' → ')
+  const actions=end?cmds(cta('alternate','要是读数相反呢？'),btn('restartLesson','重来','plain')):
+    cmds(cta('playLesson','只接 '+ask.join(' 和 ')),btn(probing?'clearTrial':'explainLesson',probing?'取消试接':'为什么？','plain'))
+  panel.innerHTML=title('四针补测 · 软件模拟',h,story,true)+
+    readouts(['刚测的针',pair(lastPair)],['仪表读到',observed.length?links(observed):'没有导通'],['剩余解释',counts+' 种',end?'ok':'bad'])+actions
+  stageView({points:plan.points,pairs:probing?(selected.length===2?[selected]:[]):[lastPair],
+    selected:probing?selected:focus?[focus]:[],fault:missing?[missing]:[],name:probing?'Trial':'Test_'+history.length},caption)
+  strip.innerHTML='<div class="diagnosis" aria-label="逐轮读数">'+history.map((row,i)=>{
+    const r=row.report,physical=row.steps.at(-1)?.pair??plan.rounds[0][0]
+    return '<div><b>第 '+(i+1)+' 轮</b>接 '+physical.join('–')+'　'+(r.scan.readings.at(-1).pairs.length?'读到 '+along(r.scan.readings.at(-1).pairs):'未通')+'</div>'
+  }).join('')+btn('lessonRecord','保存复算记录 ↗','textlink')+'</div>'
+  more.replaceChildren()
+  $('#scope').textContent='模拟条件 · 1、2 号线序已核准。全程不换线，最多一针持续失联。'
+}
+function explainLesson(){
+  const s=lesson.history.at(-1)
+  const {next,any}=s.report
+  show('<h2>为什么接 '+next.pair.join(' 和 ')+'？</h2>'+
+    '<p>现在有 '+any.count+' 种解释。把能走线的针组合逐对算一遍，优先选最坏情况下剩余解释最少的那一对。效果相同时，再比较各结果的分布和线长。</p>'+
+    '<h3>这次可能读到什么</h3>'+next.outcomes.map(o=>'<p>'+(o.pair.length?'仪表 '+o.pair.join(' 和 ')+' 通':'全表都不通')+'，还剩 '+o.count+' 种解释。</p>').join('')+
+    note('试着点模型上的两根针，看看你的选法能排除几种。试接只做预测，不计入读数。')+cmds(cta('close','回到针床')))
 }
 
 function forty(exchange=false){
@@ -356,7 +429,7 @@ function enterProject(to='source'){
 }
 function resetDesign(){
   drawVersion++;order=null;orderEpoch++;checkEpoch++
-  Object.assign(project,{plan:null,sheet:null,inspect:null,trace:null,spacing:null,sheetError:null,analysis:null,scanText:null,round:0,verified:null,rejection:null,error:null})
+  Object.assign(project,{plan:null,sheet:null,inspect:null,trace:null,spacing:null,sheetError:null,series:null,fault:null,preview:null,collapsed:false,stepError:null,round:0,verified:null,rejection:null,error:null})
   focus=null;view='source'
 }
 function faceOptions(cur){
@@ -388,7 +461,7 @@ function work(){
     more.replaceChildren();$('#scope').textContent='原工程只读 · 新板输出到独立文件夹。'
     return
   }
-  const {source,face,rows,plan,round}=p
+  const {source,face,rows,plan,round,preview:nextCard}=p
   const {board}=source
   const choices=visiblePads(p).filter(x=>eligible(x,face))
   const byKey=new Map(board.pads.map(x=>[x.key,x]))
@@ -423,10 +496,12 @@ function work(){
       (plan.fixed.length?note('前提是 '+plan.fixed.join('、')+' 号针已独立核准。'):'')+
       note(statement,!!losses.length)+'<div class="actions after">'+cta('export','导出自检板')+btn('audit','验收详情','plain')+'</div>'
   }
+  if(nextCard)panel.innerHTML=title('第 '+nextCard.index+' 次补测 · 单线板','只接 <strong>'+nextCard.pair.join(' 和 ')+'</strong>。','用一块独立板检查这两根针，其他针都不相连。原来的自检板保持不变。',true)+
+    cmds(cta('supplement','导出补测板'),btn('round:'+round,'回到原方案','plain'))
   const orientation=face==='bottom'?(sourceView?'背面触点 · 元件面朝上':'背面接触 · 已左右镜像'):''
   const context=layer?((p.onlyPool?'选区内 ':'')+choices.length+' 个可选焊盘 · '+layer.paths.length+' 段同面走线'):''
   let caption=sourceView?tip((orientation?orientation+' · ':'')+(context||(rows.length?'原板选中触点 · 按元件面坐标查看':'预览前 '+pts.length+' 个可用触点，完整列表在下方。'))):
-    tip((orientation?orientation+' · ':'')+'本轮有 '+plan.rounds[round].length+' 条独立连线 · 点一根'+(view==='fixture'?'探针':'线上的焊盘')+'，追到原板焊盘')
+    tip((orientation?orientation+' · ':'')+(nextCard?'补测板 '+nextCard.name:'本轮有 '+plan.rounds[round].length+' 条独立连线')+' · 点一根'+(view==='fixture'?'探针':'线上的焊盘')+'，追到原板焊盘')
   if(selected){
     const src=byKey.get(selected.key),size=sheet?.pins[focus-1]?.size
     caption='<div class="readout"><b>'+(candidate?'待选焊盘':rows.length?'第 '+focus+' 针':'触点 '+focus)+'</b><span>'+esc(src.ref)+'.'+esc(src.pin)+'</span><span>'+esc(src.net||'未分配网络')+'</span>'+
@@ -437,9 +512,9 @@ function work(){
         btn('point','查看定位 ↗','textlink'))+'</div>'
   }
   if(pts.length||layer&&choices.length){
-    stageView({points:pts,selected:focus?[focus]:[],sourceOnly:sourceView,pairs:sourceView?[]:plan.rounds[round],
+    stageView({points:pts,selected:focus?[focus]:[],sourceOnly:sourceView,pairs:sourceView?[]:nextCard?[nextCard.pair]:plan.rounds[round],
       fault:p.spacing?Array.from(new Set(p.spacing.flatMap(x=>x.ids))):[],
-      sheet,candidate:candidate?focus:null,trace:p.trace,name:sourceView?'Source':dirName(round,plan.id)},caption)
+      sheet,candidate:candidate?focus:null,trace:p.trace,name:sourceView?'Source':nextCard?.name??dirName(round,plan.id)},caption)
     p.trace=null
     if(has){
       $('#views').innerHTML=btn('view:source','原板触点','',chosen(sourceView&&!flat))+[
@@ -451,8 +526,8 @@ function work(){
     $('#canvas').hidden=true;$('#flat').hidden=true;$('#pins').replaceChildren();marks=[]
   }
   strip.innerHTML='<div class="toolstrip"><div class="toggles">'+
-    (has?plan.rounds.map((r,i)=>btn('round:'+i,'板 '+String.fromCharCode(65+i)+' · '+r.length+' 条','',chosen(i===round))).join(''):'<strong>先核实方向，再确定针序。</strong>')+
-    '</div>'+cmds(...(has?[btn('order','AI 比方案'),btn('readScan','导入读数'),btn('recheck','回读导出文件'),btn('simulate','模拟错接','plain')]:[btn('order','AI 比方案','minor',rows.length<2?'disabled':''),btn('selectEDA','读入 EDA 选区'),btn('localGuide','桌面联动说明','plain')]))+'</div>'
+    (has?plan.rounds.map((r,i)=>btn('round:'+i,'板 '+String.fromCharCode(65+i)+' · '+r.length+' 条','',chosen(!nextCard&&i===round))).join(''):'<strong>先核实方向，再确定针序。</strong>')+
+    '</div>'+cmds(...(has?[btn('order','AI 比方案'),btn('readScan','导入读数'),btn('resume','复算记录','plain'),btn('recheck','回读导出文件'),btn('simulate','模拟错接','plain')]:[btn('order','AI 比方案','minor',rows.length<2?'disabled':''),btn('selectEDA','读入 EDA 选区'),btn('localGuide','桌面联动说明','plain')]))+'</div>'
   more.innerHTML='<div id="result"></div><div class="sectionhead"><h2>针号与焊盘</h2><div class="filters">'+
     (rows.length>1?btn('reorder','按脚号重排','plain'):'')+(p.sheet?btn('sheet','导出定位图','textlink'):'')+btn('readMap','导入针表','plain')+btn('map','导出针表','plain',rows.length<2?'disabled':'')+
     (local?btn('newDesktop','重读嘉立创选区','plain'):btn('selectEDA','读入 EDA 选区','plain'))+btn('localGuide','桌面联动','plain')+'</div></div>'+
@@ -524,7 +599,8 @@ function addPads(pads){
   work()
 }
 function showResults(){
-  const {analysis:r,plan,verified,rejection}=project
+  const {series,plan,verified,rejection,stepError}=project
+  const r=series?.report
   const dest=$('#result')
   if(!dest)return
   dest.replaceChildren()
@@ -543,28 +619,48 @@ function showResults(){
     return
   }
   if(verified)dest.innerHTML='<div class="toolstrip"><strong class="ok">'+esc(verified)+'</strong></div>'
+  if(stepError)dest.innerHTML+='<div class="rejected" role="alert"><h3>这次记录未采纳</h3><p>'+esc(stepError)+(r?' 下方仍是上一次已核对的结果。':'')+'</p></div>'
   if(!r)return
+  if(project.collapsed){
+    dest.innerHTML+='<div class="toolstrip">'+btn('hideResult','展开读数结果','textlink')+'</div>'
+    return
+  }
   const {scan,healthy,any,next}=r
   const heading=scan.source==='simulation'?'软件模拟':scan.source==='manual'?'人工录入，未核实':'读数检查'
   let html='<div class="sectionhead"><h2>'+heading+'</h2>'+btn('hideResult','收起','plain')+'</div>'
   if(!any)html+=note(esc(scan.issues.join('。')),true)
   else{
-    const count=scan.readings.length
-    html+=note('已核对 '+count+' / '+plan.rounds.length+' 轮。'+(scan.status==='partial'?'仅为中间结果，请测完剩余轮次。':'已核对计划内每对针的两个方向。'),scan.status==='partial')
-    if(plan.fixed.length)html+=note('仅在 '+plan.fixed.join('、')+' 号针已独立核准的前提下成立。')
+    const count=scan.readings.length,steps=series.steps
+    const prefix=plan.rounds.length
+    const channels=ab=>ab.length?ab.map(id=>esc(plan.points[id-1].channel)).join(' 与 ')+' 导通':'全表未通'
+    if(steps.length){
+      html+='<h3 class="progressline">相容解释　'+[steps[0].before,...steps.map(s=>s.after)].join(' → ')+' 种</h3>'+
+        '<ol class="step-log">'+steps.map((s,i)=>'<li>第 '+(prefix+i+1)+' 轮　只接 '+s.pair.join('–')+'　'+channels(s.observed[0]||[])+'，余 '+s.after+' 种</li>').join('')+'</ol>'
+    }
+    html+=note('已核对 '+count+' / '+(prefix+steps.length)+' 轮。'+(scan.status==='partial'?'仅为中间结果，请测完剩余轮次。':'每轮核对了所有针对的双向记录。假设线序保持不变，至多一针持续失联。'),scan.status==='partial')
+    if(plan.fixed.length)html+=note('仅在 '+plan.fixed.join('、')+' 号针的线序已独立核准的前提下成立。')
     if(scan.status==='partial')html+=cmds(btn('round:'+count,'查看下一块计划板 '+String.fromCharCode(65+count)))
     html+=readouts(['假设接触可靠',healthy.count+' 种针序'],['允许一针持续失联',any.count+' 种解释'])
     if(any.status==='contradiction')html+=note('没有一种针序符合全部记录。请复扫并检查错板、短接或多点失联，不能直接放行。',true)
+    if(next?.pair){
+      const able=!!project.fault
+      html+='<section class="next-scan"><h3>下一块板只接 '+next.pair.join(' 和 ')+' 号针</h3>'+
+        note('最坏还剩 '+next.worst+' 种解释。'+next.outcomes.map(x=>channels(x.pair)+'，剩 '+x.count+' 种').join('。')+'。')+
+        cmds(able?cta('advance','按原接法继续模拟'):'',btn('preview','看补测板'),btn('supplement','导出补测板'),
+          btn('readStep','读回补测目录',able?'plain':'action'))+
+        note(able?'继续模拟会保留同一处错接和接触状态。':'解压后只填写 scan.csv 的 AB、BA 两列。选择带 step.json 的目录，核对板文件和读数。')+'</section>'
+    }
+    if(next?.status==='too-many')html+=note('解释超过 64 种，未推测最佳补线。请增加完整轮次或独立核准位置。')
+    if(next?.status==='indistinguishable')html+=note('未找到能继续区分的可行单线。请独立核实通道或接触。')
+    if(next?.status==='round-limit')html+=note('已达到八轮上限，仍有多种解释。请独立核实通道或接触。')
+    if(any.status==='ambiguous')html+='<details><summary>查看相容接法示例</summary>'
     for(const [i,e] of any.examples.entries()){
       const changed=e.mapping.map((m,j)=>m===j+1?'':'针 '+(j+1)+' → 通道 '+esc(plan.points[m-1].channel)).filter(Boolean)
       html+='<h3>'+(any.count==='1'?'相容的接法':'可能接法 '+(i+1))+' · '+(e.missing?'第 '+e.missing+' 针失联':'未见失联')+'</h3>'+
         '<p class="tip">'+(changed.length?changed.join('，'):'针序与标称相同。')+'</p>'
     }
-    if(next?.pair)html+='<p class="tip"><strong>建议独立补接 '+next.pair.join('–')+'。</strong> 最坏剩 '+next.worst+' 种解释。'+
-      next.outcomes.map(x=>(x.pair.length?'仪表 '+x.pair.map(id=>esc(plan.points[id-1].channel)).join(' 与 ')+' 导通':'未通')+' 余 '+x.count+' 种').join('，')+'。</p>'
-    if(next?.status==='too-many')html+=note('解释超过 64 种，未推测最佳补线。请增加完整轮次或独立核准位置。')
-    if(next?.status==='indistinguishable')html+=note('未找到能继续区分的可行单线。请独立核实通道或接触。')
-    html+='<div class="actions after">'+btn('record','保存复算记录')+(next?.pair?btn('supplement','导出补测板'):'')+'</div>'
+    if(any.status==='ambiguous')html+='</details>'
+    html+='<div class="actions after">'+btn('record','保存复算记录')+'</div>'
   }
   dest.innerHTML+='<section class="result">'+html+'</section>'
 }
@@ -687,8 +783,8 @@ async function useBoard(i){
 async function verifyFolder(files){
   const p=project,plan=p.plan,epoch=++checkEpoch
   if(!plan?.rounds?.length)throw Error('请先设计自检板。')
-  p.verified=null;p.rejection={pending:true};p.analysis=null;p.scanText=null
-  showResults()
+  Object.assign(p,{verified:null,rejection:{pending:true},series:null,preview:null,stepError:null,fault:null})
+  work()
   const current=()=>mode==='project'&&project===p&&p.plan===plan&&epoch===checkEpoch
   try{
     const result=await readBundle(p,plan,files)
@@ -720,11 +816,75 @@ async function readBundle(p,plan,files){
     throw Error('这份导出目录对应另一个方案，请核对针表、板面和轮次。')
   return verifyExport(p.source,map)
 }
-function submitScan(text){
-  project.scanText=text
-  project.analysis=analyze(project.plan,text)
+const pinsFor=p=>pinCSV(p.source,p.rows,p.face)
+function showSeries(series,fault=null){
+  checkEpoch++
+  Object.assign(project,{series,fault,preview:null,stepError:null,collapsed:false})
   work();reveal()
 }
+
+function submitScan(text,fault=null){
+  showSeries(startSeries(project.plan,text),fault)
+}
+
+async function withSeries(action){
+  const p=project,series=p.series,plan=p.plan,epoch=++checkEpoch
+  if(!plan?.rounds?.length||p.rejection)throw Error('请先核对当前自检板。')
+  const current=()=>mode==='project'&&p===project&&plan===p.plan&&p.series===series&&epoch===checkEpoch&&!p.rejection
+  try{
+    const apply=await action(p,series,pinsFor(p))
+    if(current())apply()
+  }catch(e){
+    if(!current())return
+    p.stepError=e.message
+    p.collapsed=false
+    showResults();reveal()
+  }
+}
+
+function stepAction(action){
+  return withSeries(async(p,s,map)=>{
+    const req=await requestFor(s)
+    if(action==='preview')return ()=>{
+      p.preview=req;view='card';focus=null;work()
+      if(!flat)bench?.home()
+      window.scrollTo(0,0)
+    }
+    const files=await stepFiles(s,map,p.fault)
+    if(action==='supplement')return ()=>saveZip(req.name,files)
+    if(!p.fault)throw Error('请按当前补测计划读回完整目录。')
+    const result=await acceptStep(s,map,files)
+    return ()=>showSeries(result,p.fault)
+  })
+}
+
+function readSeries(files,resume){
+  return withSeries(async(p,s,map)=>{
+    const paths=new Map()
+    for(const file of files){
+      const k=file.webkitRelativePath.split('/').slice(1).join('/')
+      if(paths.has(k))throw Error('目录中出现重名文件。')
+      paths.set(k,file)
+    }
+    const read=k=>{
+      if(!paths.has(k))throw Error('缺少 '+k+'，请选解压后的完整目录。')
+      return fileText(paths.get(k),6e6)
+    }
+    if(resume){
+      const replay=await replayRecord(p.plan,map,read)
+      return ()=>showSeries(replay)
+    }
+    const req=await requestFor(s)
+    if(JSON.parse(await read('step.json'))?.id!==req.id)throw Error('补测编号不符。请检查当前方案、轮次和前面的读数。')
+    const bundle=new Map()
+    for(const key of stepPaths(req))bundle.set(key,await read(key))
+    const result=await acceptStep(s,map,bundle)
+    // An external observation may legitimately select another branch. Do not
+    // silently carry a hidden simulation setting into that branch.
+    return ()=>showSeries(result)
+  })
+}
+
 function reveal(){
   $('#result')?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})
 }
@@ -749,28 +909,11 @@ function runSim(){
     if(a===b)throw Error('请选择两根不同的针。')
     ;[ids[a],ids[b]]=[ids[b],ids[a]]
   }else if(type==='mirror')ids.reverse()
-  const simulated=plan.rounds.map(r=>remapPairs(r.filter(ab=>!ab.includes(bad)),ids))
+  const fault={ids,bad}
   modal.close()
-  submitScan(makeScan(plan,{simulated}))
+  submitScan(simulateTable(plan,fault),fault)
 }
 
-function supplement(){
-  const {plan,analysis:r}=project,pairs=[r.next.pair]
-  const name='FP_'+plan.id.slice(0,8).toUpperCase()+'_X'+pairs[0].join('_')
-  const card=buildCard(plan.points,pairs,{name})
-  const result=verifyCard(plan.points,pairs,card)
-  if(!result.ok)throw Error(result.issues.join('，'))
-  const files=new Map([[name+'/'+card.projectName,card.projectText],[name+'/pcb/'+card.pcbName,card.pcbText]])
-  files.set('补测说明.txt',[
-    '独立补测。请先移走被测板、切断电源，再换自检板。先核实接触、通道、机械定位和板上连线。不能在被测板上直接跨接。',
-    '原方案 '+plan.id,'读数来源 '+(r.scan.source==='simulation'?'软件模拟':'人工填写（未核实）'),
-    '在独立板上只接物理针 '+pairs[0].join(' 和 ')+'，进行完整双向扫描。预期以下结果。针号按原针表查找通道。',
-    ...r.next.outcomes.map(q=>(q.pair.length?'仪表 '+q.pair.map(n=>plan.points[n-1].channel).join(' 和 ')+' 导通':'无导通')+'，剩余 '+q.count+' 种解释。'),
-    '读数不在上述列表内，请停止推断并复测。未验证 DRC、制造与实物。'
-  ].join('\r\n'))
-  files.set('pinmap.csv',pinCSV(project.source,project.rows,project.face))
-  saveZip(name,files)
-}
 function downloadSample(which){
   const f=exampleFile(which)
   saveZip(which==='four'?'Contact4':'Header40',new Map([[f.projectName,f.projectText],['pcb/'+f.pcbName,f.pcbText]]))
@@ -792,6 +935,10 @@ function inspectContact(key){
 }
 function pick(id,move=true){
   if(!frame||!Number.isInteger(id)||id<1||id>frame.points.length)return
+  if(mode==='follow'&&lesson.history.at(-1).report.next?.pair){
+    picking=picking.includes(id)?picking.filter(n=>n!==id):picking.length===2?[id]:[...picking,id]
+    drawLesson();return
+  }
   if(mode==='four'&&step===1){
     picking=picking.includes(id)?picking.filter(n=>n!==id):picking.length===2?[id]:[...picking,id]
     four();return
@@ -829,6 +976,7 @@ function render(){
   $('#comparison').hidden=!compare
   if(compare)showComparison($('#comparison'),$('#scope'))
   else if(mode==='project')work()
+  else if(mode==='follow')drawLesson()
   else if(mode==='forty')forty()
   else four()
 }
@@ -836,9 +984,10 @@ function route(){
   if(!ready)return
   bench?.clearSwap()
   checkEpoch++
-  mode=['#project','#forty','#compare'].includes(location.hash)?location.hash.slice(1):'four'
+  mode=['#project','#follow','#forty','#compare'].includes(location.hash)?location.hash.slice(1):'four'
   if(modal.open)modal.close()
   step=0;picking=[];focus=null;trace40=null;loss=0;reverse=false
+  if(mode==='follow')restartLesson()
   view=mode==='project'&&project?(project.plan?.rounds?.length?'fixture':'source'):'fixture'
   window.scrollTo(0,0);render()
 }
@@ -937,6 +1086,14 @@ async function action(value){
   const [what,arg]=value.split(':'),n=Number(arg),p=project
   if(what==='close'){modal.close();return}
   if(!ready)throw Error('正在生成初始示例，请稍候。')
+  if(what==='follow'){location.hash='follow';return}
+  if(mode==='follow'){
+    if(what==='restartLesson'){restartLesson();drawLesson();if(!flat)bench?.home();return}
+    if(what==='clearTrial'){picking=[];drawLesson();return}
+    if(what==='playLesson'||what==='alternate')return playLesson(what==='alternate')
+    if(what==='explainLesson')return explainLesson()
+    if(what==='lessonRecord')return saveZip('四针补测_'+lesson.history.length+'轮',recordFiles(lesson.history.at(-1),lesson.map))
+  }
   if(what==='proof')return handleProof(arg,$('#comparison'),$('#scope'),show,saveZip)
   if(what==='readDesktop')return importDesktop()
   if(what==='locateDesktop')return locateDesktop()
@@ -1098,7 +1255,7 @@ async function action(value){
   if(what==='applyOrder')return previewChoice()
   if(what==='tryBad')return tryBad()
   if(!p.plan?.rounds.length)throw Error('请先生成方案。')
-  if(what==='round'){p.round=n;view='card';focus=null;work();if(!flat)bench?.home();window.scrollTo(0,0);return}
+  if(what==='round'){p.preview=null;p.round=n;view='card';focus=null;work();if(!flat)bench?.home();window.scrollTo(0,0);return}
   if(what==='export'){
     const plan=p.plan,files=await exportPlan(p.source,rows,plan)
     if(project!==p||p.plan!==plan)throw Error('方案已切换。请重新导出。')
@@ -1120,17 +1277,18 @@ async function action(value){
       '<h3>发生了什么变化</h3><p>新增漏检的单对互换　'+esc(newlyMissed.length?along(newlyMissed):'无')+'</p>'+
       '<p>与正常读数相容的针序从 '+esc(permutationsBefore)+' 种变为 '+esc(permutationsAfter)+' 种。假设独立核准的针不动、接触可靠，按完整通断表复算。未实测。</p>')
   }
-  if(p.rejection&&['readScan','simulate','runSim','record','supplement'].includes(what)){
+  if(p.rejection&&['readScan','simulate','runSim','record','supplement','readStep','preview','resume','advance'].includes(what)){
     reveal()
     return toast('回读未通过。请重新回读正确文件，或重新设计自检板。',true)
   }
   if(what==='readScan')return $('#scanFile').click()
-  if(what==='hideResult'){p.analysis=null;p.scanText=null;return work()}
+  if(what==='hideResult'){p.collapsed=!p.collapsed;showResults();return}
   if(what==='simulate')return simulationOptions()
   if(what==='runSim')return runSim()
-  if(what==='record')return saveZip('复算_'+p.plan.id.slice(0,8),new Map([
-    ['analysis.json',JSON.stringify({id:p.plan.id,...p.analysis},null,2)],['readings.csv',p.scanText],['pinmap.csv',pinCSV(p.source,p.rows,p.face)]]))
-  if(what==='supplement')return supplement()
+  if(what==='record')return saveZip('复算_'+p.plan.id.slice(0,8),recordFiles(p.series,pinsFor(p)))
+  if(what==='readStep')return $('#stepFolder').click()
+  if(what==='resume')return $('#recordFolder').click()
+  if(['advance','supplement','preview'].includes(what))return stepAction(what)
 }
 
 async function change(target){
@@ -1143,9 +1301,11 @@ async function change(target){
     if(['openFolder','openFiles'].includes(target.id))return readSource(files,target.id==='openFolder')
     if(!p||mode!=='project')throw Error('请重新打开工程再导入。')
     if(target.id==='verifyFolder')return verifyFolder(files)
+    if(target.id==='stepFolder'||target.id==='recordFolder')return readSeries(files,target.id==='recordFolder')
     if(target.id==='scanFile'&&p.rejection)throw Error('请先重新回读正确文件。')
     const plan=p.plan
-    if(target.id==='scanFile'){p.analysis=null;p.scanText=null;work()}
+    const epoch=++checkEpoch
+    if(target.id==='scanFile'){Object.assign(p,{series:null,fault:null,preview:null,stepError:null});work()}
     const content=await fileText(files[0],target.id==='selection'?10e6:5e6)
     if(project!==p||mode!=='project'||p.plan!==plan)throw Error('请在当前方案中重新选择文件。')
     if(target.id==='mapFile'){
@@ -1168,7 +1328,7 @@ async function change(target){
       addPads(selected);toast('已核对 '+selected.length+' 个焊盘。请按实物重新核准顺序和通道。')
       return
     }
-    if(target.id==='scanFile'&&!p.rejection)return submitScan(content)
+    if(target.id==='scanFile'&&!p.rejection&&epoch===checkEpoch)return submitScan(content)
     return
   }
   if(!p)return
@@ -1219,7 +1379,7 @@ if(film){
   }
   for(const clip of clips)clip.addEventListener('click',()=>screen(clip))
   $('#watch').addEventListener('click',()=>{
-    const id=mode==='four'?'quick':mode==='forty'?'film':'proof'
+    const id=mode==='four'||mode==='follow'?'quick':mode==='forty'?'film':'proof'
     const clip=clips.find(c=>c.dataset.clip===id)??clips[0]
     film.showModal()
     clip.focus({preventScroll:true})
@@ -1235,7 +1395,9 @@ if(film){
 }
 async function init(){
   if(!globalThis.crypto?.subtle)throw Error('请用新版浏览器打开 HTTPS 网站或下载的本地单文件。')
-  await setup('four')
+  const small=await setup('four')
+  small.plan=await design(small.source,small.rows)
+  small.map=pinCSV(small.source,small.rows)
   const {source,rows}=await setup('forty')
   check40=Object.fromEntries(await Promise.all(['reference','economy','resilient'].map(async goal=>[goal,await design(source,rows,{goal})])))
   sheet40=await datumData(source,check40.reference,cache.get('forty').pcbText)

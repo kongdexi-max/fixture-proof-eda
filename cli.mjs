@@ -5,6 +5,7 @@ import {resolve,dirname,join} from 'node:path'
 import {readBoard} from './eda.mjs'
 import {openProject,read,outside} from './project-reader.mjs'
 import {makeScan} from './scan.mjs'
+import {replayRecord} from './followup.mjs'
 import {remapPairs} from './mirror.mjs'
 import {openSource,exampleFile,parseMap,pinCSV,pickRows,design,exportPlan,verifyExport,dirName,analyze,eligible,digest} from './workflow.mjs'
 import {checkFormat} from './native.mjs'
@@ -20,6 +21,7 @@ const usage=`先验夹具   ·   Node.js 22.14+
   node cli.mjs plan <工程.eprj3> --map map.csv --out new-dir [--goal auto|one|reference|economy|resilient]
   node cli.mjs verify <工程.eprj3> --dir new-dir [--native] [--cli 官方路径]
   node cli.mjs scan <工程.eprj3> --dir new-dir --read 实际填写的表.csv
+  node cli.mjs scan <工程.eprj3> --dir new-dir --record 解压的复算记录目录
   node cli.mjs format <PCB.epcb2> [--cli 官方路径]
   node cli.mjs doctor
   node cli.mjs desktop <原工程.eprj3> --dir 自检板目录 --out 新验收目录 [--image]
@@ -149,12 +151,13 @@ async function desktop(source,plan,reports,files,v){
 }
 
 async function run() {
-  const options=Object.fromEntries(['pcb','lines','line','face','dir','out','goal','map','read','session','round','cli']
+  const options=Object.fromEntries(['pcb','lines','line','face','dir','out','goal','map','read','record','session','round','cli']
     .map(k=>[k,{type:'string'}]))
   for(const k of ['native','select','help','image'])options[k]={type:'boolean'}
   const {values:v,positionals:[cmd,path,...more]}=parseArgs({allowPositionals:true,options})
   if(!cmd||v.help){console.log(usage);return}
   need(!more.length,'参数过多，请核对路径引号')
+  need(v.record===undefined||cmd==='scan','--record 仅供 scan 复算读数。')
   if(cmd==='doctor'){
     const data=await inspectEditor()
     print(data)
@@ -207,8 +210,11 @@ async function run() {
   const {plan,reports,files,template}=await readFolder(source,v.dir,cmd==='verify'||cmd==='desktop')
   if(cmd==='desktop')return desktop(source,plan,reports,files,v)
   if(cmd==='scan'){
-    const result=analyze(plan,await read(v.read,12e6))
-    print({planId:plan.id,...result})
+    need(Boolean(v.read)!==Boolean(v.record),'请选择 --read 读数表或 --record 复算目录，二选一。')
+    const series=v.record?await replayRecord(plan,files.get('pinmap.csv'),k=>read(join(v.record,k),6e6)):null
+    const result=series?.report??analyze(plan,await read(v.read,12e6))
+    const history=series?.steps.map(({pair,observed,before,after})=>({pair,observed,before,after}))
+    print({planId:plan.id,...result,history})
     if(result.scan.status!=='complete'||result.any?.status!=='unique')process.exitCode=2
     return
   }
