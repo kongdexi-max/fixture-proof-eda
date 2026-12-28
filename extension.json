@@ -2,8 +2,8 @@
   "name": "fixture-proof-selection",
   "uuid": "0d2e7e40901b4acd8a8818482cb63be1",
   "displayName": "夹具核对 · 焊盘清单",
-  "description": "只读导出所选器件的焊盘位置和网络，供本地核对。实验版。",
-  "version": "0.1.0",
+  "description": "只读导出器件与独立焊盘的位置、板面和网络，供本地核对。实验版。",
+  "version": "0.2.0",
   "publisher": "kongdexi-max",
   "engines": { "eda": "^4.1.140" },
   "license": "MIT",
@@ -19,7 +19,7 @@
       "title": "夹具核对",
       "menuItems": [{
         "id": "fixtureProofExport",
-        "title": "导出所选器件焊盘…",
+        "title": "导出所选焊盘…",
         "registerFn": "exportSelection"
       }]
     }]

@@ -94,7 +94,7 @@ function documents(text, includeOutline = false) {
       const kind = data?.docType;
       if (!label(kind)) fail('第 ' + line + ' 行缺少文档类型');
       types = Object.hasOwn(relevant, kind) ? relevant[kind] : null;
-      if (kind === 'PCB' && includeOutline) types = new Set([...types, 'BOARD', 'POLY']);
+      if (kind === 'PCB' && includeOutline) types = new Set([...types, 'BOARD', 'POLY', 'VIA']);
       doc = { head: data, records: new Map() };
       if (!types) continue;
       if (kind === 'PCB' && docs.PCB.size) fail('文件包含多个 PCB 文档，请单独选择一张板');
@@ -181,6 +181,7 @@ function geometry(pad, component) {
 export function boardGeometry(pcbText) {
   const docs = documents(input(pcbText, 'PCB'), true);
   return {placed: placements(docs), standalone: records(docs.pcb, 'PAD'), geometry,
+    lines: records(docs.pcb, 'LINE'), arcs: records(docs.pcb, 'ARC'), vias: records(docs.pcb, 'VIA'),
     outline: records(docs.pcb, 'POLY'), board: records(docs.pcb, 'BOARD')};
 }
 
@@ -215,6 +216,7 @@ export function readBoard(pcbText, { projectText, pcbName } = {}) {
     if (pins.has(key) && pins.get(key) !== net) fail(ref + '.' + pin + ' 同脚号网络冲突');
     pins.set(key, net);
     pads.push({ ref, pin, net, line, kind: 'component', key: JSON.stringify([info.uuid, owner, padId]),
+      placement: {xMil:component.data.x, yMil:component.data.y, angle:component.data.angle, layer:component.data.layerId},
       ...geometry(pad, component) });
   }
   for (const component of placed.values()) {

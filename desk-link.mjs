@@ -4,7 +4,7 @@ import {createServer} from 'node:http'
 import {randomBytes,createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {win32} from 'node:path'
-import {command,inspectEditor,locatePad,readEditorSelection} from './editor.mjs'
+import {command,inspectEditor,activeBoard,locatePad,readEditorSelection} from './editor.mjs'
 import {openProject} from './project-reader.mjs'
 
 const check=(v,m)=>{if(!v)throw Error(m)}
@@ -24,16 +24,26 @@ export async function bindEditor({path,pcb,session,current=false},run=command,lo
       '请在嘉立创专业版中只打开一份本地文件夹工程，选中 PCB 器件。多个工程请用 node link.mjs 指定路径。')
     initial=candidates[0].path
   }
-  const source=await load(current?initial:path,pcb)
+  function selectedSession(file){
+    const active=state.sessions.filter(s=>s.status==='alive'&&equalPath(s.path,file)&&
+      (session===undefined?s.headless===false:String(s.sessionId)===String(session)))
+    check(active.length===1,'请先用专业版打开这份本地工程和目标 PCB。有多个会话时，用 --session 指定其中一个。')
+    return {...active[0]}
+  }
+  let expectedDocument
+  const source=await load(current?initial:path,pcb,async(choices,file)=>{
+    const chosen=selectedSession(file)
+    expectedDocument=await activeBoard(chosen.sessionId,run)
+    const items=choices.filter(c=>c.uuid===expectedDocument.uuid&&c.name===expectedDocument.name)
+    check(items.length===1,'当前 PCB 与工程清单不符，请保存并核对工程。')
+    return items[0].file
+  })
   const {board}=source
-  const active=state.sessions.filter(s=>s.status==='alive'&&equalPath(s.path,source.path)&&
-    (session===undefined?s.headless===false:String(s.sessionId)===String(session)))
-  check(active.length===1,'请先用专业版打开这份本地工程和目标 PCB。有多个会话时，用 --session 指定其中一个。')
-  const start={...active[0]}
+  const start=selectedSession(source.path)
   check(Number.isSafeInteger(start.renderId)&&start.renderId>0,'当前客户端未返回渲染实例，请核对版本')
   const assertSession=s=>check(s&&['sessionId','renderId','origin','mode','headless','status'].every(k=>s[k]===start[k])
     &&equalPath(s.path,start.path),'已打开的会话发生变化，请重新启动联动')
-  const options={board,session:start.sessionId,projectPath:source.path,assertSession}
+  const options={board,session:start.sessionId,projectPath:source.path,expectedDocument,assertSession}
   async function unchanged(){
     let now
     try{now=await load(source.path,source.binding.pcbName)}catch{throw Error(changed)}
@@ -50,7 +60,7 @@ export async function bindEditor({path,pcb,session,current=false},run=command,lo
         last=null
         await unchanged()
         const {selection,document,pads}=await readEditorSelection(options,run)
-        check(pads.length>0&&pads.length<=64,'请在编辑器中选中 1 至 64 个可用器件焊盘')
+        check(pads.length>0,'请在编辑器中选中器件或独立测试焊盘')
         await unchanged()
         last={id:token(),document,pads}
         return {id:last.id,selection,projectText:source.projectText,pcbText:source.pcbText,

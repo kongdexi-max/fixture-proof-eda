@@ -15,20 +15,36 @@ var edaEsbuildExportName = (() => {
     if (!info) throw new Error('请先打开 PCB 文档。')
     const pcbUuid = label(info.uuid)
     const selection = await eda.pcb_SelectControl.getAllSelectedPrimitives()
-    if (!selection.length || selection.some(p => p.getState_PrimitiveType() !== 'Component'))
-      throw new Error('请只选中完整器件。框选时可用选择过滤器排除走线、文字和独立焊盘。')
+    if (!selection.length || selection.some(p => !['Component','Pad'].includes(p.getState_PrimitiveType())))
+      throw new Error('请选完整器件或已编号的独立测试焊盘。框选时排除走线和文字。')
 
-    const pads = [], refs = new Set(), owners = new Set()
+    const pads = [], refs = new Set(), owners = new Map()
     for (const primitive of selection) {
+      const id = label(primitive.getState_PrimitiveId())
+      const type = primitive.getState_PrimitiveType()
+      if (owners.has(id)) throw new Error('图元 ID 重复。')
+      owners.set(id,type)
+      if (type === 'Pad') {
+        const p = /** @type {IPCB_PrimitivePad} */ (primitive)
+        if (p.getState_ParentComponentPrimitiveId?.()) throw new Error('请选中完整器件。')
+        const pad = label(p.getState_PadNumber()), net = label(p.getState_Net())
+        const x = p.getState_X(), y = p.getState_Y(), layer = p.getState_Layer()
+        if (![x,y].every(Number.isFinite) || ![1,2,12].includes(layer))
+          throw new Error('独立焊盘坐标或层号无效。')
+        pads.push({ref:'@PAD',pad,x,y,net,layer,componentId:null,padId:id})
+        continue
+      }
       const component = /** @type {IPCB_PrimitiveComponent} */ (primitive)
       const ref = label(component.getState_Designator())
-      const componentId = label(component.getState_PrimitiveId())
-      if (refs.has(ref) || owners.has(componentId)) throw new Error('器件位号或图元 ID 重复。')
+      const componentId = id
+      if (ref==='@PAD' || refs.has(ref)) throw new Error('器件位号无效或重复。')
       refs.add(ref)
-      owners.add(componentId)
       const pins = await component.getAllPins()
       if (!pins.length) throw new Error('选中器件缺少焊盘。')
       const ids = new Set()
+      const placement=typeof component.getState_Rotation==='function'
+          ? {xMil:component.getState_X(),yMil:component.getState_Y(),
+          angle:component.getState_Rotation(),layer:component.getState_Layer()} : undefined
       for (const pin of pins) {
         const padId = label(pin.getState_PrimitiveId())
         if (ids.has(padId) || pin.getState_ParentComponentPrimitiveId() !== componentId)
@@ -40,13 +56,13 @@ var edaEsbuildExportName = (() => {
           throw new Error('焊盘坐标或层号无效。')
         const net = pin.getState_Net() ?? null
         if (net !== null && net !== '') label(net)
-        pads.push({ ref, pad, x, y, net, layer, componentId, padId })
+        pads.push({ ref, pad, x, y, net, layer, componentId, padId, placement })
       }
     }
     const after = await eda.pcb_SelectControl.getAllSelectedPrimitives()
     const current = await eda.dmt_Pcb.getCurrentPcbInfo()
     if (current?.uuid !== pcbUuid || current.parentProjectUuid !== info.parentProjectUuid ||
-        after.length !== owners.size || after.some(p => p.getState_PrimitiveType() !== 'Component' ||
+        after.length !== owners.size || after.some(p => owners.get(p.getState_PrimitiveId()) !== p.getState_PrimitiveType() ||
           !owners.delete(p.getState_PrimitiveId())))
       throw new Error('读取时切换了工程、PCB 或选区。请保持不动，重新导出。')
     return { schema: 'pcb-selection/v1', pcbUuid, unit: 'mil', pads }

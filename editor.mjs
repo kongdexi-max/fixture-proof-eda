@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
 import {win32} from 'node:path'
 import {canRoute} from './card.mjs'
-import {padIds, padIndex, checkSelection} from './selection.mjs'
+import {padIds, padIndex, checkSelection, positionIssue} from './selection.mjs'
 
 const exe = 'C:/Program Files/lceda-pro/lceda-pro.exe'
 const text = value => typeof value === 'string' && value.trim() && !/[\x00-\x1f]/.test(value)
@@ -51,6 +51,29 @@ export async function inspectEditor(run = command) {
   return {ok, connected, hasProject, hint, doctor, sessions, issues}
 }
 
+// Consult the current PCB only to disambiguate a multi-board folder.
+// Bind both the tab and its project. Never activate an arbitrary board.
+async function inspectActive(eda){
+  const control=eda.dmt_SelectControl
+  const doc=await control.getCurrentDocumentInfo()
+  if(doc?.documentType!==3 || !doc.tabId || !doc.uuid)throw Error('请切换到目标 PCB 画布，再启动联动。')
+  const pcb=await eda.dmt_Pcb.getCurrentPcbInfo()
+  const again=await control.getCurrentDocumentInfo()
+  if(!pcb?.parentProjectUuid || pcb.uuid!==doc.uuid ||
+     (doc.parentProjectUuid && doc.parentProjectUuid!==pcb.parentProjectUuid) ||
+     again?.tabId!==doc.tabId || again.uuid!==doc.uuid || again.documentType!==3 ||
+     (again.parentProjectUuid && again.parentProjectUuid!==pcb.parentProjectUuid))
+    throw Error('读取当前 PCB 时切换了画布。请重新启动联动。')
+  return {uuid:pcb.uuid,name:pcb.name,tabId:doc.tabId,projectId:pcb.parentProjectUuid}
+}
+export async function activeBoard(session,run=command){
+  check(/^[a-z0-9][a-z0-9_-]*$/i.test(String(session??'')), '需要明确的桌面会话 ID')
+  const doc=await query(run,['invoke','--session',String(session),'--timeout','18000',
+    '--code','return await ('+inspectActive.toString()+')(eda)','--args','{}'])
+  check([doc?.uuid,doc?.name,doc?.tabId,doc?.projectId].every(text),'未确认正在编辑的 PCB。')
+  return doc
+}
+
 function canonical(path) {
   check(text(path) && /^[a-z]:[\\/].+\.eprj3$/i.test(path) && !path.slice(2).includes(':'),
     '需要本地 .eprj3 文件的完整盘符路径')
@@ -66,25 +89,23 @@ function expectedPad(board, pad) {
       : kind === 'standalone' && ids[1] === null && ref === '@PAD'), '焊盘身份与板号或图元类型不符')
   check([ref, pin].every(text) && (net===''||text(net)) && [x,y].every(Number.isFinite) && ['top','bottom','both'].includes(side),
     '焊盘缺少位号、脚号、网络、绝对坐标或板面')
-  return {ownerId:ids[1], padId:ids[2], ref, pin, net, x, y, side}
+  return {ownerId:ids[1], padId:ids[2], ref, pin, net, x, y, side, placement:pad.placement}
 }
 
 // This check runs inside the editor BEFORE a possible selection, and again on
 // the returned data in Node. Do not capture outer state in either function.
-function matchPad(expected, actual) {
+function matchPad(expected, actual, comparePosition=positionIssue, kind='live') {
   const where = expected.ref + '.' + expected.pin
   if (!(expected.ids ?? [expected.padId]).includes(actual?.padId)) throw new Error(where + ' padId 不符')
   for (const field of ['ownerId','ref','pin','net','side']) {
     if (actual?.[field] !== expected[field])
       throw new Error(where + ' ' + field + ' 不符，应为 ' + expected[field] + '，读到 ' + actual?.[field])
   }
-  for (const axis of ['x','y']) {
-    if (!Number.isFinite(actual[axis]) || Math.abs(actual[axis] - expected[axis]) > 0.0001)
-      throw new Error(where + ' ' + axis + ' 错位，应为 ' + expected[axis] + ' mm，读到 ' + actual[axis])
-  }
+  const issue=comparePosition(expected,actual,kind)
+  if (issue) throw new Error(where+' '+issue)
 }
 
-async function inEditor(eda, args, match, capture) {
+async function inEditor(eda, args, match, capture, comparePosition) {
   const {uuid, name, target, select, expectedDocument} = args
   let tabId = expectedDocument?.tabId, projectId = expectedDocument?.projectId
   async function focus() {
@@ -114,6 +135,9 @@ async function inEditor(eda, args, match, capture) {
     const x = pin.getState_X(), y = pin.getState_Y()
     if (![x,y].every(Number.isFinite)) throw new Error('焊盘坐标无效')
     return {
+      placement:component && typeof component.getState_Rotation==='function'
+        ? {xMil:component.getState_X(),yMil:component.getState_Y(),
+          angle:component.getState_Rotation(),layer:component.getState_Layer()} : undefined,
       ownerId, padId:pin.getState_PrimitiveId(), ref:component ? component.getState_Designator() : '@PAD',
       pin:pin.getState_PadNumber(), net:pin.getState_Net()??'', x:x*0.0254, y:y*0.0254,
       side:({1:'top',2:'bottom',12:'both'})[pin.getState_Layer()]
@@ -138,7 +162,7 @@ async function inEditor(eda, args, match, capture) {
     const matches = rows.filter(p => p.ownerId === target.ownerId && target.ids.includes(p.padId))
     if (matches.length !== 1) throw new Error('焊盘 ID 缺失或重复，目标 ' + target.padId
       + '，该器件下同脚号 ID ' + rows.filter(p => p.pin === target.pin).map(p => p.padId).slice(0,5).join(','))
-    match(target, matches[0])
+    match(target, matches[0], comparePosition)
     return matches[0]
   }
   if (!target) {
@@ -157,7 +181,7 @@ async function inEditor(eda, args, match, capture) {
   if (select === true) {
     const selection = eda.pcb_SelectControl
     await focus()
-    if (await eda.pcb_Document.navigateToCoordinates(pad.x/0.0254, pad.y/0.0254) !== true)
+    if (await eda.pcb_Document.navigateToCoordinates(target.x/0.0254, target.y/0.0254) !== true)
       throw new Error('导航到焊盘坐标失败')
     await focus()
     if (await selection.clearSelected() !== true) throw new Error('无法清除旧选区')
@@ -204,7 +228,7 @@ async function inEditor(eda, args, match, capture) {
   return {verified:true, document:await focus(), pad, selectedId:null}
 }
 
-const source = 'return await (' + inEditor.toString() + ')(eda, __CLI__.args, ' + matchPad.toString() + ')'
+const source = 'return await (' + inEditor.toString() + ')(eda, __CLI__.args, ' + matchPad.toString() + ',undefined,' + positionIssue.toString() + ')'
 
 async function invoke({session, projectPath, board, assertSession, expectedDocument}, args, run, script=source) {
   const {uuid, name} = board
@@ -240,7 +264,7 @@ export async function readEditorSelection(options, run = command) {
     const row=selection.pads[i]
     matchPad({...target,ids:padIds(target.ownerId,target.padId)},{
       ref:row.ref,ownerId:row.componentId,padId:row.padId,net:row.net??'',pin:row.pad,
-      x:row.x*.0254,y:row.y*.0254,side:({1:'top',2:'bottom',12:'both'})[row.layer]
+      x:row.x*.0254,y:row.y*.0254,placement:row.placement,side:({1:'top',2:'bottom',12:'both'})[row.layer]
     })
   }
   return {document,selection,pads}
@@ -252,7 +276,7 @@ export async function locatePad(options, run = command) {
   const found = padIndex(board).get(pad?.key)
   check(found && found.key === pad.key, '焊盘不在该板中或身份重复')
   const target = expectedPad(board, found)
-  matchPad(target, expectedPad(board, pad))
+  matchPad(target, expectedPad(board, pad),positionIssue,'file')
   target.ids = padIds(target.ownerId, target.padId)
   const {document, pad:actual, selectedId, image} = await invoke(options, {target, select, preview}, run)
   matchPad(target, actual)
@@ -286,9 +310,12 @@ export async function verifyEditorCard(options, run = command) {
     const id = pad.ownerId + pad.padId
     const flat = byId.get(id)
     check(flat, ref + ' 在全板列表中缺少唯一的完整焊盘 ID')
-    matchPad({...pad, ids:[id], ref:'@PAD', ownerId:null}, flat)
+    matchPad({...pad, ids:[id], ref:'@PAD', ownerId:null, placement:undefined}, flat)
+    check(Math.abs(flat.x-seen[0].x)<1e-9 && Math.abs(flat.y-seen[0].y)<1e-9,ref+' 两次回读的焊盘位置不符')
     byId.delete(id)
-    pending.set(i, seen[0])
+    // Copper endpoints use the unrounded file centre, checked against the
+    // component's live anchor and its separately reported pin centre above.
+    pending.set(i, pad)
   }
   const points = Array.from(pending, ([id, {x,y}]) => ({id,x,y}))
   const confirmed = []

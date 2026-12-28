@@ -139,3 +139,58 @@ for(const [which,n,probe,line,x,y] of [['four',4,3,46,7.62,-15.875],['forty',40,
     assert.throws(()=>checkSelection(other.board,text))
   })
 }
+
+const testPoint=(id='solo',num='TP_A')=>({
+  getState_PrimitiveType:()=>'Pad',getState_PrimitiveId:()=>id,getState_PadNumber:()=>num,
+  getState_X:()=>100.1,getState_Y:()=>-100.1,getState_Layer:()=>2,getState_Net:()=>'N_A'
+})
+test('整件和独立测试焊盘可以混选，独立点不要求选中全板其余点',async()=>{
+  const one={key:key(null,'solo'),ref:'@PAD',pin:'TP_A',side:'bottom',x:100.053*.0254,y:-100.055*.0254,net:'N_A'}
+  const two={...one,key:key(null,'other'),pin:'TP_B'}
+  const full={...board,pads:[...board.pads,one,two]}
+  const json=await mockExport(board,(_,s)=>s.push(testPoint()))
+  const selected=checkSelection(full,json)
+  assert.deepEqual(selected,[...board.pads,one])
+  assert.deepEqual(checkSelection(full,await mockExport(board,(_,s)=>s.splice(0,s.length,testPoint()))),[one])
+  for(const patch of [{componentId:'u'},{padId:'ua'},{ref:'U1'},{net:''},{pad:'TP_B'},{x:100.2},{placement:{}}]){
+    const data=JSON.parse(json);Object.assign(data.pads.at(-1),patch)
+    assert.throws(()=>checkSelection(full,JSON.stringify(data)))
+  }
+})
+test('拒绝封装子焊盘伪作独立点、无标识点和重复图元',async()=>{
+  for(const p of [
+    {...testPoint(),getState_ParentComponentPrimitiveId:()=>'u'},testPoint('solo',''),
+    {...testPoint(),getState_Net:()=>''},testPoint('v')
+  ])await assert.rejects(mockExport(board,(_,s)=>s.push(p)))
+  await assert.rejects(mockExport(board,(_,s)=>s.push(testPoint(),testPoint())))
+})
+
+
+test('独立测试焊盘从新格式引入，不适用旧器件清单的无锚点阈值',async()=>{
+  const one={key:key(null,'solo'),ref:'@PAD',pin:'TP_A',side:'bottom',x:100.1*.0254,y:-100.1*.0254,net:'N_A'}
+  const full={...board,pads:[one]}
+  const json=await mockExport(board,(_,s)=>s.splice(0,s.length,testPoint()))
+  assert.deepEqual(checkSelection(full,json),[one])
+  const wrong=JSON.parse(json)
+  wrong.pads[0].x+=.02
+  assert.throws(()=>checkSelection(full,JSON.stringify(wrong)),/错位/)
+})
+
+test('客户端小数边界按轴核对，半格允许浮点往返方向，越界不得贴近',async()=>{
+  const {positionIssue}=await import('./selection.mjs')
+  for(const [x,rx,y,ry] of [
+    [100.05,100,-1749.95,-1749.9],[-200.15,-200.1,-1649.85,-1649.8],
+    [300.25,300.3,-1549.75,-1549.7],[-400.35,-400.3,-1449.65,-1449.6],
+    [1300.05,1300.1,-549.95,-549.9],[1500.049999,1500,-349.950001,-350],
+    [-1600.050001,-1600.1,-249.949999,-249.9]]){
+    const placement={xMil:x,yMil:y,layer:1,angle:0}
+    const src={x:x*.0254,y:y*.0254,placement}
+    const returned={x:rx*.0254,y:ry*.0254,placement:{...placement}}
+    assert.equal(positionIssue(src,returned),'',String(x))
+    assert.ok(positionIssue(src,returned,'file'))
+    assert.ok(positionIssue(src,{...returned,x:returned.x+.000001}))
+    assert.ok(positionIssue(src,{...returned,y:returned.y+.00254*2}))
+    assert.ok(positionIssue(src,{...returned,placement:{...placement,xMil:x+.00001}}))
+    if(Math.abs(x)>=1500)assert.ok(positionIssue(src,{...returned,x:(rx+.1)*.0254}))
+  }
+})

@@ -547,3 +547,104 @@ test('画布持续变化时有界退出，连拍期间换过选区或标签页�
     assert.ok(event==='moving'?n>=3&&n<=6:n===2)
   }
 })
+
+// Public multi-board and keyboard projects exposed a split in the 4.1.140
+// API. Pin centres come back on a 0.1 mil grid. Anchors and traces do not.
+function fractional(){
+  const s=mock(),o=options()
+  const c=s.components[0]
+  Object.assign(c,{X:100.048,Y:-200.041,Rotation:-90.00000000000001,Layer:1})
+  o.pad.placement={xMil:c.X,yMil:c.Y,angle:270,layer:1}
+  o.pad.x=c.X*.0254
+  o.pad.y=c.Y*.0254
+  s.lines[0].EndX=c.X
+  s.lines[0].EndY=c.Y
+  s.selected=['c1']
+  return {s,o,c}
+}
+
+test('桌面格点只用于识别，设计、导航和走线仍用未取整坐标',async()=>{
+  const {s,o,c}=fractional()
+  const r=await readEditorSelection(o,s.run)
+  assert.deepEqual(r.pads,[o.pad])
+  assert.equal(r.selection.pads[0].placement.xMil,c.X)
+  const hit=await locatePad({...o,select:true},s.run)
+  assert.ok(hit.ok && hit.selected)
+  const move=s.actions.find(a=>a[0]==='navigate')
+  assert.ok(Math.abs(move[1]-c.X)<1e-7 && Math.abs(move[2]-c.Y)<1e-7)
+  const report=await verifyEditorCard(o,s.run)
+  assert.ok(report.ok)
+  s.lines[0].EndX=100
+  await assert.rejects(verifyEditorCard(o,s.run),/端点错位/)
+})
+
+test('同格内移动锚点、旋转、翻面、跨格、非格点偏移，均不能定位或篡改选区',async()=>{
+  for(const change of [
+    ({c})=>{c.X-=.003}, ({c})=>{c.Y+=.01}, ({c})=>{c.Layer=2}, ({c})=>{c.Rotation=180},
+    ({s})=>{s.pin.X=100.1}, ({s})=>{s.pin.X=100.0003}, ({s})=>{s.pin.Y=-200.1},
+    ({c})=>{delete c.Rotation}, ({s})=>{s.pin.Net='wrong'}
+  ]){
+    const f=fractional()
+    change(f)
+    const {s,o}=f
+    await assert.rejects(readEditorSelection(o,s.run),undefined,String(change))
+    await assert.rejects(locatePad({...o,select:true},s.run),undefined,String(change))
+    assert.deepEqual(s.actions,[])
+    await assert.rejects(verifyEditorCard(o,s.run),undefined,String(change))
+  }
+})
+
+test('新位置不能靠伪造的调用参数取整为同一个定位目标',async()=>{
+  const {s,o}=fractional()
+  const pad={...o.pad,x:100*.0254,y:-200*.0254}
+  await assert.rejects(locatePad({...o,pad,select:true},s.run),/错位/)
+  assert.deepEqual(s.actions,[])
+})
+
+test('焊盘坐标恰在格点也不能掩盖器件未保存的原点改动',async()=>{
+  const {s,o,c}=fractional()
+  s.pin.X=c.X; s.pin.Y=c.Y
+  c.X+=0.02
+  await assert.rejects(readEditorSelection(o,s.run),/锚点/)
+  await assert.rejects(locatePad({...o,select:true},s.run),/锚点/)
+  assert.deepEqual(s.actions,[])
+})
+
+test('多 PCB 以活动画布匹配工程清单，文件次序和同名板不能替代 UUID',async()=>{
+  const choices=[{uuid:'wrong',name:'Check_A',file:'Wrong.epcb2'},
+    {uuid:'pcb1',name:'Check_A',file:'Check_A.epcb2'}]
+  const bind=(s,items=choices)=>bindEditor({current:true},s.run,async(path,pcb,choose)=>{
+    const file=pcb||await choose(items,path)
+    assert.equal(file,'Check_A.epcb2')
+    return {...s.files}
+  })
+  const s=desktopLink()
+  const link=await bind(s)
+  assert.equal((await link.dispatch({action:'read'})).selection.pads.length,2)
+  assert.deepEqual(s.actions,[])
+  s.document.tabId='tab2'
+  await assert.rejects(link.dispatch({action:'read'}))
+  for(const alter of [
+    st=>{st.document.documentType=2},st=>{st.pcb.name='check_A'},st=>{st.pcb.uuid='other'},
+    st=>{st.document.parentProjectUuid='diff'},st=>{st.document.tabId=''}
+  ]){
+    const t=desktopLink()
+    alter(t)
+    await assert.rejects(bind(t))
+    assert.deepEqual(t.actions,[])
+  }
+  await assert.rejects(bind(desktopLink(),[choices[0]]))
+  await assert.rejects(bind(desktopLink(),[choices[1],choices[1]]))
+})
+
+test('整件读入超过 64 点时保留完整候选清单，绝不私自截断针序',async()=>{
+  const s=desktopLink()
+  s.selected=['c1']
+  const source=s.files.board.pads[0]
+  s.components[0].pins=Array.from({length:65},(_,i)=>({...s.pin,PrimitiveId:'p'+i,PadNumber:String(i+1),X:100*i}))
+  s.files.board.pads=s.components[0].pins.map((p,i)=>({...source,pin:p.PadNumber,x:p.X*.0254,key:JSON.stringify(['pcb1','c1',p.PrimitiveId])}))
+  const link=await s.open()
+  const r=await link.dispatch({action:'read'})
+  assert.equal(r.selection.pads.length,65)
+  assert.equal(r.selection.pads.at(-1).pad,'65')
+})

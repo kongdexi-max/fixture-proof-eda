@@ -177,8 +177,9 @@ async function run() {
     const current=await openProject(source.path,source.binding.pcbName)
     need(current.id===source.id,'读取期间工程文件已变化，请保存后重新导出')
     await writeFile(await newPath(v.out,source.path),JSON.stringify(selection,null,2)+'\n',{flag:'wx'})
-    return print({ok:true,contacts:pads.length,components:new Set(pads.map(p=>p.ref)).size,
-      next:'在同版原工程中读入 EDA 选区。选中顺序不能替代实际针序，请逐一核对。'})
+    const components=new Set(pads.filter(p=>p.ref!=='@PAD').map(p=>p.ref)).size
+    return print({ok:true,contacts:pads.length,components,standalone:pads.filter(p=>p.ref==='@PAD').length,
+      next:'在同版原工程中读入 EDA 选区。规划取同一接触面 2 至 64 个点，实际针序请逐一核对。'})
   }
   if(cmd==='locate') {
     const pad=board.pads.find(p=>p.line===Number(v.line))
