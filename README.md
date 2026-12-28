@@ -33,8 +33,38 @@ node --test planner.test.mjs card.test.mjs
 
 首先限定为无源、断电、可独立接触的测试点。需要独立核准方向与自检板。理想通断计算、EDA 文件检查和实物测量分别记录。模型可辅助理解需求，核心验算须能离线完成。
 
+## 真的生成工程
+
+选择一个全新的输出目录。以下命令无需安装依赖或登录。四点和 40 针都是本仓库生成的独立样板。
+
+```sh
+node cli.mjs sample four --out out/four
+node cli.mjs sample forty --out out/forty --goal resilient
+node cli.mjs verify out/forty/source/Header40.eprj3 --dir out/forty/cards
+node cli.mjs scan out/forty/source/Header40.eprj3 --dir out/forty/cards --read out/forty/cards/simulated.csv
+```
+
+在 `cards` 下找到板号以 A、B、C 结尾的三个文件夹。在专业版内用本地文件夹工程方式打开其中的 .eprj3，旁边的 pcb 子目录须保留。40 针三轮分别有 19、19、2 条线，模拟读数应还原出 1 到 40 全部倒序。另选新目录用 `--goal economy` 比较[省去一块板的后果](TRADEOFF.md)。[原始 40 针反例](mirror.mjs)与改良方案的前两轮接法不同。
+
+**换自己的工程**　`node cli.mjs inspect 索引.eprj3` 列出焊盘。只取同一面、可独立定位的无源触点。在返回值中取所需的 line 行号，按实际针序填写下列命令，示例行号须替换。多板工程加 `--pcb 文件名.epcb2`，背面接触在 template 和 plan 两步都加 `--face bottom`。
+
+```sh
+node cli.mjs template 索引.eprj3 --lines 42,46,50,54 --out pinmap.csv
+node cli.mjs plan 索引.eprj3 --map pinmap.csv --out check
+node cli.mjs verify 索引.eprj3 --dir check --native
+node cli.mjs scan 索引.eprj3 --dir check --read 填写完成的表.csv
+```
+
+生成针表后，先核对仪表通道 channel。只有独立确认过的针才将 verified 改为 1。其余身份和坐标取自源文件，不要用表格猜测。原板与输出须分开。支持 2–64 针，板面背视保持上边向上、按选中点横向范围作左右镜像。针序到通道应为一一对应。
+
+- `--native` 在装有嘉立创专业版的电脑上使用。可用 `--cli` 指定官方程序，省略 `--native` 时只做离线回读。另见[桌面会话、定位与回读](EDITOR.md)。
+- `scan.csv` 是不含答案的双向空表，按 AB、BA 分别填 1 或 0，未测留空。不要将模拟读数改成实测标签。读数表包含方案编号，改针表、换版本或改方案后旧表应失效。来源标记不证明实测真实性。
+- `plan.json` 和 `expected.csv` 可供复查，独立于空表保存。报告中 single 只考虑一对互换，healthy 考虑任意针序，any 再允许一个物理针持续失联。在不同条件下结论可能不同。多解、漏测或矛盾时不可直接放行。返回码 2 表示检查未满足或结论不唯一，1 表示参数或文件错误。
+- 根据[官方 CLI 说明](https://prodocs.lceda.cn/cn/api/guide/cli.html)，打开的工程会同步写盘。原工程只读，新板须输出到新目录。文件回读只支持本工具生成的子集。编辑器回存若改写了文件，必须重新核对。
+- 可选的[模型指令复测](MODEL.md)和核心验算分开运行。使用模型前须核对数据范围和计费。代码无内置密钥。
+
 ## 进度与来源
 
-这是工具生态赛道的独立开发仓库，当前为立项后的开发起点。已公开的[前期工具](https://github.com/kongdexi-max/fixture-proof/tree/edfde3578fa7f5a876da23d0a194e956d3a1a6a9)有工程读取、通断记录推理、单次补测和四点演示。本次新增范围是自检板自动设计、多轮覆盖检查和生成后回读。前期工作单列，不重复申报。
+这是工具生态赛道的独立开发仓库。已公开的[前期工具](https://github.com/kongdexi-max/fixture-proof/tree/edfde3578fa7f5a876da23d0a194e956d3a1a6a9)有工程读取、通断记录推理、单次补测和四点演示。这里复用了其中的 MIT 工程读取器和对应测试，文件头标明来源。本次新增自检板自动设计、多轮覆盖检查、生成后回读及全针序还原。前期工作单列，不重复申报。
 
 [赛事页面](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · [MIT 许可](LICENSE) · #嘉立创EDA AI生态热身赛

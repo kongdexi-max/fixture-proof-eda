@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+import {parseArgs} from 'node:util'
+import {readFile,writeFile,mkdir,stat,realpath} from 'node:fs/promises'
+import {resolve,dirname,join,basename,relative,isAbsolute,sep} from 'node:path'
+import {listBoards,readBoard} from './eda.mjs'
+import {makeScan} from './scan.mjs'
+import {remapPairs} from './mirror.mjs'
+import {openSource,exampleFile,parseMap,pinCSV,pickRows,design,exportPlan,verifyExport,dirName,analyze,eligible,digest} from './workflow.mjs'
+import {checkFormat} from './native.mjs'
+import {inspectEditor,locatePad,verifyEditorCard} from './editor.mjs'
+
+const usage=`先验夹具   ·   Node.js 22.14+
+  node demo.mjs
+  node cli.mjs sample four  --out out/four
+  node cli.mjs sample forty --out out/forty --goal resilient
+  node cli.mjs inspect <工程.eprj3> [--pcb 板名.epcb2]
+  node cli.mjs template <工程.eprj3> --lines 21,25,29,33 --out map.csv [--face bottom]
+  node cli.mjs plan <工程.eprj3> --map map.csv --out new-dir [--goal auto|one|reference|economy|resilient]
+  node cli.mjs verify <工程.eprj3> --dir new-dir [--native] [--cli 官方路径]
+  node cli.mjs scan <工程.eprj3> --dir new-dir --read 实际填写的表.csv
+  node cli.mjs format <PCB.epcb2> [--cli 官方路径]
+  node cli.mjs doctor
+  node cli.mjs locate <工程.eprj3> --session 会话号 --line 焊盘行号 [--select]
+  node cli.mjs live <原工程.eprj3> --dir new-dir --session 会话号 --round 1
+
+以上输入均按 UTF-8。template 的行号取自 inspect，不是丝印针号。多 PCB 用 --pcb 指定文件名。
+背面接触请在 template 和 plan 都指定 --face bottom。只读原工程，不覆盖已有输出。
+--native 做官方文件格式检查。live 另需在桌面打开指定自检板。--select 会移动画布并更改选区。`
+const print=data=>console.log(JSON.stringify(data,null,2))
+const need=(ok,msg)=>{if(!ok)throw Error(msg)}
+async function read(path,limit=72e6) {
+  need(typeof path==='string'&&path.length>0,'缺少文件路径')
+  const st=await stat(path)
+  need(st.isFile()&&st.size<=limit,'文件过大或不是普通文件 '+basename(path))
+  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await readFile(path))
+}
+const outside=(base,target)=>{
+  const part=relative(base,target)
+  return isAbsolute(part)||part==='..'||part.startsWith('..'+sep)
+}
+async function newPath(name,protectedPath) {
+  need(typeof name==='string'&&name.trim(),'须指定 --out 并使用新路径')
+  const path=resolve(name)
+  if(protectedPath){
+    const base=await realpath(dirname(protectedPath))
+    let ancestor=dirname(path)
+    for(;;){
+      try{ancestor=await realpath(ancestor);break}
+      catch(e){if(e.code!=='ENOENT'||ancestor===dirname(ancestor))throw e;ancestor=dirname(ancestor)}
+    }
+    need(outside(base,path)&&outside(base,ancestor),'输出请放在原工程目录以外')
+  }
+  await mkdir(dirname(path),{recursive:true})
+  return path
+}
+async function writeFolder(target,files) {
+  await mkdir(target)
+  for(const [key,content]of files) {
+    const path=resolve(target,key)
+    need(!outside(target,path),'输出文件名无效')
+    await mkdir(dirname(path),{recursive:true})
+    await writeFile(path,content,{encoding:'utf8',flag:'wx'})
+  }
+}
+async function openProject(path,pcb) {
+  need(typeof path==='string'&&/\.eprj3$/i.test(path),'请选择 .eprj3 工程索引')
+  path=await realpath(path)
+  const projectText=await read(path,5e6), choices=listBoards(projectText)
+  if(choices.length!==1&&!pcb)throw Error('用 --pcb 选择一块板。可选 '+choices.map(c=>c.file).join('、'))
+  const choice=choices.find(c=>c.file===(pcb||choices[0]?.file))
+  need(choice&&!/[<>:"/\\|?*\x00-\x1f]/.test(choice.file),'文件名不在工程内或不能安全读取')
+  const pcbPath=await realpath(join(dirname(path),'pcb',choice.file))
+  need(!outside(dirname(path),pcbPath),'引用的板文件不在工程目录内')
+  const pcbText=await read(pcbPath)
+  return {...await openSource({projectText,pcbName:choice.file,pcbText}),path,pcbPath}
+}
+async function readFolder(source,dir){
+  need(dir,'缺少 --dir')
+  const files=new Map()
+  for(const k of ['plan.json','pinmap.csv','expected.csv'])files.set(k,await read(join(dir,k),3e6))
+  const {id,rounds}=JSON.parse(files.get('plan.json'))
+  need(typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)&&Array.isArray(rounds)&&rounds.length<=8,'方案格式不符')
+  for(const [i] of rounds.entries()){
+    const name=dirName(i,id)
+    for(const k of [name+'/'+name+'.eprj3',name+'/pcb/'+name+'.epcb2'])files.set(k,await read(join(dir,k),2e6))
+  }
+  return {...await verifyExport(source,files),files}
+}
+function describe(plan){
+  const {audit,rounds,points,fixed,face,id,edit}=plan
+  return {id,face,fixed,contacts:points.length,rounds,edit,scheduled:rounds.length>0,
+    swaps:{total:audit.total,detected:audit.detected,localized:audit.localized,missed:audit.missed},
+    compatibleWithNormal:audit.permutations,hiddenWiring:audit.witness,
+    uniqueWithOneDropout:audit.loss.unique,scope:'理想全扫，单对互换统计与任意针序解数分列。未实测。'}
+}
+async function example(which,v){
+  const f=exampleFile(which), source=await openSource(f)
+  const rows=pickRows(source,source.board.pads,which==='four'?[1,2]:[])
+  const goal=v.goal??(which==='forty'?'resilient':'auto')
+  const plan=await design(source,rows,{goal})
+  const bundle=await exportPlan(source,rows,plan),dir=await newPath(v.out)
+  await mkdir(dir)
+  await writeFolder(join(dir,'source'),[[''+f.projectName,f.projectText],['pcb/'+f.pcbName,f.pcbText]])
+  const changed=which==='four'?[1,2,4,3]:plan.points.map(p=>41-p.id)
+  const sample=plan.rounds.map(pairs=>remapPairs(pairs,changed))
+  bundle.set('simulated.csv',makeScan(plan,{simulated:sample}))
+  await writeFolder(join(dir,'cards'),bundle)
+  const disk=await openProject(join(dir,'source',f.projectName))
+  const verified=await readFolder(disk,join(dir,'cards'))
+  const replay=analyze(verified.plan,await read(join(dir,'cards','simulated.csv')))
+  print({...describe(plan),input:'source/'+f.projectName,readback:verified.reports,
+    example:{source:replay.scan.source,healthy:replay.healthy,withLoss:replay.any}})
+}
+async function run() {
+  const options=Object.fromEntries(['pcb','lines','line','face','dir','out','goal','map','read','session','round','cli']
+    .map(k=>[k,{type:'string'}]))
+  for(const k of ['native','select','help'])options[k]={type:'boolean'}
+  const {values:v,positionals:[cmd,path,...more]}=parseArgs({allowPositionals:true,options})
+  if(!cmd||v.help){console.log(usage);return}
+  need(!more.length,'参数过多，请核对路径引号')
+  if(cmd==='doctor'){
+    const data=await inspectEditor()
+    print(data)
+    if(!data.ok)process.exitCode=2
+    return
+  }
+  if(cmd==='format'){
+    const data=await checkFormat(path,{cli:v.cli});print(data);if(!data.ok)process.exitCode=2
+    return
+  }
+  if(cmd==='sample')return example(path,v)
+  const source=await openProject(path,v.pcb),{board}=source
+  const face=v.face??'top'
+  need(face==='top'||face==='bottom','接触面须为 top 或 bottom')
+  if(cmd==='inspect')return print({binding:source.binding,warnings:board.warnings,
+    pads:board.pads.map(({ref,pin,line,net,x,y,side})=>({ref,pin,line,net,x,y,side}))})
+  if(cmd==='locate') {
+    const pad=board.pads.find(p=>p.line===Number(v.line))
+    need(pad&&v.session,'请提供活动会话与焊盘行号')
+    return print(await locatePad({session:v.session,projectPath:source.path,board,pad,select:v.select===true}))
+  }
+  if(cmd==='template'){
+    need(v.lines&&/^\d+(,\d+)+$/.test(v.lines),'请按针号顺序提供逗号分隔的焊盘行号')
+    const pads=v.lines.split(',').map(n=>board.pads.find(p=>p.line===Number(n)))
+    need(pads.every(p=>p&&eligible(p,face)),'请核对焊盘行号和接触面')
+    const text=pinCSV(source,pickRows(source,pads),face)
+    await writeFile(await newPath(v.out,source.path),text,{flag:'wx'})
+    return print({contacts:pads.length,verified:0,next:'核对方向和通道后再设计。verified 仅用于独立核准的对应。'})
+  }
+  if(cmd==='plan'){
+    const rows=parseMap(source,await read(v.map,1e6),face)
+    const plan=await design(source,rows,{face,goal:v.goal})
+    if(!plan.rounds.length){print(describe(plan));process.exitCode=2;return}
+    const files=await exportPlan(source,rows,plan),dir=await newPath(v.out,source.path)
+    await writeFolder(dir,files)
+    const verified=await readFolder(await openProject(path,v.pcb),dir)
+    return print({...describe(plan),readback:verified.reports})
+  }
+  need(['verify','live','scan'].includes(cmd),'没有这个命令，请运行 node cli.mjs --help')
+  const {plan,reports,files}=await readFolder(source,v.dir)
+  if(cmd==='scan'){
+    const result=analyze(plan,await read(v.read,12e6))
+    print({planId:plan.id,...result})
+    if(result.scan.status!=='complete'||result.any?.status!=='unique')process.exitCode=2
+    return
+  }
+  if(cmd==='live'){
+    const index=Number(v.round)-1, name=reports[index]?.name
+    need(name&&v.session,'缺少对应的轮次或会话号')
+    const file=join(v.dir,name,name+'.eprj3')
+    const target=await openProject(file)
+    need(target.binding.pcbHash===await digest(files.get(name+'/pcb/'+name+'.epcb2')),'PCB 版本已变化')
+    return print(await verifyEditorCard({session:v.session,projectPath:target.path,board:target.board,pairs:plan.rounds[index]}))
+  }
+  if(v.native){
+    for (const report of reports){
+      const {name}=report, file=name+'/pcb/'+name+'.epcb2', raw=files.get(file)
+      const b=readBoard(raw,{projectText:files.get(name+'/'+name+'.eprj3'),pcbName:name+'.epcb2'})
+      report.native=await checkFormat(join(v.dir,file),{cli:v.cli,uuid:b.uuid,hash:await digest(raw)})
+      if(!report.native.ok)process.exitCode=2
+    }
+  }
+  print({ok:!process.exitCode,planId:plan.id,readback:reports})
+}
+run().catch(e=>{console.error(JSON.stringify({ok:false,error:e.message},null,2));process.exitCode=1})

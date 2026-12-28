@@ -144,6 +144,10 @@ export function readScan(plan, text) {
   if (rows[0]?.length !== header.length || header.some((name, i) => rows[0][i] !== name))
     return reject('invalid', '表头不符，请使用当前方案导出的读数表')
   const n = plan.points.length
+  // A revised plan can also have a different number of rounds. Explain that
+  // specific problem before suggesting a technician add or delete rows.
+  if (rows[1]?.[0]?.startsWith('sha256:') && rows[1][0] !== 'sha256:'+plan.id)
+    return reject('stale', '方案编号已变。请重新导出读数表，不要在旧表上补行')
   const perRound = n * (n - 1) / 2
   if (rows.length !== 1 + plan.rounds.length * perRound)
     return reject('invalid', '行数不符，请检查遗漏、重复或多余的针对')
