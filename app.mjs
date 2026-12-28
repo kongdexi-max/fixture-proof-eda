@@ -31,7 +31,7 @@ const title=(eyebrow,h,s,small=false)=>'<div class="category">'+eyebrow+'</div><
 const fmt=n=>String(Number(n.toFixed(4)))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let bench,mode='four',step=0,view='fixture',flat=false,marks=[],frame,focus=null,picking=[],pending,noticeTimer,ready=false
-let project=null,check40=null,loss=0,reverse=true,drawVersion=0
+let project=null,check40=null,sheet40=null,trace40=null,loss=0,reverse=false,drawVersion=0
 let order=null,orderEpoch=0,gpuLost=false
 const cache=new Map()
 const setup=async which=>{
@@ -119,7 +119,8 @@ function stageView(model,caption) {
   if(gpuLost)flat=true
   frame=model
   const active=flat?'flat':view
-  const choices=model.sourceOnly?[['source','触点'],['flat','俯视']]:[['fixture','针床'],['card',model.jumpers?'错板':'板面'],['flat','俯视']]
+  const choices=mode==='forty'?[['fixture','针床'],['card','自检板'],['source','原板'],['flat','俯视']]:
+    model.sourceOnly?[['source','触点'],['flat','俯视']]:[['fixture','针床'],['card',model.jumpers?'错板':'板面'],['flat','俯视']]
   $('#views').innerHTML=choices.map(([v,n])=>btn('view:'+v,n,'',chosen(active===v))).join('')
   $('#under').innerHTML=caption
   $('#canvas').hidden=flat
@@ -247,12 +248,19 @@ function forty(){
   const result=resolveWiring(points,plan.rounds,readings,{allowLoss:!!loss})
   const matched=plan.rounds.every((r,i)=>same(r,readings[i].pairs))
   const count=result.count
-  const small=step>=2,one=step===1
-  const caption=step===3?'第三轮只接 1–40 和 5–6。':step===2?'原板第一轮有 20 对，改后留出 5 和 6 号。':one?'第二轮从 2–3 开始，接到 38–39。':'第一轮从 1–2 开始，接到 39–40。'
+  const small=step>=2
+  const controls='<div class="toggles" role="group" aria-label="测试线接法">'+
+    btn('straight','正常线序','',chosen(!reverse))+btn('flipped','两排对调','',chosen(reverse))+'</div>'
+  // Watch the same two instrument pairs on each side of a row exchange.
+  const channels=last===1?[[6,7],[34,35]]:[[5,6],[35,36]]
+  const meter='<div class="meter" aria-live="polite">第 '+(last+1)+' 轮仪表'+channels.map(([a,b])=>{
+    const on=readings[last].pairs.some(pair=>pair.includes(a)&&pair.includes(b))
+    return '<strong class="'+(on?'ok':'bad')+'">'+a+'–'+b+(on?' 通':' 断')+'</strong>'
+  }).join('')+'</div>'
   let h,s
   if(step<2){
-    h=reverse?'40 根都接反，<br><strong>还能通过？</strong>':'每次只错两根，<br><strong>全能查到。</strong>'
-    s=reverse?'夹具上下两排同时对调。原来的第一对变成最后一对，通断表里一对都没少。':'上下两排各 20 根针。做两轮检查，任意挑两根线对调，至少会有一轮露馅。'
+    h=reverse?'40 根都接反，<br><strong>竟然通过了。</strong>':'两根接反能查出，<br><strong>整排呢？</strong>'
+    s=reverse?(step===1?'第二轮换了接法，6、7 号和 34、35 号仍然都通。两轮读数和接对时完全一样。':'5、6 号和 35、36 号交换了位置。两对本来就都通，整张通断表看不出差别。'):'40 根测试线里，任意两根接反，至少有一轮能发现。要是把两排插头一起换个位置呢？'
   }else if(step===2){
     h='少接一条线，<br><strong>反而查清了。</strong>'
     s='第一轮故意不接 5–6。整排反过来，缺的就变成 35–36。两块板就够，前提是每根针都接触可靠。'
@@ -266,19 +274,24 @@ function forty(){
     readouts(['检出的单对互换',plan.audit.detected+' / '+plan.audit.total,'ok'],['两轮读数',matched?'和正常相同':'出现差异',matched&&reverse?'bad':'ok'])
   panel.innerHTML=title('40 针挑战 · 通断推演',h,s,true)+stats+cmds(primary,btn('options40',small?'改失联位置':'看读数','plain'))
   const fault=loss?[loss]:[]
-  stageView({points,pairs:plan.rounds[last],fault,callouts:loss?[loss]:step===2?[5,6]:[1,40],selected:focus?[focus]:step===2?[5,6]:[],name:dirName(last,plan.id)},
-    focus?readPoint(points[focus-1],mapping[focus-1],loss):tip(caption))
+  const source=view==='source'&&!flat
+  stageView({points,pairs:source?[]:plan.rounds[last],fault,callouts:loss?[loss]:step===2?[5,6]:[1,40],
+    selected:focus?[focus]:step===2?[5,6]:[],name:source?'Source':dirName(last,plan.id),rowSwap:reverse,
+    sheet:source?sheet40:null,trace:trace40},
+    controls+(focus?readPoint(points[focus-1],mapping[focus-1],loss,source?sheet40.pins[focus-1]:null):meter))
+  trace40=null
   trail(['第一轮接相邻针','第二轮错开一针','省掉 5–6','容忍一针失联'])
   $('#scope').textContent='40 针模拟 · 假设每轮完整双向扫描，线序保持不变。'
   more.innerHTML='<div class="toolstrip">'+
-    '<div class="toggles">'+btn('straight','正常线序','',chosen(!reverse))+btn('flipped','两排对调','',chosen(reverse))+
-    (small?btn('loss',loss?'取消 '+loss+' 号失联':'让 2 号失联','',chosen(!!loss)):'')+'</div>'+
+    (small?'<div class="toggles">'+btn('loss',loss?'取消 '+loss+' 号失联':'让 2 号失联','',chosen(!!loss))+'</div>':'')+
     (loss?'<strong>不通的是物理针 '+loss+'，对应仪表 '+mapping[loss-1]+' 号</strong>':'')+
     btn('start40','查看自检板与复测表 ↗','textlink')+'</div>'
 }
-function readPoint(p,channel,missing){
+function readPoint(p,channel,missing,source){
+  const {x,y}=source||p
   return '<div class="readout"><b>'+p.id+' 号针</b><span>'+esc(p.ref)+'.'+esc(p.pin)+'</span><span>仪表 '+esc(channel)+'</span>'+
-    (p.id===missing?'<b class="bad">失联</b>':'')+'<span>('+fmt(p.x)+', '+fmt(p.y)+') mm</span></div>'
+    (p.id===missing?'<strong class="bad">失联</strong>':'')+'<span>'+(source?'原板 ':'')+'('+fmt(x)+', '+fmt(y)+') mm</span>'+
+    (source?'<span>焊盘第 '+source.padLine+' 行</span>':'')+'</div>'
 }
 
 
@@ -626,10 +639,14 @@ function pick(id,move=true){
     addPads([frame.points[id-1]])
     return
   }
-  const trace=mode==='project'&&project?.plan?.rounds.length&&view!=='source'&&!flat
+  const trace=(mode==='forty'||mode==='project'&&project?.plan?.rounds.length)&&view!=='source'&&!flat
   const closing=focus===id&&!trace
   focus=closing?null:id
-  if(trace){project.trace=id;view='source'}
+  if(trace){
+    if(mode==='forty')trace40=id
+    else project.trace=id
+    view='source'
+  }
   render()
   if(trace)return
   if(!flat&&move){
@@ -651,7 +668,7 @@ function route(){
   if(!ready)return
   mode=location.hash==='#project'?'project':location.hash==='#forty'?'forty':'four'
   if(modal.open)modal.close()
-  step=0;picking=[];focus=null;loss=0;reverse=true
+  step=0;picking=[];focus=null;trace40=null;loss=0;reverse=false
   view=mode==='project'&&project?(project.plan?.rounds?.length?'fixture':'source'):'fixture'
   window.scrollTo(0,0);render()
 }
@@ -729,6 +746,7 @@ async function action(value){
     if(mode==='four'){
       if(n<=1)picking=[]
     }else if(mode==='forty'){
+      if(view==='source')view='fixture'
       if(n<2)loss=0
       if(n===3&&previously<3&&!loss)loss=2
     }
@@ -736,9 +754,20 @@ async function action(value){
   }
   if(what==='options40')return describe40()
   if(['straight','flipped','reverse','loss'].includes(what)){
-    if(what==='loss')loss=loss?0:2
-    else reverse=what!=='straight'
-    return forty()
+    if(what==='loss'){loss=loss?0:2;return forty()}
+    const next=what!=='straight'
+    if(next===reverse)return
+    reverse=next
+    const zoomed=!!focus,keyboard=$('#under')?.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible')
+    if(view==='source')view='fixture'
+    focus=null
+    forty()
+    if(!flat){
+      if(zoomed)bench?.home()
+      if(view==='fixture'&&!reduced.matches)bench?.swapRows()
+    }
+    if(keyboard)$('#under [aria-pressed=true]')?.focus({preventScroll:true})
+    return
   }
   if(what==='bridge'||what==='clearPair'){
     picking=what==='bridge'?arg.split(',').map(Number):[];return four()
@@ -894,6 +923,7 @@ async function init(){
   await setup('four')
   const {source,rows}=await setup('forty')
   check40=Object.fromEntries(await Promise.all(['reference','economy','resilient'].map(async goal=>[goal,await design(source,rows,{goal})])))
+  sheet40=await datumData(source,check40.reference,cache.get('forty').pcbText)
   ready=true;route()
 }
 init().catch(e=>{

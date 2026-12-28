@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import {frame, labelsFor} from './card.mjs'
 import {envelope,frameLens} from './lens.mjs'
+import {headerRows,couplingAt,withCouplers} from './row-motion.mjs'
 
 const mil = .0254
 const clamp = THREE.MathUtils.clamp
@@ -230,6 +231,7 @@ function plate(parent,w,h,r,z,depth,material,bevel=.025) {
 function dispose(group) {
   const items = new Set()
   group.traverse(m => {
+    if (m.isInstancedMesh) items.add(m)
     if (m.geometry) items.add(m.geometry)
     if (m.material) {
       items.add(m.material)
@@ -399,6 +401,42 @@ function fixture(group,{w,h,points},targets) {
   }
 }
 
+// Briefly fit two removable sockets over the tips, exchange them in free
+// space and reveal the probes again. No teaching hardware enters a PCB file.
+function adapters(layout){
+  const group=new THREE.Group(),bars=[]
+  const shell=satin(0xeae8df,0x686661),dark=satin(0x252b2a),gold=polished(true)
+  const bore=turn([[.51,.06],[.51,-.62],[.57,-.61],[.58,-.5],[.58,-.33],[.69,-.33],[.69,.16]])
+  const contact=new THREE.CircleGeometry(.58,28),socket=new THREE.CircleGeometry(.39,28)
+  const ridge=new THREE.BoxGeometry(.1,3.43,1.39)
+  const stamp=(base,geo,material,z)=>{
+    const mesh=new THREE.InstancedMesh(geo,material,layout.columns.length)
+    for(const [i,x] of layout.columns.entries())
+      mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x-layout.x,0,z))
+    base.add(mesh)
+  }
+  const w=layout.columns.at(-1)-layout.columns[0]+2.54
+  for(const color of [0xf04712,0x303a39]){
+    const bar=new THREE.Group(),paint=satin(color)
+    bar.position.x=layout.x
+    plate(bar,w,3.45,.5,.13,2.16,shell,.12)
+    plate(bar,w-.18,3.28,.49,2.28,.58,paint,.12)
+    plate(bar,w-.46,3.08,.40,0,.31,dark,.045)
+    stamp(bar,bore,gold,0)
+    stamp(bar,contact,gold,2.87)
+    stamp(bar,socket,dark,2.88)
+    stamp(bar,ridge,satin(0xbcbbb3),1.18)
+    bars.push(bar)
+    group.add(bar)
+  }
+  // Fade the temporary teaching overlay as a rigid part. Pin pitch, shell
+  // section and barrel diameter must remain constant even at first contact.
+  const materials=new Set()
+  group.traverse(obj=>{if(obj.material)materials.add(obj.material)})
+  for(const mat of materials)mat.transparent=true
+  return {group,bars,materials}
+}
+
 function overview(model,view) {
   const bed = view==='fixture', wide = model.w>1.35*model.h
   const yaw = (bed ? (wide?13:17) : wide ? 10 : 16)*Math.PI/180
@@ -461,6 +499,41 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     else finishTrace()
   }
   let width=0,height=0,hover=null,selected=[],fault=[],motion=true
+  let swap=null,swapped=null
+  function clearSwap(){
+    if(!swap)return
+    scene.remove(swap.group)
+    dispose(swap.group)
+    swap=null
+    highlight()
+  }
+  function swapRows(){
+    if(view!=='fixture'||typeof swapped!=='boolean'||!motion||transit)return
+    const layout=headerRows(model.points)
+    if(!layout)return
+    clearSwap()
+    if(!pose.fit || pose.tilt<.25 || pose.tilt>1.12)home()
+    const parts=adapters(layout)
+    swap={...parts,layout,hull:withCouplers(hull,layout),start:performance.now()+(flight?520:0),coupled:!swapped}
+    scene.add(parts.group)
+    hoverAt(null)
+    highlight()
+  }
+  function slideRows(now){
+    const t=clamp((now-swap.start)/2090,0,1)
+    if(t>=1){clearSwap();return 0}
+    const {blend,places}=couplingAt(swap.layout.rows,swapped,t)
+    const coupled=t<.21?!swapped:t<.79?null:swapped
+    if(swap.coupled!==coupled){swap.coupled=coupled;highlight()}
+    swap.group.visible=blend>.07
+    for(const mat of swap.materials)mat.opacity=clamp((blend-.07)/.88,0,1)
+    for(const [i,bar] of swap.bars.entries()){
+      bar.position.y=places[i].y
+      bar.position.z=places[i].z
+    }
+    request()
+    return blend
+  }
   const request = () => {if (!dead && !raf) raf=requestAnimationFrame(draw)}
   function draw(now) {
     raf=0
@@ -477,6 +550,11 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     const active=transit?.old.visible?transit.hull:hull
     const {distance}=active
     const fit=frameLens(active,pose,width,height)
+    const mix=swap?slideRows(now):0
+    if(mix>0){
+      const lifted=frameLens(swap.hull,pose,width,height)
+      for(const field of ['scale','dx','dy'])fit[field]+=mix*(lifted[field]-fit[field])
+    }
     const scale=THREE.MathUtils.lerp(Math.max(pose.width/width,pose.height/height)/.87,fit.scale,pose.fit)
     const dx=THREE.MathUtils.lerp(pose.dx,fit.dx,pose.fit)
     const dy=THREE.MathUtils.lerp(pose.dy,fit.dy,pose.fit)
@@ -493,7 +571,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     camera.lookAt(x,y,z)
     camera.updateProjectionMatrix()
     renderer.render(scene,camera)
-    if (onProject) onProject((transit?.old.visible?[]:model.points).map(({id,x,y})=>{
+    if (onProject) onProject((transit?.old.visible||mix>.12?[]:model.points).map(({id,x,y})=>{
       const pt=new THREE.Vector3(x,y,view==='fixture'?7.59:.087)
       const depth=pt.clone().sub(camera.position).dot(direction)*-1
       const q=pt.project(camera)
@@ -515,14 +593,16 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   }
 
   function highlight() {
+    const row=swap?swap.coupled:swapped
     for (const [id,{ring,outline,band}] of targets) {
       const hot = id===hover, bad=fault.includes(id), active=selected.includes(id)
       ring.visible = bad || hot || active
       ring.material.color.setHex(bad?0xf75b32:hot?0xffdf6d:view==='source'?0x007c64:0x79f8ca)
       outline.visible = hot || active
       if (band) {
-        band.visible = ring.visible
-        band.material.color.copy(ring.material.color)
+        band.visible = ring.visible || typeof row==='boolean'
+        if (ring.visible) band.material.color.copy(ring.material.color)
+        else if(band.visible) band.material.color.setHex((id<=20)!==row?0xf25222:0x252c2b)
       }
     }
     request()
@@ -535,6 +615,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     onHover(id)
   }
   function moveCamera(to,animate=motion) {
+    clearSwap()
     finishTrace()
     if (pose && animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const from={...pose}
@@ -560,7 +641,9 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     const target=closeup(id)
     if(target)moveCamera(target)
   }
-  function update({points,pairs=[],selected:next=[],fault:wrong=[],view:mode='card',animate=true,name='Check_A',jumpers=false,sheet=null,trace=null}) {
+  function update({points,pairs=[],selected:next=[],fault:wrong=[],view:mode='card',animate=true,name='Check_A',jumpers=false,sheet=null,trace=null,rowSwap=null}) {
+    clearSwap()
+    swapped=rowSwap
     const geometry = JSON.stringify([name,sheet?.hash,points.map(({id,x,y})=>[id,x,y])])
     const changed = key!==geometry
     motion=animate
@@ -570,6 +653,10 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       finishTrace()
       let match
       if(trace&&targets.has(trace)&&mode==='source'&&view!=='source'&&pose&&animate){
+        // Keep the selected contact distinct during the approach, even
+        // when the exercise previously marked both ends of an open pair.
+        hover=null
+        highlight()
         const old=new THREE.Group()
         const {x,y}=targets.get(trace).pad.position
         const probes=product.children.filter(m=>m.userData.lift)
@@ -609,7 +696,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   }
 
   function pick(e) {
-    if (!model||transit?.old.visible) return null
+    if (!model||swap||transit?.old.visible) return null
     const r=canvas.getBoundingClientRect()
     const x=e.clientX-r.left, y=e.clientY-r.top
     const ndc = new THREE.Vector2(2*x/r.width-1,1-2*y/r.height)
@@ -654,12 +741,14 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   listen('wheel',e=>{
     if (!pose) return
     e.preventDefault()
+    clearSwap()
     if(transit)moveCamera(transit.to,false)
     flight=null
     zoom(Math.exp(clamp(e.deltaY*(e.deltaMode? .04:.0014),-.5,.5)),e.clientX,e.clientY)
   })
   listen('pointerdown',e=>{
     if (!pose || e.button>1) return
+    clearSwap()
     if(transit)moveCamera(transit.to,false)
     flight=null
     canvas.setPointerCapture(e.pointerId)
@@ -709,6 +798,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   resize()
   function destroy() {
     dead=true
+    clearSwap()
     cancelAnimationFrame(raf)
     finishTrace()
     observer.disconnect()
@@ -718,5 +808,5 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     renderer.dispose()
     canvas.remove()
   }
-  return {update,home,focus,destroy}
+  return {update,home,focus,swapRows,destroy}
 }

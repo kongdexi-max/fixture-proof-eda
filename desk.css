@@ -80,6 +80,10 @@ h3{font-size:20px;line-height:1.45}
 #under{gap:15px;justify-content:center;min-height:40px;text-align:center;padding:0 6px;line-height:1.55;font-size:16px}
 #under .readout{color:#41433d;display:flex;gap:15px;flex-wrap:wrap;align-items:baseline;justify-content:center}
 #under b{color:var(--ink)}
+body.forty #under{flex-wrap:wrap;gap:8px clamp(14px,2vw,36px)}
+#under .meter{display:flex;align-items:baseline;gap:clamp(10px,1vw,18px);white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}
+#under .meter strong{font-weight:650}
+body.forty #under .readout{gap:4px 12px}
 #under .viewnote{display:flex;align-items:center;gap:9px;color:var(--dim)}
 #strip{border-top:1px solid var(--line)}
 .trail{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(12px,3.6vw,66px);min-height:91px}
