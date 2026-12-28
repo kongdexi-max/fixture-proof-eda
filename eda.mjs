@@ -82,7 +82,7 @@ const relevant = {
   DEVICE: new Set(['META'])
 };
 
-function documents(text) {
+function documents(text, includeOutline = false) {
   const docs = { PCB: new Map(), FOOTPRINT: new Map(), DEVICE: new Map() };
   let doc, types;
   for (const [index, source] of text.split(/\r\n?|\n/).entries()) {
@@ -94,6 +94,7 @@ function documents(text) {
       const kind = data?.docType;
       if (!label(kind)) fail('第 ' + line + ' 行缺少文档类型');
       types = Object.hasOwn(relevant, kind) ? relevant[kind] : null;
+      if (kind === 'PCB' && includeOutline) types = new Set([...types, 'BOARD', 'POLY']);
       doc = { head: data, records: new Map() };
       if (!types) continue;
       if (kind === 'PCB' && docs.PCB.size) fail('文件包含多个 PCB 文档，请单独选择一张板');
@@ -174,6 +175,13 @@ function geometry(pad, component) {
   }
   if (![x, y].every(Number.isFinite)) return unknown;
   return { x: x * 0.0254, y: y * 0.0254, side };
+}
+
+// For the dimension sheet, reuse the very same placement and unit transform.
+export function boardGeometry(pcbText) {
+  const docs = documents(input(pcbText, 'PCB'), true);
+  return {placed: placements(docs), standalone: records(docs.pcb, 'PAD'), geometry,
+    outline: records(docs.pcb, 'POLY'), board: records(docs.pcb, 'BOARD')};
 }
 
 export function readBoard(pcbText, { projectText, pcbName } = {}) {

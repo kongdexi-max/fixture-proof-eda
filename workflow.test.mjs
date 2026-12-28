@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {openSource, pickRows, parseMap, pinCSV, exampleFile, design,exportPlan,verifyExport,analyze,dirName} from './workflow.mjs'
-import {makeScan} from './scan.mjs'
+import {makeScan,parseCSV,writeCSV} from './scan.mjs'
 import {remapPairs} from './mirror.mjs'
 import {assessFormat} from './native.mjs'
 
@@ -64,6 +64,8 @@ test('损坏的文件、错网、改判报告或换过的轮次必须重新核�
     ['plan.json',files.get('plan.json').replace('"detected": 1','"detected": 0'),/覆盖/],
     ['plan.json',files.get('plan.json').replace('"version":','"versionX":'),/binding/],
     ['expected.csv','虚假预期',/预期/],
+    ['README.txt','换了一份读取说明',/README/],
+    ['scan.csv','表头已损坏',/scan/],
     [pcbFile,files.get(pcbFile)+'\n',/版本/]
   ]){
     const modified=new Map(files)
@@ -96,4 +98,25 @@ test('原两轮的整排互换复算出两个相容针序，不能把单对模�
       assert.deepEqual(drop.any.examples,[{mapping:mirror,missing:6}])
     }
   }
+})
+
+test('回读核对模板与方案的绑定，保留已填写的记录，扫描和静态回读分开',async()=>{
+  const copy=new Map(files)
+  assert.equal((await verifyExport(source,copy)).template,'blank')
+  copy.set('scan.csv',makeScan(plan,{simulated:plan.rounds}))
+  assert.equal((await verifyExport(source,copy)).template,'complete')
+  copy.delete('scan.csv')
+  await assert.rejects(verifyExport(source,copy),/缺少 scan/)
+  assert.equal((await verifyExport(source,copy,{checkExtras:false})).plan.id,plan.id)
+})
+
+test('只完成首轮时先做计划内下一轮，不另开补测板',async()=>{
+  const two=await design(source,rows,{goal:'resilient'})
+  assert.equal(two.rounds.length,2)
+  const table=parseCSV(makeScan(two,{simulated:two.rounds}))
+  for(const row of table.slice(1))if(row[1]==='2')row[6]=row[7]=''
+  const report=analyze(two,writeCSV(table))
+  assert.equal(report.scan.status,'partial')
+  assert.equal(report.next,null)
+  assert.equal(report.single.next,null)
 })

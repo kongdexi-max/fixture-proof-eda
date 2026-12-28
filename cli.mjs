@@ -74,17 +74,18 @@ async function openProject(path,pcb) {
   const pcbText=await read(pcbPath)
   return {...await openSource({projectText,pcbName:choice.file,pcbText}),path,pcbPath}
 }
-async function readFolder(source,dir){
+async function readFolder(source,dir,checkExtras){
   need(dir,'缺少 --dir')
   const files=new Map()
   for(const k of ['plan.json','pinmap.csv','expected.csv'])files.set(k,await read(join(dir,k),3e6))
+  if(checkExtras)for(const k of ['scan.csv','README.txt'])files.set(k,await read(join(dir,k),12e6))
   const {id,rounds}=JSON.parse(files.get('plan.json'))
   need(typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)&&Array.isArray(rounds)&&rounds.length<=8,'方案格式不符')
   for(const [i] of rounds.entries()){
     const name=dirName(i,id)
     for(const k of [name+'/'+name+'.eprj3',name+'/pcb/'+name+'.epcb2'])files.set(k,await read(join(dir,k),2e6))
   }
-  return {...await verifyExport(source,files),files}
+  return {...await verifyExport(source,files,{checkExtras}),files}
 }
 function describe(plan){
   const {audit,rounds,points,fixed,face,id,edit}=plan
@@ -157,7 +158,7 @@ async function run() {
     return print({...describe(plan),readback:verified.reports})
   }
   need(['verify','live','scan'].includes(cmd),'没有这个命令，请运行 node cli.mjs --help')
-  const {plan,reports,files}=await readFolder(source,v.dir)
+  const {plan,reports,files,template}=await readFolder(source,v.dir,cmd==='verify')
   if(cmd==='scan'){
     const result=analyze(plan,await read(v.read,12e6))
     print({planId:plan.id,...result})
@@ -180,6 +181,6 @@ async function run() {
       if(!report.native.ok)process.exitCode=2
     }
   }
-  print({ok:!process.exitCode,planId:plan.id,readback:reports})
+  print({ok:!process.exitCode,planId:plan.id,readback:reports,scanTable:template})
 }
 run().catch(e=>{console.error(JSON.stringify({ok:false,error:e.message},null,2));process.exitCode=1})

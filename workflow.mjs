@@ -151,7 +151,9 @@ export function analyze(plan,text){
   const single=diagnoseCards(plan.points,rounds,scan.readings,opt)
   const healthy=resolveWiring(plan.points,rounds,scan.readings,{...opt,allowLoss:false})
   const any=resolveWiring(plan.points,rounds,scan.readings,{...opt,allowLoss:true})
-  const next=any.status==='ambiguous'?suggestBridge(plan.points,rounds,scan.readings,{...opt,allowLoss:true}):null
+  // An ordinary later round may already contain the recommended pair.
+  if(scan.status==='partial')single.next=null
+  const next=scan.status==='complete'&&any.status==='ambiguous'?suggestBridge(plan.points,rounds,scan.readings,{...opt,allowLoss:true}):null
   return {scan,single,healthy,any,next}
 }
 
@@ -181,7 +183,11 @@ export async function exportPlan(source,rows,plan) {
     total:audit.total,detected:audit.detected,localized:audit.localized,
     missed:audit.missed,permutations:audit.permutations,witness:audit.witness,loss:audit.loss}
   files.set('plan.json',JSON.stringify(summary,null,2)+'\n')
-  files.set('README.txt',[
+  files.set('README.txt',readme(rebuilt))
+  return files
+}
+function readme({id,binding,face}){
+  return [
     '先验夹具 · 无源自检板方案', '方案编号 '+id,'','原板 '+binding.name+'   '+faceLabels[face],
     face==='top'?'顶面坐标按工程数据原点，X 向右、Y 向上。':'背面按所选点最左和最右 X 坐标的中线作左右翻转，Y 保持，详见 plan.json。',
     '定位坐标仅对应选中触点，不含原板机械基准。自检板为独立板，外形不等同于待测板。',
@@ -191,13 +197,12 @@ export async function exportPlan(source,rows,plan) {
     '只有自检板的每条连线都已独立核准，才适合据此排查夹具。未验证制造、机械适配或实物性能。',
     '50 mil 顶层无孔圆焊盘，12 mil 直线，10 mil 铜边间距。交给制板前请用嘉立创 EDA 单独复核 DRC。',
     '记录含设计位号、网络名、坐标和仪表通道，请仅向获准人员分享。'
-  ].join('\r\n'))
-  return files
+  ].join('\r\n')
 }
 
 // Reconstruct against the original input and pin map. Do not trust counters,
 // user-editable answers or directories embedded in a saved report.
-export async function verifyExport(source,files) {
+export async function verifyExport(source,files,{checkExtras=true}={}) {
   const get=key=>{const s=files.get(key);requireThat(typeof s==='string','缺少 '+key);return s}
   const meta=JSON.parse(get('plan.json'))
   const {face,goal}=meta
@@ -222,5 +227,12 @@ export async function verifyExport(source,files) {
       name+' 文件版本改变，需再次独立复核')
     reports.push({name,padCount:result.padCount,lineCount:result.lineCount})
   }
-  return {plan,reports}
+  if(!checkExtras)return {plan,reports}
+  requireThat(get('README.txt')===readme(plan),'README.txt 与本轮导出说明不符，请保留原版并另存备注')
+  const text=get('scan.csv')
+  const scan=readScan(plan,text)
+  requireThat(['incomplete','partial','complete'].includes(scan.status),
+    'scan.csv 与本轮不符或有冲突。'+scan.issues.join('，'))
+  const template=text===makeScan(plan)?'blank':scan.status
+  return {plan,reports,template}
 }
