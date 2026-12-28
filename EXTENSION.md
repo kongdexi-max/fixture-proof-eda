@@ -1,6 +1,6 @@
 # 夹具核对 · 焊盘清单
 
-独立开发的 MIT 实验扩展。面向嘉立创 EDA 专业版 4.1.140，使用官方扩展接口。**尚未在桌面端导入或运行。** 版本范围表达适配目标，宿主能否加载、保存和正确映射图元需要实机复核。
+独立开发的 MIT 实验扩展。面向嘉立创 EDA 专业版 4.1.140，使用官方扩展接口。已通过专业版 CLI 实际运行同一份选区读取逻辑，回读四针和四十针自绘工程。**扩展包的安装、菜单和另存对话框还未在客户端验证。** 想直接使用请先看[不装扩展的本机联动](EDITOR.md)。
 
 ## 使用
 
@@ -19,6 +19,6 @@
 
 ## 离线构建与测试
 
-在源文件目录用 Python 3.9 以上版本运行 `python -B build-extension.py`。扩展输出到 dist 目录。脚本只将清单、入口、原创图标和 MIT 许可证打包，并检查归档。用 Node.js 22 以上版本运行 `node --test selection.test.mjs`。测试使用模拟接口，文件与桌面实测结果须分开记录。
+在源文件目录用 Python 3.9 以上版本运行 `python -B build-extension.py`。扩展输出到 dist 目录。脚本只将清单、入口、原创图标和 MIT 许可证打包，并检查归档。用 Node.js 22 以上版本运行 `node --test selection.test.mjs`。菜单和异常处理用模拟接口测试，另外用两份桌面选区记录复核文件匹配。
 
 官方 SDK 的标准步骤见[构建说明](https://prodocs.lceda.cn/cn/api/guide/how-to-start.html)。本包按[扩展配置](https://prodocs.lceda.cn/cn/api/guide/extension-json.html)、[浏览器入口约定](https://github.com/easyeda/easyeda-api-sdk/blob/master/config/esbuild.common.ts)和 [ZIP 打包约定](https://github.com/easyeda/easyeda-api-sdk/blob/master/build/utils.ts)自行实现，无需导入 SDK 源码。开发时仅以 [@jlceda/pro-api-types 0.4.34](https://www.npmjs.com/package/@jlceda/pro-api-types/v/0.4.34) 做静态类型检查。该声明包与官方 SDK 使用 Apache-2.0，均未打进本扩展。产品商标归对应权利人所有。

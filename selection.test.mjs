@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
-// Node-only test. All EDA calls are simulated, even when a real card is used.
+// No editor needed. UI calls are simulated. Two recorded selections are checked separately.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {checkSelection} from './selection.mjs'
+import {exampleFile,openSource} from './workflow.mjs'
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
 const menu = JSON.parse(read('extension.json')).headerMenus.pcb[0].menuItems[0]
@@ -117,3 +118,24 @@ test('选区混杂、焊盘身份异常或切换板子时不保存',async()=>{
     eda=>{let n=0; eda.dmt_Pcb.getCurrentPcbInfo=async()=>({uuid:String(n++)})}
   ]) await assert.rejects(mockExport(board,alter),/导出中止/)
 })
+
+
+for(const [which,n,probe,line,x,y] of [['four',4,3,46,7.62,-15.875],['forty',40,5,92,10.16,0]]){
+  test('专业版选区回放 · '+n+' 个焊盘与对应自绘原板逐个相符',async()=>{
+    const file=exampleFile(which), {board}=await openSource(file)
+    const text=read('selection-'+which+'.json')
+    const pads=checkSelection(board,text)
+    assert.equal(pads.length,n)
+    assert.deepEqual(pads.map(p=>p.ref),Array.from({length:n},(_,i)=>'TP'+(i+1)))
+    const item=pads[probe-1]
+    assert.deepEqual([item.pin,item.line,+item.x.toFixed(6),+item.y.toFixed(6)],['1',line,x,y])
+    const parts=file.pcbText.split('\n')
+    assert.match(parts[line-1],/"type":"PAD_NET"/)
+    const local=JSON.parse(item.key)[2]
+    assert.ok(parts[line-1].includes(local))
+    assert.match(parts[14],/"type":"PAD"/)
+    assert.ok(parts[14].includes(local))
+    const other=await openSource(exampleFile(which==='four'?'forty':'four'))
+    assert.throws(()=>checkSelection(other.board,text))
+  })
+}

@@ -1,0 +1,407 @@
+{
+  "schema": "pcb-selection/v1",
+  "pcbUuid": "cccc000000400003",
+  "unit": "mil",
+  "pads": [
+    {
+      "ref": "TP1",
+      "pad": "1",
+      "x": 0,
+      "y": 0,
+      "net": "OPEN_1",
+      "layer": 1,
+      "componentId": "cccc000000400008",
+      "padId": "cccc000000400008cccc000000400005"
+    },
+    {
+      "ref": "TP2",
+      "pad": "1",
+      "x": 100,
+      "y": 0,
+      "net": "OPEN_2",
+      "layer": 1,
+      "componentId": "cccc00000040000c",
+      "padId": "cccc00000040000ccccc000000400005"
+    },
+    {
+      "ref": "TP3",
+      "pad": "1",
+      "x": 200,
+      "y": 0,
+      "net": "OPEN_3",
+      "layer": 1,
+      "componentId": "cccc000000400010",
+      "padId": "cccc000000400010cccc000000400005"
+    },
+    {
+      "ref": "TP4",
+      "pad": "1",
+      "x": 300,
+      "y": 0,
+      "net": "OPEN_4",
+      "layer": 1,
+      "componentId": "cccc000000400014",
+      "padId": "cccc000000400014cccc000000400005"
+    },
+    {
+      "ref": "TP5",
+      "pad": "1",
+      "x": 400,
+      "y": 0,
+      "net": "OPEN_5",
+      "layer": 1,
+      "componentId": "cccc000000400018",
+      "padId": "cccc000000400018cccc000000400005"
+    },
+    {
+      "ref": "TP6",
+      "pad": "1",
+      "x": 500,
+      "y": 0,
+      "net": "OPEN_6",
+      "layer": 1,
+      "componentId": "cccc00000040001c",
+      "padId": "cccc00000040001ccccc000000400005"
+    },
+    {
+      "ref": "TP7",
+      "pad": "1",
+      "x": 600,
+      "y": 0,
+      "net": "OPEN_7",
+      "layer": 1,
+      "componentId": "cccc000000400020",
+      "padId": "cccc000000400020cccc000000400005"
+    },
+    {
+      "ref": "TP8",
+      "pad": "1",
+      "x": 700,
+      "y": 0,
+      "net": "OPEN_8",
+      "layer": 1,
+      "componentId": "cccc000000400024",
+      "padId": "cccc000000400024cccc000000400005"
+    },
+    {
+      "ref": "TP9",
+      "pad": "1",
+      "x": 800,
+      "y": 0,
+      "net": "OPEN_9",
+      "layer": 1,
+      "componentId": "cccc000000400028",
+      "padId": "cccc000000400028cccc000000400005"
+    },
+    {
+      "ref": "TP10",
+      "pad": "1",
+      "x": 900,
+      "y": 0,
+      "net": "OPEN_10",
+      "layer": 1,
+      "componentId": "cccc00000040002c",
+      "padId": "cccc00000040002ccccc000000400005"
+    },
+    {
+      "ref": "TP11",
+      "pad": "1",
+      "x": 1000,
+      "y": 0,
+      "net": "OPEN_11",
+      "layer": 1,
+      "componentId": "cccc000000400030",
+      "padId": "cccc000000400030cccc000000400005"
+    },
+    {
+      "ref": "TP12",
+      "pad": "1",
+      "x": 1100,
+      "y": 0,
+      "net": "OPEN_12",
+      "layer": 1,
+      "componentId": "cccc000000400034",
+      "padId": "cccc000000400034cccc000000400005"
+    },
+    {
+      "ref": "TP13",
+      "pad": "1",
+      "x": 1200,
+      "y": 0,
+      "net": "OPEN_13",
+      "layer": 1,
+      "componentId": "cccc000000400038",
+      "padId": "cccc000000400038cccc000000400005"
+    },
+    {
+      "ref": "TP14",
+      "pad": "1",
+      "x": 1300,
+      "y": 0,
+      "net": "OPEN_14",
+      "layer": 1,
+      "componentId": "cccc00000040003c",
+      "padId": "cccc00000040003ccccc000000400005"
+    },
+    {
+      "ref": "TP15",
+      "pad": "1",
+      "x": 1400,
+      "y": 0,
+      "net": "OPEN_15",
+      "layer": 1,
+      "componentId": "cccc000000400040",
+      "padId": "cccc000000400040cccc000000400005"
+    },
+    {
+      "ref": "TP16",
+      "pad": "1",
+      "x": 1500,
+      "y": 0,
+      "net": "OPEN_16",
+      "layer": 1,
+      "componentId": "cccc000000400044",
+      "padId": "cccc000000400044cccc000000400005"
+    },
+    {
+      "ref": "TP17",
+      "pad": "1",
+      "x": 1600,
+      "y": 0,
+      "net": "OPEN_17",
+      "layer": 1,
+      "componentId": "cccc000000400048",
+      "padId": "cccc000000400048cccc000000400005"
+    },
+    {
+      "ref": "TP18",
+      "pad": "1",
+      "x": 1700,
+      "y": 0,
+      "net": "OPEN_18",
+      "layer": 1,
+      "componentId": "cccc00000040004c",
+      "padId": "cccc00000040004ccccc000000400005"
+    },
+    {
+      "ref": "TP19",
+      "pad": "1",
+      "x": 1800,
+      "y": 0,
+      "net": "OPEN_19",
+      "layer": 1,
+      "componentId": "cccc000000400050",
+      "padId": "cccc000000400050cccc000000400005"
+    },
+    {
+      "ref": "TP20",
+      "pad": "1",
+      "x": 1900,
+      "y": 0,
+      "net": "OPEN_20",
+      "layer": 1,
+      "componentId": "cccc000000400054",
+      "padId": "cccc000000400054cccc000000400005"
+    },
+    {
+      "ref": "TP21",
+      "pad": "1",
+      "x": 1900,
+      "y": -600,
+      "net": "OPEN_21",
+      "layer": 1,
+      "componentId": "cccc000000400058",
+      "padId": "cccc000000400058cccc000000400005"
+    },
+    {
+      "ref": "TP22",
+      "pad": "1",
+      "x": 1800,
+      "y": -600,
+      "net": "OPEN_22",
+      "layer": 1,
+      "componentId": "cccc00000040005c",
+      "padId": "cccc00000040005ccccc000000400005"
+    },
+    {
+      "ref": "TP23",
+      "pad": "1",
+      "x": 1700,
+      "y": -600,
+      "net": "OPEN_23",
+      "layer": 1,
+      "componentId": "cccc000000400060",
+      "padId": "cccc000000400060cccc000000400005"
+    },
+    {
+      "ref": "TP24",
+      "pad": "1",
+      "x": 1600,
+      "y": -600,
+      "net": "OPEN_24",
+      "layer": 1,
+      "componentId": "cccc000000400064",
+      "padId": "cccc000000400064cccc000000400005"
+    },
+    {
+      "ref": "TP25",
+      "pad": "1",
+      "x": 1500,
+      "y": -600,
+      "net": "OPEN_25",
+      "layer": 1,
+      "componentId": "cccc000000400068",
+      "padId": "cccc000000400068cccc000000400005"
+    },
+    {
+      "ref": "TP26",
+      "pad": "1",
+      "x": 1400,
+      "y": -600,
+      "net": "OPEN_26",
+      "layer": 1,
+      "componentId": "cccc00000040006c",
+      "padId": "cccc00000040006ccccc000000400005"
+    },
+    {
+      "ref": "TP27",
+      "pad": "1",
+      "x": 1300,
+      "y": -600,
+      "net": "OPEN_27",
+      "layer": 1,
+      "componentId": "cccc000000400070",
+      "padId": "cccc000000400070cccc000000400005"
+    },
+    {
+      "ref": "TP28",
+      "pad": "1",
+      "x": 1200,
+      "y": -600,
+      "net": "OPEN_28",
+      "layer": 1,
+      "componentId": "cccc000000400074",
+      "padId": "cccc000000400074cccc000000400005"
+    },
+    {
+      "ref": "TP29",
+      "pad": "1",
+      "x": 1100,
+      "y": -600,
+      "net": "OPEN_29",
+      "layer": 1,
+      "componentId": "cccc000000400078",
+      "padId": "cccc000000400078cccc000000400005"
+    },
+    {
+      "ref": "TP30",
+      "pad": "1",
+      "x": 1000,
+      "y": -600,
+      "net": "OPEN_30",
+      "layer": 1,
+      "componentId": "cccc00000040007c",
+      "padId": "cccc00000040007ccccc000000400005"
+    },
+    {
+      "ref": "TP31",
+      "pad": "1",
+      "x": 900,
+      "y": -600,
+      "net": "OPEN_31",
+      "layer": 1,
+      "componentId": "cccc000000400080",
+      "padId": "cccc000000400080cccc000000400005"
+    },
+    {
+      "ref": "TP32",
+      "pad": "1",
+      "x": 800,
+      "y": -600,
+      "net": "OPEN_32",
+      "layer": 1,
+      "componentId": "cccc000000400084",
+      "padId": "cccc000000400084cccc000000400005"
+    },
+    {
+      "ref": "TP33",
+      "pad": "1",
+      "x": 700,
+      "y": -600,
+      "net": "OPEN_33",
+      "layer": 1,
+      "componentId": "cccc000000400088",
+      "padId": "cccc000000400088cccc000000400005"
+    },
+    {
+      "ref": "TP34",
+      "pad": "1",
+      "x": 600,
+      "y": -600,
+      "net": "OPEN_34",
+      "layer": 1,
+      "componentId": "cccc00000040008c",
+      "padId": "cccc00000040008ccccc000000400005"
+    },
+    {
+      "ref": "TP35",
+      "pad": "1",
+      "x": 500,
+      "y": -600,
+      "net": "OPEN_35",
+      "layer": 1,
+      "componentId": "cccc000000400090",
+      "padId": "cccc000000400090cccc000000400005"
+    },
+    {
+      "ref": "TP36",
+      "pad": "1",
+      "x": 400,
+      "y": -600,
+      "net": "OPEN_36",
+      "layer": 1,
+      "componentId": "cccc000000400094",
+      "padId": "cccc000000400094cccc000000400005"
+    },
+    {
+      "ref": "TP37",
+      "pad": "1",
+      "x": 300,
+      "y": -600,
+      "net": "OPEN_37",
+      "layer": 1,
+      "componentId": "cccc000000400098",
+      "padId": "cccc000000400098cccc000000400005"
+    },
+    {
+      "ref": "TP38",
+      "pad": "1",
+      "x": 200,
+      "y": -600,
+      "net": "OPEN_38",
+      "layer": 1,
+      "componentId": "cccc00000040009c",
+      "padId": "cccc00000040009ccccc000000400005"
+    },
+    {
+      "ref": "TP39",
+      "pad": "1",
+      "x": 100,
+      "y": -600,
+      "net": "OPEN_39",
+      "layer": 1,
+      "componentId": "cccc0000004000a0",
+      "padId": "cccc0000004000a0cccc000000400005"
+    },
+    {
+      "ref": "TP40",
+      "pad": "1",
+      "x": 0,
+      "y": -600,
+      "net": "OPEN_40",
+      "layer": 1,
+      "componentId": "cccc0000004000a4",
+      "padId": "cccc0000004000a4cccc000000400005"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "pcb-selection/v1",
+  "pcbUuid": "cccc000000040003",
+  "unit": "mil",
+  "pads": [
+    {
+      "ref": "TP1",
+      "pad": "1",
+      "x": 300,
+      "y": -275,
+      "net": "PAIR_1_3",
+      "layer": 1,
+      "componentId": "cccc000000040008",
+      "padId": "cccc000000040008cccc000000040005"
+    },
+    {
+      "ref": "TP2",
+      "pad": "1",
+      "x": 900,
+      "y": -275,
+      "net": "PAIR_2_4",
+      "layer": 1,
+      "componentId": "cccc00000004000c",
+      "padId": "cccc00000004000ccccc000000040005"
+    },
+    {
+      "ref": "TP3",
+      "pad": "1",
+      "x": 300,
+      "y": -625,
+      "net": "PAIR_1_3",
+      "layer": 1,
+      "componentId": "cccc000000040010",
+      "padId": "cccc000000040010cccc000000040005"
+    },
+    {
+      "ref": "TP4",
+      "pad": "1",
+      "x": 900,
+      "y": -625,
+      "net": "PAIR_2_4",
+      "layer": 1,
+      "componentId": "cccc000000040014",
+      "padId": "cccc000000040014cccc000000040005"
+    }
+  ]
+}

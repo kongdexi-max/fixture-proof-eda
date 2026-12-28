@@ -1,6 +1,42 @@
 # 桌面 PCB 定位与自检板回读
 
-先手动打开本地工程和对应的 PCB 编辑页，点击画布使它获得焦点。执行期间保持该页不动。工具不会启动工程、打开或切换标签页、保存设计、修改图元或关闭会话。只有明确传入 `select: true` 才会移动视野、清除原选区并建立新选区。
+有三条入口。先选好要做的事情。
+
+| 目的 | 从哪里开始 | 客户端会发生什么 |
+| --- | --- | --- |
+| 从正在画的 PCB 选点，点三维探针回查 | 双击 `start-local.cmd` | 只读一份本地工程。点定位后会平移视野、替换选区、取回画布 |
+| 只带走已选器件清单 | `node cli.mjs selection` | 读取当前选区，不移动视野 |
+| 用嘉立创检查刚生成的每块自检板 | `node cli.mjs desktop` | 在新目录逐轮打开副本，读取图元并运行 DRC，正常关闭自己打开的副本 |
+
+## 从第三根针回到焊盘
+
+1. Windows 上安装嘉立创 EDA 专业版，使用 Node.js 22.14 或更高版本。在仓库根目录运行 `npm.cmd ci` 和 `npm.cmd run build`。更新源码后重新构建一次。这条路径无需安装扩展。
+2. 想用自带样板练习就先运行 `node cli.mjs sample four --out out/four`，再用专业版打开 `out/four/source/Contact4.eprj3`。也可以打开你自己的本地文件夹工程。多板项目请用下方的 `--pcb` 选定一张板。
+3. 保存本地工程，切到 PCB，框选完整的测试点器件。样板选 TP1 到 TP4。操作期间留在这张 PCB，不要改图。双击 `start-local.cmd`，或运行 `node link.mjs --current` 并在自己的浏览器里打开终端给出的临时链接。
+4. 点 **读取嘉立创选区**。器件选中顺序没有针序含义。核对接触面、通道和针序，按需要重排。只有已独立核准的线才能勾为固定针。四针例子以 1、2 号已核准为前提。
+5. 点 **设计自检板**，点模型上的 3 号针，再点 **在嘉立创定位**。工作台对照同版文件，把视野移到原板 `TP3.1`，选中所属器件，再读一次位号、针脚、位置与选中状态，显示编辑器返回的实际画布。多脚器件的高亮可能覆盖整个器件。重读前记得重新框选。原工程不会被工具保存。
+6. 用完在终端按 Ctrl+C。服务只监听本机回环地址，空闲 30 分钟后关闭。临时链接有访问权限，勿转发或截图。刷新页面后请从原临时链接重新进入。工程文本、选区和画布会进入本机浏览器。公网演示页、普通 `npm start` 和离线 HTML 都没有这个权限。
+
+仅有一份可见本地工程时可以自动选择。多个会话时先用 `node cli.mjs doctor` 看会话号和路径，指定文件。将下面的路径、PCB 名和示例会话号换成实际值。
+
+```powershell
+node link.mjs "out/four/source/Contact4.eprj3" --pcb Contact4.epcb2 --session 123
+node cli.mjs selection "out/four/source/Contact4.eprj3" --session 123 --out selection.json
+```
+
+第二条命令单独使用，输出路径需未被占用。可在工作台打开对应原工程，再点「读入 EDA 选区」导入。读取需要整件选中，最多 64 个可用焊盘。若工程文件变动、切换到另一张 PCB、选区或文档核对失败，请查看当前工程并重新读取。发生超时先核对画布和会话，再重启联动，避免重复操作。
+
+## 在工程副本中逐轮检查
+
+以下命令假定已生成上面的四针样板，输出目录都是新目录。运行前请先开启专业版，确保终端与编辑器在同一 Windows 用户和权限环境中。
+
+```powershell
+node cli.mjs desktop out/four/source/Contact4.eprj3 --dir out/four/cards --out out/accepted-four --image
+node cli.mjs sample forty --out out/forty --goal resilient
+node cli.mjs desktop out/forty/source/Header40.eprj3 --dir out/forty/cards --out out/accepted-forty --image
+```
+
+先核对方案、针表、预期通断和生成文件，再逐一创建验收副本。每轮检查文件格式、读取图元及网络、对照计划、运行客户端 DRC。查看 `desktop.json` 的总结果和每轮同名 JSON，`--image` 同时导出 PNG。超时或打开结果不明时请检查客户端，不能把缺少回执当作通过。**DRC 为零也可能漏检**，可用[同版改线对照](NATIVE.md)验证。
 
 ## 先看连接
 
@@ -12,7 +48,7 @@ node --input-type=module -e "import {inspectEditor} from './editor.mjs'; console
 
 从 `sessions` 中核对目标的 `sessionId`、`status` 和 `path`。只有状态为 `alive` 且路径与用户指定的 .eprj3 文件绝对路径一致时才继续。仅支持本地盘符，忽略路径大小写及斜杠方向。会话列表可能包含本地路径与窗口标题，共享日志前请脱敏。
 
-若 `connected` 为假，请检查编辑器是否已运行，CLI 与编辑器是否处于同一用户和权限环境。若 `sessions` 为空或路径不可核对，先确认当前打开的是本地文件夹工程。工具不会自行提权或新开窗口。超时只代表 CLI 停止等待，先查看画布，避免重复发起选择。
+若 `connected` 为假，请检查编辑器是否已运行，CLI 与编辑器是否处于同一用户和权限环境。若 `sessions` 为空或路径不可核对，先确认当前打开的是本地文件夹工程。联动命令不会自行提权或新开编辑器窗口。超时只代表 CLI 停止等待，先查看画布，避免重复发起选择。
 
 ## 在 Node 调用
 
@@ -64,6 +100,10 @@ lceda-pro doc format --class-name TPcbAttr
 
 **桌面操作的验证范围**
 
-- 2026 年 12 月 28 日，使用专业版 4.1.140.8cc86230 的 `doctor`、`session list` 和 `doc api`。当次读到 `connected: false` 和空会话。未在实际工程执行 `invoke`，封装内焊盘 ID 与文件 ID 的对应、选区和整轮回读尚待实机验证。遇到 ID 差异会停止并报告，不会放宽判据。
+- 首次连接时，普通终端访问管理员权限窗口的会话被拒绝。正常退出空窗口并以相同普通权限重开后，客户端和 CLI 恢复连接。本次版本为 Windows 专业版 4.1.140.8cc86230。这个现象不能解释所有超时。连接成功但没有工程时，仍不能读取选区。
+- 2026 年 12 月 28 日，用上述四份自绘工程副本逐轮运行 `desktop`。共读回 124 个焊盘、41 条顶层线，四轮 DRC 各为 0 条违规、0 项执行失败。原始工程与验收前的导出文件内容一致。每份单文件格式检查仍有上表中的 1 条信息。未验证生产、实物通断或任意第三方工程。
+- 另用两份自绘原板在专业版独立会话中选中完整器件，通过指定会话的本机工作台读入、生成方案、点针和定位。每次都在定位后独立再取一张画布，两次得到的 PNG 字节相同。回传图内的白色高亮来自专业版。此处使用脚本选中和点击，未安装扩展包或手工验收全部菜单。
+- [四针选区](selection-four.json)的第 3 针是 `TP3.1`，原板坐标 (7.62, −15.875) mm，[定位画面](linked-four.png)对应第 46 行。[四十针选区](selection-forty.json)的第 5 针是 `TP5.1`，(10.16, 0) mm，[定位画面](linked-forty.png)对应第 92 行。这是器件和焊盘的关联记录 `PAD_NET`。封装里的共用焊盘定义 `PAD` 在第 15 行。定位用前者。
+- 无客户端也可用 `node --test selection.test.mjs` 把这两份记录与重新生成的原工程核对。此项只复查已有记录。
 - `node --test editor.test.mjs` 在模拟 API 下运行实际传给 CLI 的脚本，覆盖未连接、错误工程、同网错脚、焦点变化、选区不符、断线、多线、空针与铜线相交等情况。另用实际生成的三点文件和前期读取器核对过模拟输入。
 - 接口依据见[命令行客户端](https://prodocs.lceda.cn/cn/api/guide/cli.html)、[器件焊盘查询](https://prodocs.easyeda.com/cn/api/reference/pro-api.pcb_primitivecomponent.getallpinsbyprimitiveid.html)和[焊盘所属器件标识](https://prodocs.lceda.cn/cn/api/reference/pro-api.ipcb_primitivecomponentpad.getstate_parentcomponentprimitiveid.html)。部分查询和选择接口处于 Beta 阶段，客户端升级后请复测。
