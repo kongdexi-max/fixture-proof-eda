@@ -871,6 +871,23 @@ document.addEventListener('keydown',e=>{
 })
 modal.addEventListener('close',()=>{pending=null;orderEpoch++;order=null})
 window.addEventListener('hashchange',route)
+
+const film=$('#film')
+if(film){
+  const player=film.querySelector('video')
+  $('#watch').addEventListener('click',()=>{
+    film.showModal()
+    if(player.ended)player.currentTime=0
+    player.play().catch(()=>{if(film.open && player.error)toast('无法播放，请试试单独打开。')})
+  })
+  film.querySelector('button').addEventListener('click',()=>film.close())
+  film.addEventListener('close',()=>player.pause())
+  film.addEventListener('click',e=>{
+    if(e.target!==film)return
+    const r=film.getBoundingClientRect()
+    if(e.clientX<r.left || e.clientY<r.top || e.clientX>r.right || e.clientY>r.bottom)film.close()
+  })
+}
 async function init(){
   if(!globalThis.crypto?.subtle)throw Error('请用新版浏览器打开 HTTPS 网站或下载的本地单文件。')
   await setup('four')

@@ -24,9 +24,24 @@ console.log('dist/index.html · '+Buffer.byteLength(content)+' bytes')
 const bundle=outputFiles[0].contents
 const asset='eda-'+createHash('sha256').update(bundle).digest('hex').slice(0,16)+'.js'
 const tag='<script src="'+asset+'"></script>'
-const web=content.slice(0,content.indexOf('<script>'))+tag+content.slice(content.lastIndexOf('</script>')+9)
+let web=content.slice(0,content.indexOf('<script>'))+tag+content.slice(content.lastIndexOf('</script>')+9)
 if(!web.includes(tag)||web.includes('<script>'))throw Error('静态入口脚本不符')
 await mkdir(new URL('dist/site/',import.meta.url),{recursive:true})
+// The movie is opt-in for the hosted version only. Offline builds never
+// fetch a remote asset. No recording or voice model is bundled with the source.
+if(process.argv.includes('--film')){
+  const path=process.argv[process.argv.indexOf('--film')+1]
+  if(!/\.mp4$/i.test(path||''))throw Error('--film 需要演示片 MP4 路径')
+  const movie=await readFile(path)
+  if(movie.toString('ascii',4,8)!=='ftyp')throw Error('演示片容器不符')
+  const file='eda-'+createHash('sha256').update(movie).digest('hex').slice(0,16)+'.mp4'
+  await writeFile(new URL('dist/site/'+file,import.meta.url),movie)
+  web=web.replace('<!--film-button-->',
+    '<button id="watch" type="button" aria-label="播放演示片" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M10 7.5 17 12 10 16.5Z" fill="white"/></svg><span>看演示</span></button>')
+    .replace('<!--screening-->',
+    '<dialog id="film" aria-labelledby="filmTitle"><div><strong id="filmTitle">谁来检查测试机？</strong><a href="'+file+'" target="_blank" rel="noopener">单独打开 ↗</a><button type="button" aria-label="关闭视频">×</button></div><video controls playsinline preload="none" aria-label="先验夹具接线模拟，含中文字幕" src="'+file+'"></video></dialog>')
+  console.log('dist/site/'+file)
+}
 await writeFile(new URL('dist/site/'+asset,import.meta.url),bundle)
 await writeFile(new URL('dist/site/eda.html',import.meta.url),web)
 console.log('dist/site/eda.html + '+asset)
