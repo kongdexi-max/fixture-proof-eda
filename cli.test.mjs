@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {openSource,pickRows,pinCSV,exampleFile,design} from './workflow.mjs'
-import {acceptStep,stepFiles,startSeries,simulateTable,recordFiles} from './followup.mjs'
+import {acceptStep,stepFiles,startSeries,simulateTable,recordFiles,compareSweep} from './followup.mjs'
 import {mkdir,mkdtemp, readFile, rm, writeFile, symlink, lstat} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {dirname,join} from 'node:path'
@@ -27,7 +27,10 @@ test('从空目录执行 sample → plan → verify → scan，检查磁盘文�
   assert.equal(sample.readback.length,1)
   const input=join(demo,sample.input), cards=join(demo,'cards')
   const original=await readFile(input)
-  const plan=cli(['plan',input,'--map',join(cards,'pinmap.csv'),'--out',next])
+  const args=['plan',input,'--map',join(cards,'pinmap.csv'),'--out',next]
+  assert.match(cli(args,1).error,/--confirm-fixed 1=CH01,2=CH02/)
+  assert.match(cli([...args,'--confirm-fixed','1=CH04,2=CH02'],1).error,/CH01/)
+  const plan=cli([...args,'--confirm-fixed','1=CH01,2=CH02'])
   assert.equal(plan.id,sample.id)
   const verify=['verify',input,'--dir',next]
   const receipt=cli(verify)
@@ -39,6 +42,9 @@ test('从空目录执行 sample → plan → verify → scan，检查磁盘文�
   assert.equal(scan.any.status,'ambiguous')
   assert.equal(scan.any.count,'3')
   assert.equal(scan.planId,plan.id)
+  assert.equal(scan.review.assumed,'3')
+  assert.deepEqual(cli(['scan',input,'--dir',next,'--read',join(cards,'simulated.csv'),
+    '--repeat',join(cards,'simulated.csv')],2).repeat.status,'same-readings')
   assert.equal(scan.scan.source,sample.example.source)
   await writeFile(join(next,'README.txt'),'这是另一张板')
   assert.match(cli(verify,1).error,/README\.txt/)
@@ -66,6 +72,18 @@ test('scan --record 从原方案重算两次补测，报告和链条不一致时
   const result=cli(args)
   assert.deepEqual(result.history.map(s=>s.after),['2','1'])
   assert.equal(result.any.examples[0].missing,2)
+  assert.deepEqual(result.review.interruption.losses,[null,4,1])
+  const changed=simulateTable(plan,{...fault,bad:1})
+  for(const [path,data] of recordFiles(compareSweep(series,changed),map)){
+    await writeFile(join(record,path),data)
+  }
+  const rejected=cli(args,2)
+  assert.equal(rejected.repeat.status,'repeat-conflict')
+  assert.equal(rejected.any,undefined)
+  assert.equal(rejected.next,undefined)
+  assert.equal(rejected.review,undefined)
+  assert.match(cli([...args,'--repeat',join(record,'readings.csv')],1).error,/不一致/)
+  assert.match(cli(['inspect',join(demo,info.input),'--repeat','file'],1).error,/--repeat/)
   assert.match(cli([...args,'--read','x'],1).error,/二选一/)
   await writeFile(join(record,'step-2','scan.csv'),files.get('step-1/scan.csv'))
   assert.match(cli(args,1).error,/编号已变/)

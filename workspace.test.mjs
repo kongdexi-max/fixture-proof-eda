@@ -1,7 +1,23 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {contactSet,switchFace,findContacts,visiblePads,byPin,emptyDesign} from './workspace.mjs'
+import {contactSet,switchFace,findContacts,visiblePads,byPin,emptyDesign,lossLabel,channelChanges} from './workspace.mjs'
+
+test('失联结论包括无失联、多个候选和矛盾，示例不参与判定',()=>{
+  assert.equal(lossLabel([]),'没有相容的接法')
+  assert.equal(lossLabel([null]),'未见失联')
+  assert.equal(lossLabel([3]),'3 号针失联')
+  assert.equal(lossLabel([1,3]),'1 号或 3 号针失联')
+  assert.equal(lossLabel([null,2,4]),'可能没有失联，也可能是 2 号或 4 号针失联')
+  assert.equal(lossLabel([null,4]),'可能没有失联，也可能是 4 号针失联')
+  assert.equal(lossLabel([1,3,4,5]),'1、3、4、5 号针中有一针失联')
+})
+
+test('漏检反例和读数回放使用针表中的真实仪表通道',()=>{
+  const points=['40','83','11','105'].map(channel=>({channel}))
+  assert.equal(channelChanges(points,[2,1,3,4]),'针 1 → 通道 83，针 2 → 通道 40')
+  assert.equal(channelChanges(points,[1,2,3,4]),'针序与标称相同。')
+})
 
 function fixture(){
   const pads=[]
@@ -56,6 +72,18 @@ test('缺失、重复、同名多坐标和错误板面都不能静默批量加�
   assert.equal(r.issues.length,4)
   assert.equal(r.reverse,1)
   assert.equal(r.matches.length,3)
+})
+test('只写位号的清单给出工程内可核对的脚号，不代替用户选择',()=>{
+  const p={...fixture(),onlyPool:false,search:'U1, H2, XYZ'}
+  const r=findContacts(p)
+  assert.deepEqual(r.matches,[])
+  assert.equal(r.issues.length,3)
+  assert.match(r.issues[0],/脚号.*U1\.1/)
+  assert.match(r.issues[1],/脚号.*H2\.1/)
+  assert.match(r.issues[2],/未找到/)
+  p.search='H2.1, C101, C101.1'
+  assert.equal(findContacts(p).matches.length,1)
+  assert.match(findContacts(p).issues[0],/另一面/)
 })
 test('切换接触面可返回上一张针表，通孔首次带入不继承核准、读数和定位',()=>{
   const p=fixture(),pads=p.source.board.pads

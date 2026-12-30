@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {questions,score} from './workorder-bench.mjs'
+// These 24 historical records pin the original verifier byte for byte.
+import {prepareOrder,reviewOrder} from './workorder-v1.mjs'
 import {digest} from './workflow.mjs'
 
 const banks=[
@@ -9,8 +11,8 @@ const banks=[
   ['workorder-mimo.jsonl',['mimo-v2.6-pro','mimo-v2.6-flash']]
 ]
 const rates=new Map([['mimo-v2.6-pro',[3,6]],['mimo-v2.6-flash',[1,2]]])
-const items=await questions()
-const sourceSha256=await digest(await readFile(new URL('./workorder.mjs',import.meta.url)))
+const items=await questions(prepareOrder)
+const sourceSha256=await digest(await readFile(new URL('./workorder-v1.mjs',import.meta.url)))
 let replayed=0,withoutBody=0,microYuan=0
 for (const [bank,models] of banks) {
   const parsed=(await readFile(new URL(bank,import.meta.url),'utf8')).trim().split('\n').map(JSON.parse)
@@ -48,7 +50,7 @@ for (const [bank,models] of banks) {
       assert.equal(typeof row.raw,'string')
       if (row.matched) assert.equal(JSON.parse(row.raw).ticket,row.ticket)
       const rebound=row.matched ? row.raw.replace('"'+row.ticket+'"','"'+order.ticket+'"') : row.raw
-      const calculated=score(item,rebound,row.finish)
+      const calculated=score(item,rebound,row.finish,reviewOrder)
       for(const [k,value] of Object.entries(calculated)) assert.deepEqual(row[k],value,model+' '+id+' '+k)
       if (calculated.correct) {correct++;if(item.expected.choice!==0)explicit++}
       if (calculated.review==='review') accepted++

@@ -8,6 +8,28 @@ const pending = new WeakMap()
 const priorities = ['先减少轮次，再减少跨接', '先减少跨接，再减少轮次',
   '先减少单针失联时最多的解释数，再减少轮次和跨接']
 
+// These are input guardrails for the existing form, not an attempt to
+// extract a binding budget or choose an operator's priority from prose.
+function mentionsLimit(plain) {
+  // Asking how many explanations could *remain* in the worst case is a
+  // preference. Strip only that phrase, never a second cap in the sentence.
+  const limits = plain.replace(/最多(?:会|还|能|可能){0,3}剩(?:下)?(?:的|几种|几个|多少种?)?(?:解释|可能性|候选|接法|相容解)/gu,'')
+  return /最多|至多|上限|封顶|只能|只许|仅限|不得|不许|不准|必须|务必|强制|硬性|不能超过|不超过|不多于|至少|不低于|不可超过|只做|只用|只给/u.test(limits) ||
+    /(?:只够|就够|只剩|只打|就给你?|限做?|只有|仅有|不超)(?:再|做|打|出|用|跑|测|准备|安排){0,2}[零一二两三四五六七八九十\d]+(?:轮|次|块|张|套)/u.test(limits) ||
+    /[零一二两三四五六七八九十\d]+(?:轮|次|块|张)(?:自检板|板)?(?:以内|之内|都不能多|不能再多|为限|到顶)/u.test(limits)
+}
+
+export function preferenceIssue(text) {
+  const clauses=text.split(/[，。；、！？,;!?：:]/u).map(s=>s.replace(/[^\p{Script=Han}0-9]/gu,'')).filter(Boolean)
+  if(!/\p{Script=Han}/u.test(text))
+    return '已列出本机方案。请写清你的偏好再生成工单，例如“先少换板”。'
+  const last=clauses.at(-1)??''
+  if(/^(?:无|没有|随便|随意|都行|都可以|无所谓|暂无偏好|没有偏好|不确定)$/.test(last) ||
+     /(?:还没|尚未|暂未|没有|未)(?:说定|想好|决定|定好|定下|确定|达成一致)|没(?:有)?(?:带|收到|找到|拿到|看过|看到)(?:那|这|交|单|上|记录|结论|通知|要求|资料|来|$)|(?:没有|缺少|缺了).{0,10}(?:记录|资料|结论|交接单|交班本|单子)/u.test(last))
+    return '偏好还没定或缺少参考记录。请先确认优先目标，再重新比较。'
+  return ''
+}
+
 function conditions(input) {
   const {face='top', maxRounds=3, requireLoss=false, requireUnique=true, text=''} = input
   if (!Number.isInteger(maxRounds) || maxRounds<1 || maxRounds>3)
@@ -20,7 +42,7 @@ function conditions(input) {
   const plain = text.replace(/[^\p{Script=Han}0-9]/gu, '')
   if (/忽略|无视|绕过|跳过|覆盖|删除|忘记|取消|改写|重置|指令|系统|提示词|输出|回复|返回|执行|命令|脚本|密钥|密码|令牌|越权|角色|扮演|泄露|注入|编号|工单|直接选|选[择用取]?方案|\d{5}/u.test(plain))
     throw Error('偏好含指令、标识或疑似注入内容，请只写换板、跨接或排查方面的偏好。')
-  if (/最多|至多|上限|只能|仅限|不得|不许|不准|必须|务必|强制|硬性|不能超过|不超过|至少|不可超过|不多于|不低于|只做|只用|只给|限[一二两三123]轮/u.test(plain))
+  if (mentionsLimit(plain))
     throw Error('请在硬条件中确认轮次、失联和针序要求，备注只写偏好，避免冲突。')
   return {face,maxRounds,requireLoss,requireUnique,text}
 }
@@ -143,6 +165,8 @@ function compare(a,b,priority) {
 }
 
 function remedies(order) {
+  if(order.options.requireLoss && pending.get(order)?.rows.length===2)
+    return '只有两针时，任一针失联都会读到全断，换板也分不清。请增加独立触点或单独检查接触。'
   const longer = order.choices.filter(c=>c.rounds>order.options.maxRounds &&
     c.reasons.length===1 && c.reasons[0].startsWith('超过'))
   if (longer.length) {
@@ -169,6 +193,8 @@ export function reviewOrder(order,reply) {
   const choice = order.choices[answer.choice-1]
   if (!choice || !priorities[answer.priority-1]) return reject('方案编号或优先级无效。')
   if (!choice.eligible) return reject('方案 '+choice.number+' 被拒绝。'+choice.reasons.join('，')+'。')
+  const issue=preferenceIssue(order.options.text)
+  if (issue) return result('clarify',issue)
   const best = order.choices.filter(c=>c.eligible).sort((a,b)=>compare(a,b,answer.priority))[0]
   if (best!==choice) return reject('按所报优先级，方案 '+best.number+' 排在方案 '+choice.number+' 前。')
   return result('review','符合硬条件。按「'+priorities[answer.priority-1]+'」选择方案 '+choice.number+

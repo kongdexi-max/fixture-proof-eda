@@ -8,6 +8,18 @@ const mm=n=>n*mil
 const finite=(...xs)=>xs.every(Number.isFinite)
 const positive=n=>Number.isFinite(n)&&n>0
 
+// The renderer returns a full PCB viewport in mil. Never use mirrored
+// self-test coordinates here or project to a cropped / stretched picture.
+export function previewPoint(pad,view,width,height){
+  const {left,right,top,bottom}=view||{}
+  if(!finite(pad?.x,pad?.y,left,right,top,bottom)||right<=left||top<=bottom||
+    !positive(width)||!positive(height))return null
+  const w=right-left,h=top-bottom
+  if(!finite(w,h)||Math.abs(w/h*height-width)>1)return null
+  const x=(pad.x/mil-left)/w,y=(top-pad.y/mil)/h
+  return x>0&&x<1&&y>0&&y<1?{x,y}:null
+}
+
 // https://prodocs.lceda.cn/cn/format/primitives/pcb/arc/
 // A signed sweep runs CCW in board space. Keep the same endpoints for
 // straight and round traces; do not replace invalid arcs with chords.
@@ -87,15 +99,19 @@ export function containsPad(p,x,y){
 }
 
 export function hitPads(layer,only,x,y,range){
-  let nearest,dist=range
+  let nearest,dist=range,occupied=false
   const hits=[]
   for(const p of layer.pads.values()){
-    if(only&&!only.has(p.key))continue
-    if(containsPad(p,x,y))hits.push(p)
-    else{
+    // Full-board copper stays visible outside the editable selection.
+    // Only empty space may snap to a nearby centre.
+    if(containsPad(p,x,y)){
+      occupied=true
+      if(!only||only.has(p.key))hits.push(p)
+    }else if(!occupied){
       const d=Math.hypot(x-p.x,y-p.y)
       if(d<dist){dist=d;nearest=p}
     }
   }
-  return hits.length?hits:nearest?[nearest]:[]
+  if(occupied)return hits
+  return nearest&&(!only||only.has(nearest.key))?[nearest]:[]
 }

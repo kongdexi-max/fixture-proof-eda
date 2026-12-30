@@ -24,6 +24,31 @@ function fill(text,closed){
 const manual=()=>startSeries(plan,fill(makeScan(plan),[[1,4]]))
 const change=(files,k,v)=>new Map(files).set(k,v)
 
+test('故意接错不能推翻核准前提再拿到看似正常的结果，接触失联另算', async()=>{
+  assert.throws(()=>begin({ids:[3,2,1,4],bad:0}),/1 号针.*核准.*重新设计/)
+  assert.throws(()=>begin({ids:[4,3,2,1],bad:0}),/1、2 号针.*核准/)
+  assert.deepEqual(begin({...corrected,bad:1}).report.any.possibleMissing,[1,3])
+  assert.deepEqual(begin(fault).report.any.possibleMissing,[null,2,4])
+  const free=await design(source,pickRows(source,source.board.pads))
+  assert.doesNotThrow(()=>simulateTable(free,{ids:[4,3,2,1],bad:0}))
+})
+
+test('人工全断与正常通路的失联候选必须取全集，不能只读前两条例子', async()=>{
+  const open=startSeries(plan,fill(makeScan(plan),[])).report
+  assert.deepEqual(open.any.possibleMissing,[1,3])
+  assert.deepEqual(open.any.examples.map(e=>e.missing),[1,1])
+  assert.equal(open.any.count,'4')
+  assert.deepEqual(open.next.pair,[1,4])
+  const advanceManual=async(s,pairs)=>{
+    const f=await stepFiles(s,map)
+    return acceptStep(s,map,change(f,'scan.csv',fill(f.get('scan.csv'),pairs)))
+  }
+  const first=manual()
+  const second=await advanceManual(first,[])
+  const third=await advanceManual(second,[[1,2]])
+  assert.deepEqual([first,second,third].map(s=>s.report.any.possibleMissing),[[null,2,4],[2,4],[4]])
+})
+
 test('接反 3、4 且 2 持续失联，自动补线 2–4 和 1–2 后从 3 到 2 到 1',async()=>{
   const a=begin()
   const b=await advance(a)

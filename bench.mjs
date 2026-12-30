@@ -744,6 +744,9 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
         if(hits.length>1)return hits.map(p=>p.key)
         if(hits.length)return model.points.find(p=>p.key===hits[0].key)?.id||hits[0].key
       }
+      // The original layer already accounted for pad geometry and tolerance.
+      // Do not let a second screen-space search undo a selection boundary.
+      return null
     }
     const hit = ray.intersectObject(product).find(({object})=>object.visible && object.userData.id)
     if (hit) return hit.object.userData.id

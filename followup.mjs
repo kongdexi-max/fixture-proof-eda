@@ -1,7 +1,7 @@
 // One new independent card at a time. The solver never receives the injected
 // fault. Only accepted scans determine the next physical pair and its ID.
 import {analyze,digest,evaluateReadings} from './workflow.mjs'
-import {makeScan,readScan} from './scan.mjs'
+import {makeScan,readScan,parseCSV} from './scan.mjs'
 import {remapPairs} from './mirror.mjs'
 import {buildCard,verifyCard} from './card.mjs'
 
@@ -14,11 +14,47 @@ export function startSeries(plan,text){
   return {plan,text,report:analyze(plan,text),steps:[]}
 }
 
+// Compare without appending a new constraint to the solver. Repeating a
+// question cannot count as testing a new pair. A changed answer invalidates
+// the assumption that the original observations still describe one fixture.
+export function compareSweep(series,text){
+  const {plan,steps,report:{scan},repeats=[]}=series
+  need(!series.blocked,'前后读数不一致。请保留记录，核查后从原计划重新扫描。')
+  need(scan.status==='complete','请先读入完整的原计划读数。')
+  need(repeats.length<8,'本组已保留 8 份复扫表，请先保存记录。')
+  const stamp=parseCSV(text)[1]?.[0]
+  const index=steps.findIndex(s=>stamp==='sha256:'+s.id)
+  const step=steps[index]
+  const target=step?{id:step.id,points:plan.points,rounds:[[step.pair]]}:plan
+  const repeat=readScan(target,text)
+  need(repeat.status==='complete',repeat.status==='stale'?'方案或补测板号不符。请选本组已经测过的板。':
+    '复扫表不完整或无效。'+repeat.issues.join('。'))
+  need(repeat.source===scan.source,'读数来源不符，人工填写和软件模拟不能混用。')
+  const offset=step?plan.rounds.length+index:0
+  const changes=[]
+  const diff=(a,b)=>{const keys=new Set(b.map(x=>x.join()));return a.filter(x=>!keys.has(x.join()))}
+  for(const [i,{pairs}] of repeat.readings.entries()){
+    const previous=scan.readings[offset+i].pairs
+    if(!same(previous,pairs))changes.push({round:offset+i+1,added:diff(pairs,previous),removed:diff(previous,pairs)})
+  }
+  const item={text,afterStep:steps.length,id:target.id,rounds:target.rounds.map((_,i)=>offset+i+1),
+    unchanged:!changes.length,identicalText:text===(step?step.files.get('scan.csv'):series.text),changes}
+  return {...series,blocked:changes.length>0,repeats:[...repeats,item]}
+}
+
+export function sweepSummary({repeats=[],blocked}){
+  return {status:blocked?'repeat-conflict':'same-readings',repeats:repeats.map(({text,...row})=>row)}
+}
+
 export function simulateTable(plan,{ids,bad}){
   const n=plan.points.length
   need(Array.isArray(ids)&&ids.length===n&&new Set(ids).size===n&&
     ids.every(x=>Number.isInteger(x)&&x>=1&&x<=n)&&
     Number.isInteger(bad)&&bad>=0&&bad<=n,'模拟接法或失联针号无效')
+  // Validate the premise before creating a scan. A swapped fixed pin can
+  // otherwise produce exactly the readings of a healthy, nominal fixture.
+  const changed=(plan.fixed??[]).filter(id=>ids[id-1]!==id)
+  need(!changed.length,changed.join('、')+' 号针已核准，交换它可能让错线看起来正常。请改选其他针，或在针表取消相应核准后重新设计。')
   const simulated=plan.rounds.map(r=>remapPairs(r.filter(pair=>!pair.includes(bad)),ids))
   return makeScan(plan,{simulated})
 }
@@ -28,6 +64,7 @@ function history({plan,steps}){
 }
 
 export async function requestFor(series){
+  need(!series.blocked,'前后读数不一致，不能按原结论继续补测。')
   const {plan,report:{scan,next},steps}=series
   const rounds=history(series)
   need(scan.status==='complete'&&next?.pair&&rounds.length<8&&rounds.length===scan.readings.length,
@@ -117,10 +154,13 @@ const prefix=i=>'step-'+(i+1)+'/'
 export function recordFiles(series,pinMap){
   const {plan,text,report,steps}=series
   need(report.any,'请先导入有效读数。')
-  const detail={format:'fixture-proof-record/2',id:plan.id,...report,
-    steps:steps.map(({id,pair,observed,before,after})=>({id,pair,observed,before,after}))}
+  const log=steps.map(({id,pair,observed,before,after})=>({id,pair,observed,before,after}))
+  const detail=series.repeats?.length?
+    {format:'fixture-proof-record/3',id:plan.id,...sweepSummary(series),originalReport:report,steps:log}:
+    {format:'fixture-proof-record/2',id:plan.id,...report,steps:log}
   const files=new Map([['analysis.json',json(detail)],['readings.csv',text],['pinmap.csv',pinMap]])
   steps.forEach((s,i)=>{for(const [k,v] of s.files)files.set(prefix(i)+k,v)})
+  series.repeats?.forEach((s,i)=>files.set('repeat-'+(i+1)+'.csv',s.text))
   return files
 }
 
@@ -129,16 +169,26 @@ export function recordFiles(series,pinMap){
 export async function replayRecord(plan,pinMap,read){
   const saved=await read('analysis.json')
   const meta=JSON.parse(saved)
-  need(meta?.format==='fixture-proof-record/2'&&meta.id===plan.id&&Array.isArray(meta.steps)&&
+  const extra=meta?.format==='fixture-proof-record/3'
+  need((extra||meta?.format==='fixture-proof-record/2')&&meta.id===plan.id&&Array.isArray(meta.steps)&&
     meta.steps.length+plan.rounds.length<=8,'记录版本、原方案或轮数不符。')
+  const repeats=extra?meta.repeats:[]
+  need(!extra||(Array.isArray(repeats)&&repeats.length>0&&repeats.length<=8),'复扫表数量不符。')
   need(await read('pinmap.csv')===pinMap,'复算记录和当前针表不一致。')
   let series=startSeries(plan,await read('readings.csv'))
-  for(let i=0;i<meta.steps.length;i++){
+  let cursor=0
+  for(let i=0;i<=meta.steps.length;i++){
+    while(cursor<repeats.length&&repeats[cursor]?.afterStep===i){
+      const text=await read('repeat-'+(++cursor)+'.csv')
+      need(typeof text==='string','记录缺少第 '+cursor+' 份复扫表。')
+      series=compareSweep(series,text)
+    }
+    if(i===meta.steps.length)break
     const request=await requestFor(series)
     const files=new Map()
     for(const k of stepPaths(request))files.set(k,await read(prefix(i)+k))
     series=await acceptStep(series,pinMap,files)
   }
-  need(recordFiles(series,pinMap).get('analysis.json')===saved,'复算结果与保存的记录不一致。')
+  need(cursor===repeats.length&&recordFiles(series,pinMap).get('analysis.json')===saved,'复算结果与保存的记录不一致。')
   return series
 }

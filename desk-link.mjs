@@ -73,7 +73,8 @@ export async function bindEditor({path,pcb,session,current=false},run=command,lo
       await unchanged()
       const result=await locatePad({...options,expectedDocument:last.document,pad,select:true,preview:true},run)
       await unchanged()
-      return {id:last.id,key:pad.key,ref:result.pad.ref,pin:result.pad.pin,selected:result.selected,image:result.image}
+      return {id:last.id,key:pad.key,ref:result.pad.ref,pin:result.pad.pin,selected:result.selected,
+        framed:result.framed,viewport:result.viewport,image:result.image}
     }catch(e){
       if(e?.code==='REQUEST_TIMEOUT')uncertain=true
       throw e

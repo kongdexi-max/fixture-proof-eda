@@ -3,9 +3,26 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {openSource,exampleFile,pickRows,design,exportPlan} from './workflow.mjs'
 import {datumHTML} from './datum.mjs'
-import {sceneSheet,readReference,traceGeometry,containsPad,hitPads} from './reference.mjs'
+import {sceneSheet,readReference,traceGeometry,containsPad,hitPads,previewPoint} from './reference.mjs'
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-9,x+' vs '+y)
+test('只把原板坐标投到匹配的嘉立创画布，不套用自检板的背面镜像',()=>{
+  const h3={x:136.0074623,y:-74.93},c101={x:138.799976,y:-9,side:'bottom'}
+  const ra={left:3813.6013175462335,right:6329.062930085702,bottom:-4023.505349797023,top:-1948.0794025710418}
+  const kb={left:5414.064956858994,right:5566.071034413994,bottom:-404.0752811375001,top:-278.6599872125}
+  // Centres read independently on the raw 4.1.140 captures, before the web overlay.
+  for(const [pad,view,x,y] of [[h3,ra,679,442],[c101,kb,368,552]]){
+    for(const scale of [1,2]){
+      const p=previewPoint(pad,view,1109*scale,915*scale)
+      assert.ok(Math.abs(p.x*1109-x)<1&&Math.abs(p.y*915-y)<1)
+    }
+  }
+  for(const bad of [undefined,{}, {...ra,left:ra.right}, {...ra,top:NaN}, {...ra,left:5500}, {...ra,bottom:0}])
+    assert.equal(previewPoint(h3,bad,1109,915),null)
+  for(const [w,h] of [[1090,915],[0,0],[915,1109],[1109,Infinity]])
+    assert.equal(previewPoint(h3,ra,w,h),null)
+  assert.equal(previewPoint({x:null,y:-10},ra,1109,915),null)
+})
 const segment={startX:0,startY:0,endX:100,endY:100,width:12,netName:'TEST_NET',layerId:1}
 const line=(type,data,id=type,ticket=2000)=>JSON.stringify({type,ticket,id})+'||'+JSON.stringify(data)+'|\n'
 async function setup(){
@@ -73,4 +90,25 @@ test('旋转矩形、椭圆、长圆按实际轮廓命中，重叠焊盘不自�
   assert.deepEqual(hitPads(layer,null,3,5,0),[p,q,r])
   assert.deepEqual(hitPads(layer,new Set(['R']),3,5,0),[r])
   assert.deepEqual(hitPads(layer,null,5,6,.1),[])
+})
+
+test('点中选区外的真实焊盘，不得回退到相邻的选区内焊盘',async()=>{
+  const file=exampleFile('four')
+  file.pcbText=file.pcbText.split('\n').map(line=>{
+    if(!/^\{"type":"(?:PAD|COMPONENT)"/.test(line))return line
+    const [head,body]=line.split('||')
+    const v=JSON.parse(body.slice(0,-1))
+    if(JSON.parse(head).type==='PAD')Object.assign(v.defaultPad,{width:10,height:10})
+    else{v.layerId=2;if(v.x===900&&v.y===-275)v.x=313}
+    return head+'||'+JSON.stringify(v)+'|'
+  }).join('\n')
+  const source=await openSource(file)
+  const {bottom}=await readReference(source,file.pcbText)
+  const [one,two,three]=[...bottom.pads.values()]
+  const only=new Set([one.key,three.key])
+  assert.deepEqual(hitPads(bottom,null,7.845,-6.985,0),[two])
+  assert.deepEqual(hitPads(bottom,only,7.845,-6.985,.25),[])
+  assert.deepEqual(hitPads(bottom,only,7.62,-6.985,.25),[one])
+  assert.deepEqual(hitPads(bottom,only,7.48,-6.985,.25),[one])
+  assert.deepEqual(hitPads(bottom,only,7.48,-6.985,0),[])
 })

@@ -177,7 +177,7 @@ async function inEditor(eda, args, match, capture, comparePosition) {
     return {verified:true, document:await focus(), pads, inventory, lines}
   }
 
-  let pad = await scan(), image = null
+  let pad = await scan(), image = null, viewport = null
   if (select === true) {
     const selection = eda.pcb_SelectControl
     await focus()
@@ -194,12 +194,31 @@ async function inEditor(eda, args, match, capture, comparePosition) {
     }
     await confirm()
     if(args.preview){
-      // 4.1.140 can report the new selection before repainting the old highlights.
-      // Discard the first capture, then require two identical frames from this tab.
+      // 4.1.140 can return two identical temporary crosshairs after fitting.
+      // Skip the transition before comparing stable frames from this tab.
       const ctrl=eda.dmt_EditorControl
-      let previous,bytes
-      for(let i=0;i<6;i++){
-        await new Promise(done=>setTimeout(done,i?280:180))
+      // zoomToRegion can report true while still showing the entire board.
+      // Fitting the verified selection instead returns bounds in PCB mil.
+      const fit=async()=>{
+        if(typeof ctrl.zoomToSelectedPrimitives!=='function')return null
+        await focus()
+        await confirm()
+        const bounds=await ctrl.zoomToSelectedPrimitives(tabId)
+        await focus()
+        await confirm()
+        if(bounds!==false){
+          const {left,right,top,bottom}=bounds||{}
+          const x=target.x/.0254,y=target.y/.0254
+          if(![left,right,top,bottom].every(Number.isFinite)||left>=right||bottom>=top||
+            x<left||x>right||y<bottom||y>top)
+            throw new Error('缩放后无法确认目标焊盘在画布内。请直接在嘉立创核对选区。')
+          return {left,right,top,bottom}
+        }
+        return null
+      }
+      viewport=await fit()
+      const captureFrame=async wait=>{
+        await new Promise(done=>setTimeout(done,wait))
         await focus()
         await confirm()
         const png=await ctrl.getCurrentRenderedAreaImage(tabId)
@@ -207,15 +226,28 @@ async function inEditor(eda, args, match, capture, comparePosition) {
         await confirm()
         if(!png||!png.size||png.size>4*1024*1024||png.type!=='image/png')
           throw new Error('已请求定位，但未取得可复核的 PNG 画布，请查看编辑器')
-        if(i===0)continue
-        const frame=new Uint8Array(await png.arrayBuffer())
-        if(previous?.length===frame.length&&frame.every((v,j)=>v===previous[j])){
+        return new Uint8Array(await png.arrayBuffer())
+      }
+      const equal=(a,b)=>a?.length===b.length&&b.every((v,j)=>v===a[j])
+      let previous,bytes
+      for(let i=0;i<6;i++){
+        const frame=await captureFrame(i?280:viewport?360:180)
+        if(i<(viewport?3:1))continue
+        if(equal(previous,frame)){
           bytes=frame
           break
         }
         previous=frame
       }
       if(!bytes)throw new Error('已请求定位，画布仍在变化。请在嘉立创中核对选区和位置。')
+      // A user may pan or resize the editor without changing its selection.
+      // Do not associate the resulting stable picture with stale bounds.
+      if(viewport){
+        const again=await fit()
+        if(!again||Object.keys(viewport).some(k=>again[k]!==viewport[k])||
+            !equal(bytes,await captureFrame(340)))
+          throw new Error('回传前视野或画布发生变化。请保持画布不动，再次定位。')
+      }
       let data=''
       for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
       image=btoa(data)
@@ -223,7 +255,7 @@ async function inEditor(eda, args, match, capture, comparePosition) {
     pad = await scan()
     const document=await focus()
     await confirm()
-    return {verified:true, document, pad, selectedId:id, image}
+    return {verified:true, document, pad, selectedId:id, image, viewport}
   }
   return {verified:true, document:await focus(), pad, selectedId:null}
 }
@@ -278,12 +310,12 @@ export async function locatePad(options, run = command) {
   const target = expectedPad(board, found)
   matchPad(target, expectedPad(board, pad),positionIssue,'file')
   target.ids = padIds(target.ownerId, target.padId)
-  const {document, pad:actual, selectedId, image} = await invoke(options, {target, select, preview}, run)
+  const {document, pad:actual, selectedId, image, viewport} = await invoke(options, {target, select, preview}, run)
   matchPad(target, actual)
   check(selectedId === (select ? target.ownerId ?? target.padId : null), '缺少正确的选中回执')
   if(preview)check(typeof image==='string'&&image.startsWith('iVBORw0KGgo')&&
     /^[a-zA-Z0-9+/]+={0,2}$/.test(image)&&image.length<=5592408,'画布预览回执不完整')
-  return {ok:true, document, pad:actual, selected:select, selectedId, ...(preview?{image}:{})}
+  return {ok:true, document, pad:actual, selected:select, selectedId, ...(preview?{image,framed:!!viewport,viewport:viewport??null}:{})}
 }
 
 export async function verifyEditorCard(options, run = command) {

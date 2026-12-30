@@ -55,6 +55,11 @@ function mapRow(source,p,i,row,face){
   return ['sha256:'+source.id,face,i+1,row.channel,safe(p.ref,'ref'),safe(p.pin,'pin'),p.line,
     num(p.x),num(p.y),p.side,safe(p.net,'net'),row.verified?1:0]
 }
+export function selectedMirrorX(points) {
+  const xs=points.map(p=>p.sourceX)
+  return (Math.min(...xs)+Math.max(...xs))/2
+}
+
 function checkedPoints(source,rows,face) {
   requireThat(Object.hasOwn(faceLabels,face),'请选择接触面')
   requireThat(Array.isArray(rows)&&rows.length>=2&&rows.length<=64,'请选择 2 到 64 个能独立接触的焊盘')
@@ -76,7 +81,7 @@ function checkedPoints(source,rows,face) {
   // Looking at the solder side with the same top edge up. Preserve original
   // coordinates separately. Never claim this derived box is a mechanical datum.
   if(face==='bottom') {
-    const xs=points.map(p=>p.sourceX), opposite=Math.min(...xs)+Math.max(...xs)
+    const opposite=2*selectedMirrorX(points)
     for(const p of points)p.x=num(opposite-p.sourceX)
   }
   return points
@@ -128,8 +133,12 @@ export async function design(source,rows,{face='top',goal='auto'}={}){
   const {rounds,audit,edit=null,tested=0}=proposed
   const sourceId=source.id
   const base={format:'fixture-proof-eda/1',sourceId,binding:source.binding,face,goal,points,fixed,rounds}
-  const id=await digest(JSON.stringify(base))
+  const id=await planDigest(base)
   return {...base,id,audit,edit,tested,reason:proposed.reason||null}
+}
+
+export function planDigest({format,sourceId,binding,face,goal,points,fixed,rounds}){
+  return digest(JSON.stringify({format,sourceId,binding,face,goal,points,fixed,rounds}))
 }
 
 export function makeCards(plan){

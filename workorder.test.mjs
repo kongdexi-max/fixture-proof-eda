@@ -82,7 +82,7 @@ test('硬条件冲突时拒绝，独立核准或增加轮数须重新确认',asy
   const impossible = await prepareOrder(source,unverified,{requireLoss:true})
   assert.deepEqual(impossible.feasible,[])
   assert.match(reviewOrder(impossible,reply(impossible,3,3)).reason,/核准更多针位/)
-  const reduced = await prepareOrder(source,unverified,{requireUnique:false})
+  const reduced = await prepareOrder(source,unverified,{requireUnique:false,text:'少换板优先'})
   assert.deepEqual(reduced.feasible,[2,3])
   assert.match(reviewOrder(reduced,reply(reduced,1)).reason,/漏检/)
   assert.equal(reviewOrder(reduced,reply(reduced,2)).choice.permutations,'2')
@@ -125,7 +125,7 @@ test('旧工单和旧针表不能复用，换行、改通道、改核准和改�
 
 test('只接受严格 JSON，拒绝重复键、伪数字、代码、附加指令和越界编号',async()=>{
   const {source,rows} = await sample()
-  const order = await prepareOrder(source,rows)
+  const order = await prepareOrder(source,rows,{text:'尽量少换板'})
   const good = reply(order,1)
   assert.equal(reviewOrder(order,' \n { "priority": 1, "choice": 1, "ticket": "'+order.ticket+'" }\r\n').status,'review')
   for (const bad of [
@@ -139,6 +139,51 @@ test('只接受严格 JSON，拒绝重复键、伪数字、代码、附加指令
     const result = reviewOrder(order,bad)
     assert.equal(result.status,'rejected',String(bad))
     assert.equal(result.choice,null)
+  }
+})
+
+test('预算或轮次限制须填在硬条件中，最坏解释数仍可作为偏好',async()=>{
+  const {source,rows}=await sample()
+  for(const text of ['预算只够做一块板，接线越少越好。','只有两块自检板可用。','一轮封顶，能少接就少接。',
+    '就给你 2 轮','只许换一次板','一块板都不能多','预算只够一张。','限做两张板','三轮以内完成',
+    '单针失联时最多会剩几种解释要压低，但最多打二块板。']){
+    await assert.rejects(prepareOrder(source,rows,{text}),/硬条件/,text)
+  }
+  for(const text of ['希望少换板','多跑一轮没问题，先看失联','四针中只有一针接触不良时希望能分清',
+    '换得慢只排第二，头等事是把持续失联时最多会剩几种解释降下来。',
+    '先前说轮数最重要。刚刚重新定了，先把单针失联时最多剩下的可能性压低，轮次其次。']){
+    const order=await prepareOrder(source,rows,{text})
+    assert.ok(order.prompt.includes('操作员偏好「'+text+'」'))
+  }
+})
+
+test('偏好空白或明确缺依据时可以本机比选，但模型不能代猜目标',async()=>{
+  const {source,rows}=await sample()
+  for(const text of ['','   ','……','。。。,！','123','还没决定。','先后顺序写在交接单上，我没带来。',
+    '听上次的，这里没有上批的记录。','昨天开会定，我没收到结论。','先省线还是先省板还没说定']){
+    const order=await prepareOrder(source,rows,{text})
+    assert.deepEqual(order.feasible,[1,2])
+    assert.equal(reviewOrder(order,reply(order,0,0)).status,'clarify')
+    for(const values of [[1,1],[1,2],[2,3]]){
+      const result=reviewOrder(order,reply(order,...values))
+      assert.notEqual(result.status,'review',text)
+      assert.equal(result.choice,null)
+      assert.match(result.reason,/偏好|确认/)
+    }
+  }
+  const known=await prepareOrder(source,rows,{text:'昨晚还没决定。现在确定了，优先少换板。'})
+  assert.equal(reviewOrder(known,reply(known,1)).status,'review')
+})
+
+test('两针中任一针失联均读全断，即使核准两针也不能靠再换板分出位置',async()=>{
+  for(const fixed of [[],[1],[1,2]]){
+    const {source,rows}=await sample('four',fixed)
+    const order=await prepareOrder(source,rows.slice(0,2),{requireLoss:true,text:'尽量少接线'})
+    assert.deepEqual(order.feasible,[])
+    const r=reviewOrder(order,reply(order,0,0))
+    assert.equal(r.status,'rejected')
+    assert.match(r.reason,/两针.*全断.*独立/)
+    assert.doesNotMatch(r.reason,/核准更多|重新确认上限/)
   }
 })
 

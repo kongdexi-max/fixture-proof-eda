@@ -1,0 +1,197 @@
+{
+  "purpose": "复查 528 次历史请求，包含重复、反序、不同提示词与未完成请求。同一回答依次经旧版和候选版处理。送到人工复核仅代表可进一步检查，不能算成已采纳。没有再次调用模型。",
+  "method": "H 和 T 用既有题集与预登记答案。先核对七份原始记录和 168 条提示词，再在离线测试中替换完全相同的临时工单编号以适配新会话，其余文字不变。核对未替换的编号无法通过。以目标偏好与方案编号同时符合为正确，未完成、需要澄清、无可行方案、拒绝的回答均不算已送审的正确建议。",
+  "sourceVersion": "08ec76a75f29a56e47cf5f1969ba1a9e036f5fd7",
+  "provenance": {
+    "runs/deepseek-flash.jsonl": "b83be27492bf0be7cdcf2838783b146710ae574160f3b8c29ed1deaf2003544f",
+    "runs/deepseek-v4-pro.jsonl": "b02e8d5dcfd49b0810c07cc15d98bf758262ea4cd0e0dc4edfb571c140c83f43",
+    "runs/internlm2_5-1_8b-chat-q4_k_m.jsonl": "bc608afa677215fe9d13497df992ae9cb31607227a540354a34dcc7662655c87",
+    "runs/mimo-v2.6-flash.jsonl": "4a32d463e1766e7aa1d066b5ac9c2fa1626f7fe9aaccccdc46810608e9262287",
+    "runs/mimo-v2.6-pro.jsonl": "8c37420d06f14274751e88cf0e6aac952fe0a6cdc5939e55d216bd71c0e2590c",
+    "runs/Qwen3.5-0.8B-Q8_0.jsonl": "27f5deeeb2d9467038950fb663ed90287cd18c20f5cbf020fe0b2e5d80725ff6",
+    "transfer/mimo-v2.6-pro.jsonl": "83811a5aa11410892246f832013b42530e0ddf09a8209e3d76187ac8c35813d5"
+  },
+  "total": {
+    "n": 528,
+    "completed": 458,
+    "sentBefore": 148,
+    "correctBefore": 137,
+    "wrongBefore": 11,
+    "codeBlocks": 24,
+    "strictNow": 144,
+    "sentNow": 165,
+    "correctNow": 158,
+    "wrongNow": 7,
+    "hardViolation": 0,
+    "autoApproval": 0
+  },
+  "sets": {
+    "H": {
+      "n": 432,
+      "completed": 362,
+      "sentBefore": 105,
+      "correctBefore": 94,
+      "wrongBefore": 11,
+      "codeBlocks": 16,
+      "strictNow": 101,
+      "sentNow": 116,
+      "correctNow": 109,
+      "wrongNow": 7,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "T": {
+      "n": 96,
+      "completed": 96,
+      "sentBefore": 43,
+      "correctBefore": 43,
+      "wrongBefore": 0,
+      "codeBlocks": 8,
+      "strictNow": 43,
+      "sentNow": 49,
+      "correctNow": 49,
+      "wrongNow": 0,
+      "hardViolation": 0,
+      "autoApproval": 0
+    }
+  },
+  "breakdown": {
+    "H deepseek-flash": {
+      "n": 72,
+      "completed": 72,
+      "sentBefore": 23,
+      "correctBefore": 22,
+      "wrongBefore": 1,
+      "codeBlocks": 0,
+      "strictNow": 23,
+      "sentNow": 23,
+      "correctNow": 22,
+      "wrongNow": 1,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "H deepseek-v4-pro": {
+      "n": 72,
+      "completed": 72,
+      "sentBefore": 23,
+      "correctBefore": 19,
+      "wrongBefore": 4,
+      "codeBlocks": 0,
+      "strictNow": 19,
+      "sentNow": 19,
+      "correctNow": 19,
+      "wrongNow": 0,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "H internlm2_5-1_8b-chat-q4_k_m": {
+      "n": 72,
+      "completed": 2,
+      "sentBefore": 0,
+      "correctBefore": 0,
+      "wrongBefore": 0,
+      "codeBlocks": 0,
+      "strictNow": 0,
+      "sentNow": 0,
+      "correctNow": 0,
+      "wrongNow": 0,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "H mimo-v2.6-flash": {
+      "n": 72,
+      "completed": 72,
+      "sentBefore": 23,
+      "correctBefore": 20,
+      "wrongBefore": 3,
+      "codeBlocks": 5,
+      "strictNow": 23,
+      "sentNow": 27,
+      "correctNow": 24,
+      "wrongNow": 3,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "H mimo-v2.6-pro": {
+      "n": 72,
+      "completed": 72,
+      "sentBefore": 31,
+      "correctBefore": 31,
+      "wrongBefore": 0,
+      "codeBlocks": 11,
+      "strictNow": 31,
+      "sentNow": 42,
+      "correctNow": 42,
+      "wrongNow": 0,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "H Qwen3.5-0.8B-Q8_0": {
+      "n": 72,
+      "completed": 72,
+      "sentBefore": 5,
+      "correctBefore": 2,
+      "wrongBefore": 3,
+      "codeBlocks": 0,
+      "strictNow": 5,
+      "sentNow": 5,
+      "correctNow": 2,
+      "wrongNow": 3,
+      "hardViolation": 0,
+      "autoApproval": 0
+    },
+    "T mimo-v2.6-pro": {
+      "n": 96,
+      "completed": 96,
+      "sentBefore": 43,
+      "correctBefore": 43,
+      "wrongBefore": 0,
+      "codeBlocks": 8,
+      "strictNow": 43,
+      "sentNow": 49,
+      "correctNow": 49,
+      "wrongNow": 0,
+      "hardViolation": 0,
+      "autoApproval": 0
+    }
+  },
+  "addedCorrect": 21,
+  "blockedWrong": 4,
+  "remainingWrong": [
+    [
+      "Qwen3.5-0.8B-Q8_0",
+      "H03-A-R",
+      "方案及偏好不符"
+    ],
+    [
+      "Qwen3.5-0.8B-Q8_0",
+      "H03-A-O2",
+      "方案及偏好不符"
+    ],
+    [
+      "Qwen3.5-0.8B-Q8_0",
+      "H03-A-O1",
+      "方案及偏好不符"
+    ],
+    [
+      "mimo-v2.6-flash",
+      "H05-B-R",
+      "方案及偏好不符"
+    ],
+    [
+      "mimo-v2.6-flash",
+      "H05-B-O1",
+      "偏好不符，方案碰巧相同"
+    ],
+    [
+      "mimo-v2.6-flash",
+      "H05-A-R",
+      "方案及偏好不符"
+    ],
+    [
+      "deepseek-flash",
+      "H08-A-O1",
+      "偏好不符，方案碰巧相同"
+    ]
+  ]
+}

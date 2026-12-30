@@ -2,6 +2,7 @@ import goodView from './control-good.png'
 import blindView from './control-blind.png'
 import gapView from './control-gap.png'
 import {replayControls} from './control-replay.mjs'
+import {replayEndpoints} from './endpoint-replay.mjs'
 import {replayExample} from './case-replay.mjs'
 import {remapPairs} from './mirror.mjs'
 
@@ -39,10 +40,11 @@ export function showComparison(root,scope,op='intro'){
     first=true
     reversed=false
     if(!data){
-      scope.textContent='正在逐一核对三份工程文件'
+      scope.textContent='正在核对原工程、接线和端点记录'
       root.replaceChildren()
-      replayControls().then(verified=>{
-        data=verified
+      replayControls().then(async verified=>{
+        const offsets=await replayEndpoints(verified)
+        data={...verified,offsets}
         if(document.body.classList.contains('compare'))showComparison(root,scope)
       }).catch(e=>{
         if(document.body.classList.contains('compare')){
@@ -65,7 +67,8 @@ export function showComparison(root,scope,op='intro'){
     '<button type="button" class="action" data-act="proof:toggle">'+(reversed?'换回 3、4 号线':'对调 3、4 号线')+
       '<svg width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4m-4-4 4 4-4 4M3 17h4c1 0 2-1 3-2m4-6c1-1 2-2 3-2h4m-4-4 4 4-4 4"/></svg></button></div>'+
     '<div class="sidebyside">'+side('good')+side('blind')+'</div>'+
-    '<div class="proofend"><button type="button" class="plain" data-act="proof:gap">如果铜线真的断了呢？ ↗</button>'+
+    '<div class="proofend"><button type="button" class="plain" data-act="kb84">旧针表还准吗？试试五针 ↗</button>'+
+    '<button type="button" class="plain" data-act="proof:gap">线头偏了，就算断线吗？ ↗</button>'+
     '<button type="button" class="plain" data-act="proof:ai">AI 多选了一块板，值吗？ ↗</button>'+
     '<div class="actions"><button type="button" class="plain" data-act="proof:record">看检查记录 ↗</button>'+
     '<button type="button" class="minor" data-act="proof:export">下载三份对照工程</button></div></div>'
@@ -85,12 +88,20 @@ export function handleProof(key,root,scope,show,saveZip){
       '<div class="actions"><button type="button" data-act="proof:record" class="minor">回到检查记录</button></div>')
   }
   if(key==='gap'){
-    const {totalCount}=results.gap.drc
-    return show('<h2>少了 5.08 毫米，线没接上。</h2>'+
-      '<img class="gapshot" src="'+gapView+'" alt="嘉立创 EDA 中断开的铜线与两处黄色标记">'+
-      '<p>保留原来的网络名，只缩短铜线。嘉立创的设计规则检查报了 '+totalCount+
-      ' 条未连接。工具也在第 52 行发现了断线，没把它当成另一套能用的接法。</p>'+
-      '<p>另一块横着接的板，铜线和它自己的网络定义一致。要知道它能不能查错，还要拿原来的测试计划对一遍。</p>')
+    const rows=data.offsets.filter(r=>[0,20,31,32,200].includes(r.offset)).map(r=>{
+      const gap=r.offset-31
+      const position=!r.offset?'对准中心':gap===0?'两边刚好相切':gap>0?'间隔 '+gap+' mil':'线头仍在焊盘内'
+      return '<tr><td>'+r.offset+' mil</td><td>'+position+'</td><td class="'+(r.violations?'bad':'')+'">'+
+        r.violations+' 条</td><td>'+(r.accepted?'一致':gap>0?'断线，拒绝':'偏心，拒绝')+'</td></tr>'
+    })
+    return show('<h2>只差 1 mil，检查结果变了。</h2>'+
+      '<p>从 3 号焊盘中心往回缩短铜线。焊盘半径 25 mil，加上线头半径 6 mil，刚好是 31 mil。</p>'+
+      '<div class="tablebox edge-table"><table><thead><tr><th>缩短</th><th>按尺寸计算</th><th>DRC 违规</th><th>原计划复核</th></tr></thead><tbody>'+
+      rows.join('')+'</tbody></table></div>'+
+      '<p>DRC 检查连接，原计划还要求线头对准焊盘中心。偏了 20 mil 仍有接触，但不能按原计划验收。</p>'+
+      '<img class="gapshot" src="'+gapView+'" alt="嘉立创 EDA 中缩短 200 mil 的铜线与两处黄色标记">'+
+      '<p>图中缩短了 200 mil（5.08 mm）。两处黄色标记对应同一条线的未连接提示。回到 PCB 第 52 行，可以核对改动的端点。</p>'+
+      '<p>以上是专业版 '+version+' 对这组文件的检查记录。1 mil 等于 0.0254 mm。没有测量实物。</p>')
   }
   if(key==='record'){
     const {good,blind,gap}=results
@@ -149,8 +160,8 @@ async function showExample(show){
     '<div class="losspick" role="group" aria-label="选择一根针模拟失联"><b>模拟失联</b>'+
     choices.map(n=>'<button type="button">'+(n===null?'无':n+' 号')+'</button>').join('')+'</div>'+
     '<div class="casesides" aria-live="polite" aria-atomic="true"></div>'+
-    '<p>假设 1、2 号线已核准。每次让一根针持续失联，四个位置里，一块板能找准 <b>'+
-    result.requested.lossSolved+'</b> 个，两块板能找准 <b>'+result.proposed.lossSolved+'</b> 个。</p>'+
+    '<p>假设 1、2 号线已核准。依次让一根针失联，四次里能同时确定失联针和完整针序的，一块板有 <b>'+
+    result.requested.lossSolved+'</b> 次，两块板有 <b>'+result.proposed.lossSolved+'</b> 次。</p>'+
     '<details><summary>查看 W01 公开记录和模型答复</summary><p>这条答复来自公开记录。网页在本机复算两套接法和模拟读数，不调用模型，也不读取你的工程。</p>'+
     '<pre></pre><pre></pre><a target="_blank" rel="noopener noreferrer" href="https://github.com/kongdexi-max/fixture-proof-eda/blob/main/WORKORDER-RUN.md">查阅全部 24 条工单记录 ↗</a></details></div>')
   const review=document.getElementById('caseReview')

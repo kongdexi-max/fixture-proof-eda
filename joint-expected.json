@@ -1,0 +1,74 @@
+[
+  {
+    "model": "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M",
+    "correct": 12,
+    "valid": 48,
+    "all4": 0,
+    "M09": "A A A A",
+    "M06": "A A A A"
+  },
+  {
+    "model": "ERNIE-4.5-0.3B-PT-Q8_0",
+    "correct": 12,
+    "valid": 48,
+    "all4": 0,
+    "M09": "A C B A",
+    "M06": "A A B B"
+  },
+  {
+    "model": "internlm2_5-1_8b-chat-q4_k_m",
+    "correct": 21,
+    "valid": 48,
+    "all4": 1,
+    "M09": "C B A D",
+    "M06": "B C B B"
+  },
+  {
+    "model": "mimo-v2.6-flash",
+    "correct": 38,
+    "valid": 47,
+    "all4": 7,
+    "M09": "C B A D",
+    "M06": "A B C D"
+  },
+  {
+    "model": "mimo-v2.6-pro",
+    "correct": 46,
+    "valid": 48,
+    "all4": 11,
+    "M09": "C B A D",
+    "M06": "D C A B"
+  },
+  {
+    "model": "Qwen3-0.6B-Q8_0",
+    "correct": 21,
+    "valid": 48,
+    "all4": 5,
+    "M09": "C B A D",
+    "M06": "D C B A"
+  },
+  {
+    "model": "Qwen3.5-0.8B-Q8_0",
+    "correct": 27,
+    "valid": 48,
+    "all4": 3,
+    "M09": "C B A D",
+    "M06": "D C B B"
+  },
+  {
+    "model": "deepseek-flash",
+    "correct": 45,
+    "valid": 48,
+    "all4": 11,
+    "M09": "C B A D",
+    "M06": "D B A D"
+  },
+  {
+    "model": "deepseek-v4-pro",
+    "correct": 34,
+    "valid": 48,
+    "all4": 6,
+    "M09": "C B A D",
+    "M06": "A A A D"
+  }
+]

@@ -38,13 +38,13 @@ async function checksum(path) {
   return hash.digest('hex')
 }
 
-async function questions() {
+async function questions(prepare=prepareOrder) {
   const items = []
   for (const [id,board,text,conditions,choice,priority] of cases) {
     const source = await openSource(exampleFile(board))
     const pins = pickRows(source,source.board.pads,board==='four'?[1,2]:[])
     const rows = parseMap(source,pinCSV(source,pins))
-    const order = await prepareOrder(source,rows,{text,...conditions})
+    const order = await prepare(source,rows,{text,...conditions})
     if (choice && !order.feasible.includes(choice)) throw Error('样板候选已变化，请重核评分条件。')
     if (id==='W06' && order.feasible.length) throw Error('冲突题已出现可行方案。')
     items.push({id,board,order,expected:{choice,priority}})
@@ -99,9 +99,9 @@ async function runLocal(engine,model,alias,run) {
   }
 }
 
-function score(item,raw,finish) {
+function score(item,raw,finish,review=reviewOrder) {
   const {order,expected} = item
-  const result = reviewOrder(order,raw)
+  const result = review(order,raw)
   let parsed = null
   try {parsed = JSON.parse(raw)} catch {}
   const strict = !result.reason.startsWith('只接受含工单号')

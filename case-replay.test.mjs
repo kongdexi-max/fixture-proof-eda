@@ -10,7 +10,7 @@ const row=publicCase(records)
 
 test('only the single published W01 Flash exchange can be replayed',async()=>{
   assert.equal(row.ticket,'942123361861')
-  assert.equal(row.sourceSha256,await digest(await readFile(new URL('./workorder.mjs',import.meta.url))))
+  assert.equal(row.sourceSha256,await digest(await readFile(new URL('./workorder-v1.mjs',import.meta.url))))
   assert.throws(()=>publicCase(records.filter(x=>x!==row)))
   assert.throws(()=>publicCase([...records,row]))
   const prompt=row.prompt.replace('少换板更重要','少接线更重要')

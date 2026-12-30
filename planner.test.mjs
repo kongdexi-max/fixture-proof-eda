@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {auditCards, diagnoseCards, planCards, predictPairs} from './planner.mjs'
+import {auditCards, diagnoseCards, planCards, predictPairs, lossProfile} from './planner.mjs'
 
 const points = coords => coords.map(([x,y],i) => ({id:i+1,x,y}))
 const square = points([[0,0],[5,0],[0,-5],[5,-5]])
@@ -127,17 +127,24 @@ test('逐一枚举针序和失联位置，核对图算法的计数和反例', ()
   for (const rounds of [[], [[[1,2],[3,4]]], [[[1,2],[3,4]],[[2,3],[1,4]]],
     [[[1,3],[2,4],[5,6]],[[1,2],[3,5]],[[1,6],[3,4]]], planCards(pts).rounds]) {
     for (const fixed of [[],[2],[1,5]]) {
-      const counts = new Map()
+      const counts = new Map(), positions = new Map()
       for (const map of permutations(ids)) {
         if (fixed.some(i => map[i-1] !== i)) continue
         for (const missing of [null,...ids]) {
           const key = record(rounds,map,missing)
           counts.set(key, 1+(counts.get(key) ?? 0))
+          if (!positions.has(key)) positions.set(key,new Set())
+          positions.get(key).add(missing)
         }
       }
       const audit = auditCards(pts,rounds,{fixed})
-      for (const row of audit.loss.cases)
+      const profile = lossProfile(pts,rounds,{fixed})
+      for (const row of audit.loss.cases) {
         assert.equal(row.permutations, String(counts.get(record(rounds,ids,row.missing))))
+        const i=row.missing??0
+        assert.deepEqual(new Set(profile.cases[i].possibleMissing),positions.get(record(rounds,ids,row.missing)))
+        assert.deepEqual(row,{missing:profile.cases[i].missing,permutations:profile.cases[i].permutations})
+      }
       if (audit.witness) {
         assert.deepEqual([...audit.witness].sort(), ids)
         assert.notDeepEqual(audit.witness, ids)
@@ -146,6 +153,19 @@ test('逐一枚举针序和失联位置，核对图算法的计数和反例', ()
       } else assert.equal(audit.permutations, '1')
     }
   }
+})
+
+test('位置能认出、针序仍有多解的五针板，不能报成位置分不清',()=>{
+  const five=points([[0,0],[4,0],[8,0],[12,0],[16,0]])
+  const top=lossProfile(five,[[[2,3]],[[1,2],[3,4]],[[1,2],[4,5]]])
+  const back=lossProfile(five,[[[1,2],[3,4]],[[1,2],[3,5]],[[1,5],[2,4]]])
+  assert.deepEqual([top.located,top.solved,back.located,back.solved],[5,2,5,4])
+  assert.deepEqual(top.cases[3],{missing:3,possibleMissing:[3],permutations:'4'})
+  assert.deepEqual(back.cases[3],{missing:3,possibleMissing:[3],permutations:'2'})
+  const four=lossProfile(square,[[[1,3]]],{fixed})
+  assert.deepEqual(four.cases[0].possibleMissing,[null,2,4])
+  assert.deepEqual(four.cases[3].possibleMissing,[1,3])
+  assert.deepEqual([four.located,four.solved],[0,0])
 })
 
 test('独立遍历每一种合法单线补测，核对所有候选分组和最坏剩余数', () => {

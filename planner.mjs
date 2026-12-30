@@ -121,15 +121,31 @@ function symmetry({ids, locked, n}, rounds, missing = null) {
   return {key:keys.sort().join('|'), count, witness}
 }
 
-function lossAudit(ctx, rounds) {
+function lossCases(ctx, rounds) {
   // Compare every physical dropout scenario to every other scenario, including
   // no loss. Keep isolated instrument vertices. Equivalent graphs have equal
   // automorphism counts, each contributing that many wiring explanations.
   const rows = [null, ...ctx.ids].map(missing => ({missing, ...symmetry(ctx, rounds, missing)}))
-  const cases = rows.map(({missing, key, count}) => ({
-    missing, permutations:String(count * BigInt(rows.filter(row => row.key === key).length))
-  }))
+  return rows.map(({missing, key, count}) => {
+    const possibleMissing = rows.filter(row => row.key === key).map(row => row.missing)
+    return {missing, possibleMissing, permutations:String(count * BigInt(possibleMissing.length))}
+  })
+}
+
+function lossAudit(ctx, rounds) {
+  // Preserve the original export schema so previously made cards still verify.
+  const cases = lossCases(ctx,rounds).map(({missing,permutations})=>({missing,permutations}))
   return {unique:cases.every(c => c.permutations === '1'), cases}
+}
+
+// Knowing which pin is open does not always determine the wiring. Include
+// the healthy case as a competitor, but don't count it as a lost position.
+export function lossProfile(points, rounds, options={}) {
+  const ctx = setup(points, options)
+  const cases = lossCases(ctx, checkRounds(rounds, ctx.n))
+  const losses = cases.slice(1)
+  return {cases, located:losses.filter(c=>c.possibleMissing.length===1).length,
+    solved:losses.filter(c=>c.permutations==='1').length}
 }
 
 function signature(pairs, swap) {

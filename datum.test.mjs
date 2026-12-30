@@ -1,9 +1,41 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {datumData,datumHTML} from './datum.mjs'
+import {datumData,datumHTML,labelSites} from './datum.mjs'
 import {exampleFile,openSource,pickRows,design} from './workflow.mjs'
 
 const file = exampleFile('four')
+
+test('靠近的孔、探针和原点不共用文字位置，也不把编号排到图外',()=>{
+  const check=marks=>{
+    const labels=labelSites(marks)
+    assert.equal(labels.length,marks.length)
+    for(const [i,p] of labels.entries()){
+      assert.ok(p.x>=30&&p.x<=590&&p.y>=14&&p.y<=236)
+      for(const q of labels.slice(0,i))assert.ok(Math.abs(p.x-q.x)>=58||Math.abs(p.y-q.y)>=27)
+      for(const m of marks)assert.ok(Math.abs(p.x-m.x)>=33||Math.abs(p.y-m.y)>=18)
+    }
+  }
+  check([{x:298,y:56,dy:-1},{x:298,y:54,dy:-1},{x:322,y:54,dy:1}])
+  for(const x of [16,50,310,570,604])for(const y of [17,42,125,208,234]){
+    check(Array.from({length:5},(_,i)=>({x:x+i/4,y:y-i/2,dy:i%2?1:-1})))
+    check(Array.from({length:5},(_,i)=>({x,y,dy:i%2?1:-1})))
+  }
+})
+test('窄长板上孔与焊盘很近，标线绕开其他探针与已有文字',()=>{
+  const marks=[{x:298,y:53,dy:-1},{x:322,y:53,dy:1},{x:298,y:56,dy:-1},{x:322,y:58,dy:1}]
+  const free=[{x:298,y:67},{x:322,y:67}]
+  const labels=labelSites(marks,free)
+  const onSegment=(a,b,q)=>{
+    const dx=b.x-a.x,dy=b.y-a.y
+    const t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/(dx*dx+dy*dy)))
+    return Math.hypot(q.x-a.x-t*dx,q.y-a.y-t*dy)
+  }
+  for(const [i,m] of marks.entries()){
+    for(const q of free)assert.ok(onSegment(m,labels[i],q)>4)
+    for(const [j,t] of labels.entries())if(i!==j)assert.ok(onSegment(m,labels[i],t)>12)
+  }
+})
+
 async function setup(pcbText=file.pcbText,face='top',input=file) {
   const source = await openSource({...input,pcbText})
   const rows = pickRows(source,source.board.pads,[1,2])
@@ -43,6 +75,8 @@ test('内置样板保留工程原点、板框、焊盘尺寸和独立针号，�
   assert.equal(data.pins[0].size.w,1.27)
   assert.equal(data.pins[0].size.shape,'圆')
   assert.equal(data.pins[0].hole,null)
+  assert.equal(data.mirrorX,null)
+  assert.deepEqual(data.pins.map(p=>[p.cardX,p.cardY]),args[1].points.map(p=>[p.x,p.y]))
   const html = await datumHTML(...args,4)
   assert.match(html,/元件面朝上/)
   assert.match(html,/打印 \/ 存为 PDF/)
@@ -95,6 +129,26 @@ test('背面元件先翻转局部 Y 轴再旋转，保留元件面工程坐标�
   assert.equal(size.w,70*0.0254)
   assert.equal(size.h,40*0.0254)
   assert.equal(size.draw,true)
+  assert.equal(data.mirrorX,15.494)
+  assert.deepEqual(data.pins.map(p=>[p.cardX,p.cardY]),args[1].points.map(p=>[p.x,p.y]))
+  assert.equal(data.pins[0].cardX,23.114)
+  assert.equal(Number((data.pins[0].cardX-(2*data.frame.x+data.frame.w-x)).toFixed(6)),.508)
+  assert.match(await datumHTML(...args),/自检板.*X.*Y/)
+  const [source,plan]=args
+  const points=plan.points.map((p,i)=>i?p:{...p,x:p.x-.508})
+  await assert.rejects(datumHTML(source,{...plan,points},pcbText),/自检板坐标/)
+})
+
+test('背面选点子集改变镜像轴，焊盘仍取原板坐标，不能把通道换掉后沿用原方案',async()=>{
+  const pcb=change(file.pcbText,'COMPONENT',c=>{c.layerId=2})
+  const source=await openSource({...file,pcbText:pcb})
+  const chosen=[source.board.pads[0],source.board.pads[2]]
+  const plan=await design(source,pickRows(source,chosen,[1]),{face:'bottom'})
+  const data=await datumData(source,plan,pcb)
+  assert.equal(data.mirrorX,7.62)
+  assert.deepEqual(data.pins.map(p=>p.cardX),[7.62,7.62])
+  const points=plan.points.map((p,i)=>i?p:{...p,channel:'CH99'})
+  await assert.rejects(datumData(source,{...plan,points},pcb),/方案编号/)
 })
 
 test('缺失、偏移、叠层或有冲突的几何只显示能确认的部分',async()=>{

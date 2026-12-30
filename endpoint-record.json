@@ -1,0 +1,667 @@
+{
+  "version": "4.1.140.8cc86230",
+  "planId": "c11aeca9d23709a009ac38af4bdb4c5b3c6eb8e72ec9bece96b8446ffbd70458",
+  "name": "FP_C11AECA9_A",
+  "projectHash": "6d010cd712da9b83460d1c99f35f2f03cc253f18e807072a818d7c52b5af3519",
+  "scope": "嘉立创专业版离线副本逐一检查。无仪表读数。单位 mil。相同板号分开打开。按 PCB 内容核对记录，不能据此证明实物导通。",
+  "formatEach": {
+    "error": 0,
+    "warning": 0,
+    "info": 1,
+    "byCode": {
+      "REF_UNVERIFIABLE": 1
+    }
+  },
+  "pins": [
+    {
+      "x": 300,
+      "y": -275,
+      "net": "PAIR_1_3"
+    },
+    {
+      "x": 900,
+      "y": -275,
+      "net": "OPEN_2"
+    },
+    {
+      "x": 300,
+      "y": -625,
+      "net": "PAIR_1_3"
+    },
+    {
+      "x": 900,
+      "y": -625,
+      "net": "OPEN_4"
+    }
+  ],
+  "cases": [
+    {
+      "key": "nominal",
+      "offsetMil": 0,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -625
+      },
+      "pcbHash": "7b5257500b3d97e6f61a26644f96ea31ed47696dfe65d74d9aeb26d102f7ba42",
+      "canvasHash": "d4356e24715b3e380ec045a5357bd8a3c2623058d227fa5e84146f130cbf0ac7",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546664678,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "20",
+      "offsetMil": 20,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -605
+      },
+      "pcbHash": "f857b32891aa1db88f4cb0951cc01dc1df1d5e01f44c77d0416846739ff25537",
+      "canvasHash": "d4356e24715b3e380ec045a5357bd8a3c2623058d227fa5e84146f130cbf0ac7",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546624596,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "25",
+      "offsetMil": 25,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -600
+      },
+      "pcbHash": "b529c363478858dbfc825bf3972bef1f8f2522533f62ce79ca7cae2552eb2019",
+      "canvasHash": "0b4033a872a0e8ce7e1b9dd83674055178fde01a4ed56866e62d4e1b3f6d0aea",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546695304,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "29",
+      "offsetMil": 29,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -596
+      },
+      "pcbHash": "4535306735a9c785648af67e28d45d7207b39b08766485954dc2337b19dad69b",
+      "canvasHash": "751c7700743dc26496872669785fbf4e82c7c259ee2802d4082ca4af6b84d1a5",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546721523,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "30",
+      "offsetMil": 30,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -595
+      },
+      "pcbHash": "5adf5dddbed708be3a0bb79a2c7d5f13eb2a5323b0a0df5f4befc041dc77a7cb",
+      "canvasHash": "bc3c4cea05aef1f18654a49c903c7c00554e9bed729f7a58f43270f420b0311e",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546747909,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "31",
+      "offsetMil": 31,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -594
+      },
+      "pcbHash": "500b6db89250d209c91ac50ff434749d459b095f6a20a442bb5044f8975d6b28",
+      "canvasHash": "ca7bb0e22a82506b359edc40cd7d33d23a9273196bbe7899174d5c5b5be4739f",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546774226,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "32",
+      "offsetMil": 32,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -593
+      },
+      "pcbHash": "89069add8ae67056f62d0c55eb612944ffc5c1db66b99e4d699c2b86a68a8311",
+      "canvasHash": "ce5066834702a6a437ddeab3dbafa849664be2e6f0f71b601d65edebb86effd8",
+      "drc": {
+        "state": "failed",
+        "totalCount": 2,
+        "failedItems": 0,
+        "checkedAt": 1798546808313,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 1
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": [
+          {
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 300,
+              "y": -625
+            },
+            "ruleName": "Common"
+          },
+          {
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 300,
+              "y": -434
+            },
+            "ruleName": "Common"
+          }
+        ]
+      }
+    },
+    {
+      "key": "200",
+      "offsetMil": 200,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -425
+      },
+      "pcbHash": "47b18d78f1158878f1696575441fd00d9100e84d1a23780fc917d657fb533711",
+      "canvasHash": "13becc9cc066fd75d4932ad8cb6078b4e6f4583416dc85788f99c8e0541f76fd",
+      "drc": {
+        "state": "failed",
+        "totalCount": 2,
+        "failedItems": 0,
+        "checkedAt": 1798546836262,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 1
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": [
+          {
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 300,
+              "y": -625
+            },
+            "ruleName": "Common"
+          },
+          {
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 300,
+              "y": -350
+            },
+            "ruleName": "Common"
+          }
+        ]
+      }
+    },
+    {
+      "key": "over75",
+      "offsetMil": -75,
+      "line": {
+        "net": "PAIR_1_3",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -275,
+        "endX": 300,
+        "endY": -700
+      },
+      "pcbHash": "3207b45b9568ef97e59dd9ab1a607c89015b356409dbbc27b0cd62bc4c295c5d",
+      "canvasHash": "b44961edb14027e34360dad36ae36d20ae4fa7689d74178cc60a5e910b29edb3",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546864315,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    },
+    {
+      "key": "blind",
+      "offsetMil": null,
+      "line": {
+        "net": "PAIR_3_4",
+        "layer": 1,
+        "width": 12,
+        "startX": 300,
+        "startY": -625,
+        "endX": 900,
+        "endY": -625
+      },
+      "pads": [
+        {
+          "x": 300,
+          "y": -275,
+          "net": "OPEN_1"
+        },
+        {
+          "x": 900,
+          "y": -275,
+          "net": "OPEN_2"
+        },
+        {
+          "x": 300,
+          "y": -625,
+          "net": "PAIR_3_4"
+        },
+        {
+          "x": 900,
+          "y": -625,
+          "net": "PAIR_3_4"
+        }
+      ],
+      "pcbHash": "869d23e7148050d8fcfb2f2127d031cca20ad1d07931916bab4d86c7bb8e3960",
+      "canvasHash": "abc96885c21a02e1621bc1360a0f5f15e225e2bd11c0d818e3ae8cae1b95617e",
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798546896018,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      }
+    }
+  ]
+}

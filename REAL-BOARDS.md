@@ -102,5 +102,4 @@ node cli.mjs scan $kb --dir out/kb --read out/kb-open.csv
 
 应得到 `scan.status = complete`、`any.status = ambiguous`、`any.count = "2"`，退出码为 2。缺轮时先看扫描状态，已完成的前几轮可能单独给出唯一解。
 
-原工程严格格式检查分别报 63 和 73 条 `SCHEMA_REQUIRED`。两次生成的自检板均为 0 错误、0 警告，每张有 1 条 `REF_UNVERIFIABLE` 信息。原工程文件前后摘要一致。这里做了文件回读、格式检查和软件模拟，未做桌面编辑器回读、DRC 或实物测量。
-
+原工程严格格式检查分别报 63 和 73 条 `SCHEMA_REQUIRED`。两次生成的自检板均为 0 错误、0 警告，每张有 1 条 `REF_UNVERIFIABLE` 信息。原工程文件前后摘要一致。这组早期样本只做了文件回读、格式检查和软件模拟。后续桌面检查见[复核记录](REVIEW.md)，未做实物测量。

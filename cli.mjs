@@ -5,9 +5,10 @@ import {resolve,dirname,join} from 'node:path'
 import {readBoard} from './eda.mjs'
 import {openProject,read,outside} from './project-reader.mjs'
 import {makeScan} from './scan.mjs'
-import {replayRecord} from './followup.mjs'
+import {replayRecord,startSeries,compareSweep,sweepSummary} from './followup.mjs'
+import {stageMap,confirmMap,reviewReadings} from './evidence.mjs'
 import {remapPairs} from './mirror.mjs'
-import {openSource,exampleFile,parseMap,pinCSV,pickRows,design,exportPlan,verifyExport,dirName,analyze,eligible,digest} from './workflow.mjs'
+import {openSource,exampleFile,pinCSV,pickRows,design,exportPlan,verifyExport,dirName,analyze,eligible,digest} from './workflow.mjs'
 import {checkFormat} from './native.mjs'
 import {inspectEditor,locatePad,verifyEditorCard,readEditorSelection} from './editor.mjs'
 import {acceptDesktopCopy} from './desktop.mjs'
@@ -18,10 +19,10 @@ const usage=`先验夹具   ·   Node.js 22.14+
   node cli.mjs sample forty --out out/forty --goal resilient
   node cli.mjs inspect <工程.eprj3> [--pcb 板名.epcb2]
   node cli.mjs template <工程.eprj3> --lines 21,25,29,33 --out map.csv [--face bottom]
-  node cli.mjs plan <工程.eprj3> --map map.csv --out new-dir [--goal auto|one|reference|economy|resilient]
+  node cli.mjs plan <工程.eprj3> --map map.csv --out new-dir [--goal auto|one|reference|economy|resilient] [--confirm-fixed 1=CH01,2=CH02]
   node cli.mjs verify <工程.eprj3> --dir new-dir [--native] [--cli 官方路径]
-  node cli.mjs scan <工程.eprj3> --dir new-dir --read 实际填写的表.csv
-  node cli.mjs scan <工程.eprj3> --dir new-dir --record 解压的复算记录目录
+  node cli.mjs scan <工程.eprj3> --dir new-dir --read 实际填写的表.csv [--repeat 复扫.csv]
+  node cli.mjs scan <工程.eprj3> --dir new-dir --record 解压的复算记录目录 [--repeat 复扫.csv]
   node cli.mjs format <PCB.epcb2> [--cli 官方路径]
   node cli.mjs doctor
   node cli.mjs desktop <原工程.eprj3> --dir 自检板目录 --out 新验收目录 [--image]
@@ -33,6 +34,7 @@ const usage=`先验夹具   ·   Node.js 22.14+
 
 以上输入均按 UTF-8。template 的行号取自 inspect，不是丝印针号。多 PCB 用 --pcb 指定文件名。
 背面接触请在 template 和 plan 都指定 --face bottom。只读原工程，不覆盖已有输出。
+针表有核准标记时，plan 要求另行确认准确对应关系。scan 返回 0 只表示在原假设下有唯一解释。
 --native 做官方文件格式检查。live 另需在桌面打开指定自检板。--select 会移动画布并更改选区。
 desktop 在 Windows 专业版中逐轮打开新副本，回读后跑 DRC。--image 另存编辑器画布。`
 const print=data=>console.log(JSON.stringify(data,null,2))
@@ -151,13 +153,15 @@ async function desktop(source,plan,reports,files,v){
 }
 
 async function run() {
-  const options=Object.fromEntries(['pcb','lines','line','face','dir','out','goal','map','read','record','session','round','cli']
+  const options=Object.fromEntries(['pcb','lines','line','face','dir','out','goal','map','read','record','repeat','confirm-fixed','session','round','cli']
     .map(k=>[k,{type:'string'}]))
   for(const k of ['native','select','help','image'])options[k]={type:'boolean'}
   const {values:v,positionals:[cmd,path,...more]}=parseArgs({allowPositionals:true,options})
   if(!cmd||v.help){console.log(usage);return}
   need(!more.length,'参数过多，请核对路径引号')
   need(v.record===undefined||cmd==='scan','--record 仅供 scan 复算读数。')
+  need(v.repeat===undefined||cmd==='scan'&&v.repeat,'--repeat 仅供 scan 对照复扫表。')
+  need(v['confirm-fixed']===undefined||cmd==='plan'&&v['confirm-fixed'],'--confirm-fixed 仅供 plan 确认针号和通道。')
   if(cmd==='doctor'){
     const data=await inspectEditor()
     print(data)
@@ -198,7 +202,7 @@ async function run() {
     return print({contacts:pads.length,verified:0,next:'核对方向和通道后再设计。verified 仅用于独立核准的对应。'})
   }
   if(cmd==='plan'){
-    const rows=parseMap(source,await read(v.map,1e6),face)
+    const rows=confirmMap(stageMap(source,await read(v.map,1e6),face),v['confirm-fixed'])
     const plan=await design(source,rows,{face,goal:v.goal})
     if(!plan.rounds.length){print(describe(plan));process.exitCode=2;return}
     const files=await exportPlan(source,rows,plan),dir=await newPath(v.out,source.path)
@@ -211,10 +215,18 @@ async function run() {
   if(cmd==='desktop')return desktop(source,plan,reports,files,v)
   if(cmd==='scan'){
     need(Boolean(v.read)!==Boolean(v.record),'请选择 --read 读数表或 --record 复算目录，二选一。')
-    const series=v.record?await replayRecord(plan,files.get('pinmap.csv'),k=>read(join(v.record,k),6e6)):null
-    const result=series?.report??analyze(plan,await read(v.read,12e6))
-    const history=series?.steps.map(({pair,observed,before,after})=>({pair,observed,before,after}))
-    print({planId:plan.id,...result,history})
+    let series=v.record?await replayRecord(plan,files.get('pinmap.csv'),k=>read(join(v.record,k),6e6)):
+      startSeries(plan,await read(v.read,12e6))
+    if(v.repeat)series=compareSweep(series,await read(v.repeat,12e6))
+    const result=series.report
+    const repeat=series.repeats?.length?sweepSummary(series):undefined
+    if(series.blocked){
+      process.exitCode=2
+      return print({planId:plan.id,source:result.scan.source,repeat,
+        message:'同一张板前后读数不一致。原判断暂停，请核查接触、板号与接线后重新扫描。'})
+    }
+    const history=series.steps.map(({pair,observed,before,after})=>({pair,observed,before,after}))
+    print({planId:plan.id,...result,history,repeat,review:reviewReadings(plan,result,series.steps)})
     if(result.scan.status!=='complete'||result.any?.status!=='unique')process.exitCode=2
     return
   }

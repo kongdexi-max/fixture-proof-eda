@@ -4,6 +4,15 @@ import {reviewOrder} from './workorder.mjs'
 
 export const preferences=Object.freeze(['少换板','少接线','失联时更好排查'])
 
+// Clipboard presentation only. Never extract an object from surrounding
+// prose or repair its contents. Historical scoring uses checkPreference.
+export function checkPastedPreference(order,raw,confirmed) {
+  const wrapped=typeof raw==='string' && raw.length<=320 &&
+    /^[ \t\r\n]*```(?:json)?[ \t]*\r?\n([^`]+)\r?\n[ \t]*```[ \t\r\n]*$/i.exec(raw)
+  const reply=wrapped?wrapped[1]:raw
+  return {...checkPreference(order,reply,confirmed),wrapped:!!wrapped}
+}
+
 export function checkPreference(order,reply,confirmed) {
   const review=reviewOrder(order,reply)
   if(review.status!=='review')return {...review,proposed:null,approved:null}

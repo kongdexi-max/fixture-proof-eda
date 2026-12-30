@@ -1,0 +1,397 @@
+{
+  "credit": "© 2026 KB84 contributors · KB84 AI + EDA · v1.0.0",
+  "origin": "https://github.com/xiaotian-R/kb84-ai-eda/tree/2d35f4830bfb0e014e4e06284a4b9f8dc55b7d7b/hardware/N32H473_KB84_PCB_V1_5",
+  "change": "2026-12-30 · 只取五个独立焊盘的标识与位置，另行设计两张测试板。接线、故障和读数为本工具演练假设，未测试原键盘。",
+  "cards": {
+    "FP_07974965_A/FP_07974965_A.eprj3": "{\n  \"name\": \"FP_07974965_A\",\n  \"created_at\": \"2026-12-30 03:11:34\",\n  \"updated_at\": \"2026-12-30 03:11:34\",\n  \"archive\": false,\n  \"cbb_project\": 0,\n  \"ticket\": 1,\n  \"g_ticket\": 1,\n  \"boards\": [],\n  \"block_symbol_attrs_groups\": {},\n  \"default_sheet\": \"de72590ba5cb5fa0\",\n  \"branch_uuid\": \"\",\n  \"pcb_count\": 1,\n  \"format\": \"folder\",\n  \"profile\": {\n    \"boards\": {\n      \"7bc5e0c7cf306d4b\": {\n        \"uuid\": \"7bc5e0c7cf306d4b\",\n        \"title\": \"FP_07974965_A\",\n        \"zIndex\": 1\n      }\n    },\n    \"schematics\": {},\n    \"sheets\": {},\n    \"pcbs\": {\n      \"de72590ba5cb5fa0\": {\n        \"uuid\": \"de72590ba5cb5fa0\",\n        \"title\": \"FP_07974965_A\",\n        \"board\": \"7bc5e0c7cf306d4b\",\n        \"parent_uuid\": \"\",\n        \"source\": \"\",\n        \"version\": \"1798600294029\",\n        \"updateTime\": 1798600294029\n      }\n    },\n    \"panels\": {},\n    \"blockSymbols\": {},\n    \"owner\": {},\n    \"simSchematics\": {},\n    \"simulations\": {}\n  },\n  \"config\": {\n    \"defaultSheet\": \"de72590ba5cb5fa0\",\n    \"settings\": {}\n  }\n}",
+    "FP_07974965_A/pcb/FP_07974965_A.epcb2": "{\"type\":\"DOCHEAD\",\"ticket\":1}||{\"docType\":\"FOOTPRINT\",\"client\":\"84fddc8ba3d5dced\",\"uuid\":\"11900ba4f7a1e8cc\",\"updateTime\":1798600294029,\"version\":\"1798600294029\",\"editVersion\":\"4.1.140\",\"user\":{}}|\n{\"type\":\"META\",\"ticket\":2,\"id\":\"META\"}||{\"title\":\"Probe-50-Top\",\"description\":\"Single probe contact\",\"tags\":[],\"source\":\"\"}|\n{\"type\":\"CANVAS\",\"ticket\":3,\"id\":\"CANVAS\"}||{\"originX\":0,\"originY\":0,\"unit\":\"mil\",\"gridXSize\":25,\"gridYSize\":25,\"snapXSize\":5,\"snapYSize\":5,\"altSnapXSize\":1,\"altSnapYSize\":1,\"gridType\":\"OUTLETS\",\"multiGridType\":\"NONE\",\"multiGridRatio\":5,\"highlightValue\":0.5,\"layerBrightness\":\"NORMAL\"}|\n{\"type\":\"LAYER\",\"ticket\":4,\"id\":\"[\\\"LAYER\\\",1]\"}||{\"layerId\":1,\"layerType\":\"TOP\",\"layerName\":\"TOP\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#EB5537\",\"activateTransparency\":1,\"inactiveColor\":\"#EB5537\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":5,\"id\":\"[\\\"LAYER\\\",2]\"}||{\"layerId\":2,\"layerType\":\"BOTTOM\",\"layerName\":\"BOTTOM\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#3587D4\",\"activateTransparency\":1,\"inactiveColor\":\"#3587D4\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":6,\"id\":\"[\\\"LAYER\\\",3]\"}||{\"layerId\":3,\"layerType\":\"TOP_SILK\",\"layerName\":\"TOP SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#FFF3D0\",\"activateTransparency\":1,\"inactiveColor\":\"#FFF3D0\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":7,\"id\":\"[\\\"LAYER\\\",4]\"}||{\"layerId\":4,\"layerType\":\"BOT_SILK\",\"layerName\":\"BOT SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#E6DCC3\",\"activateTransparency\":1,\"inactiveColor\":\"#E6DCC3\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":8,\"id\":\"[\\\"LAYER\\\",5]\"}||{\"layerId\":5,\"layerType\":\"TOP_SOLDER_MASK\",\"layerName\":\"TOP SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#65BA92\",\"activateTransparency\":1,\"inactiveColor\":\"#65BA92\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":9,\"id\":\"[\\\"LAYER\\\",6]\"}||{\"layerId\":6,\"layerType\":\"BOT_SOLDER_MASK\",\"layerName\":\"BOT SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#548967\",\"activateTransparency\":1,\"inactiveColor\":\"#548967\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":10,\"id\":\"[\\\"LAYER\\\",11]\"}||{\"layerId\":11,\"layerType\":\"OUTLINE\",\"layerName\":\"OUTLINE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#D9A5FF\",\"activateTransparency\":1,\"inactiveColor\":\"#D9A5FF\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":11,\"id\":\"[\\\"LAYER\\\",12]\"}||{\"layerId\":12,\"layerType\":\"MULTI\",\"layerName\":\"MULTI\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#F6BD56\",\"activateTransparency\":1,\"inactiveColor\":\"#F6BD56\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":12,\"id\":\"[\\\"LAYER\\\",47]\"}||{\"layerId\":47,\"layerType\":\"HOLE\",\"layerName\":\"HOLE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#999999\",\"activateTransparency\":1,\"inactiveColor\":\"#999999\",\"inactiveTransparency\":0.4}|\n{\"type\":\"ACTIVE_LAYER\",\"ticket\":13,\"id\":\"ACTIVE_LAYER\"}||{\"layerId\":1}|\n{\"type\":\"NET\",\"ticket\":14,\"id\":\"[\\\"NET\\\",\\\"\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"PAD\",\"ticket\":15,\"id\":\"d385fff51bdcffe7\"}||{\"groupId\":0,\"layerId\":1,\"netName\":\"\",\"num\":\"1\",\"centerX\":0,\"centerY\":0,\"padAngle\":0,\"hole\":null,\"plated\":false,\"padType\":\"TEST\",\"defaultPad\":{\"padType\":\"ELLIPSE\",\"width\":50,\"height\":50},\"specialPad\":[],\"padOffsetX\":0,\"padOffsetY\":0,\"relativeAngle\":null,\"topSolderExpansion\":3,\"bottomSolderExpansion\":null,\"topPasteExpansion\":-25,\"bottomPasteExpansion\":null,\"locked\":false,\"zIndex\":1,\"connectMode\":null,\"spokeSpace\":null,\"spokeWidth\":null,\"spokeAngle\":null,\"padLen\":0}|\n{\"type\":\"DOCHEAD\",\"ticket\":16}||{\"docType\":\"PCB\",\"client\":\"84fddc8ba3d5dced\",\"uuid\":\"de72590ba5cb5fa0\",\"updateTime\":1798600294029,\"version\":\"1798600294029\",\"editVersion\":\"4.1.140\",\"user\":{}}|\n{\"type\":\"META\",\"ticket\":17,\"id\":\"META\"}||{\"title\":\"FP_07974965_A\",\"parent\":\"\",\"source\":\"\",\"board\":\"7bc5e0c7cf306d4b\",\"zIndex\":1}|\n{\"type\":\"CANVAS\",\"ticket\":18,\"id\":\"CANVAS\"}||{\"originX\":0,\"originY\":0,\"unit\":\"mil\",\"gridXSize\":25,\"gridYSize\":25,\"snapXSize\":5,\"snapYSize\":5,\"altSnapXSize\":1,\"altSnapYSize\":1,\"gridType\":\"OUTLETS\",\"multiGridType\":\"NONE\",\"multiGridRatio\":5,\"highlightValue\":0.5,\"layerBrightness\":\"NORMAL\"}|\n{\"type\":\"LAYER\",\"ticket\":19,\"id\":\"[\\\"LAYER\\\",1]\"}||{\"layerId\":1,\"layerType\":\"TOP\",\"layerName\":\"TOP\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#EB5537\",\"activateTransparency\":1,\"inactiveColor\":\"#EB5537\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":20,\"id\":\"[\\\"LAYER\\\",2]\"}||{\"layerId\":2,\"layerType\":\"BOTTOM\",\"layerName\":\"BOTTOM\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#3587D4\",\"activateTransparency\":1,\"inactiveColor\":\"#3587D4\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":21,\"id\":\"[\\\"LAYER\\\",3]\"}||{\"layerId\":3,\"layerType\":\"TOP_SILK\",\"layerName\":\"TOP SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#FFF3D0\",\"activateTransparency\":1,\"inactiveColor\":\"#FFF3D0\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":22,\"id\":\"[\\\"LAYER\\\",4]\"}||{\"layerId\":4,\"layerType\":\"BOT_SILK\",\"layerName\":\"BOT SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#E6DCC3\",\"activateTransparency\":1,\"inactiveColor\":\"#E6DCC3\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":23,\"id\":\"[\\\"LAYER\\\",5]\"}||{\"layerId\":5,\"layerType\":\"TOP_SOLDER_MASK\",\"layerName\":\"TOP SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#65BA92\",\"activateTransparency\":1,\"inactiveColor\":\"#65BA92\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":24,\"id\":\"[\\\"LAYER\\\",6]\"}||{\"layerId\":6,\"layerType\":\"BOT_SOLDER_MASK\",\"layerName\":\"BOT SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#548967\",\"activateTransparency\":1,\"inactiveColor\":\"#548967\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":25,\"id\":\"[\\\"LAYER\\\",11]\"}||{\"layerId\":11,\"layerType\":\"OUTLINE\",\"layerName\":\"OUTLINE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#D9A5FF\",\"activateTransparency\":1,\"inactiveColor\":\"#D9A5FF\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":26,\"id\":\"[\\\"LAYER\\\",12]\"}||{\"layerId\":12,\"layerType\":\"MULTI\",\"layerName\":\"MULTI\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#F6BD56\",\"activateTransparency\":1,\"inactiveColor\":\"#F6BD56\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":27,\"id\":\"[\\\"LAYER\\\",47]\"}||{\"layerId\":47,\"layerType\":\"HOLE\",\"layerName\":\"HOLE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#999999\",\"activateTransparency\":1,\"inactiveColor\":\"#999999\",\"inactiveTransparency\":0.4}|\n{\"type\":\"ACTIVE_LAYER\",\"ticket\":28,\"id\":\"ACTIVE_LAYER\"}||{\"layerId\":1}|\n{\"type\":\"NET\",\"ticket\":29,\"id\":\"[\\\"NET\\\",\\\"\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":30,\"id\":\"[\\\"NET\\\",\\\"PAIR_1_2\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":31,\"id\":\"[\\\"NET\\\",\\\"PAIR_3_4\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":32,\"id\":\"[\\\"NET\\\",\\\"OPEN_5\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"BOARD\",\"ticket\":33,\"id\":\"BOARD\"}||{\"path\":[[\"R\",6454.484252,-349.606299,1343,510,0,30]]}|\n{\"type\":\"POLY\",\"ticket\":34,\"id\":\"e6ae9943f64edeb1\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"\",\"layerId\":11,\"width\":4,\"path\":[\"R\",6454.484252,-349.606299,1343,510,0,30],\"polyType\":\"BOARD_OUTLINE\"}|\n{\"type\":\"STRING\",\"ticket\":35,\"id\":\"d96d57fef1c45f3f\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupId\":0,\"x\":7125.984252,\"y\":-409.606299,\"text\":\"FP_07974965_A\",\"fontSize\":30}|\n{\"type\":\"COMPONENT\",\"ticket\":36,\"id\":\"f726aba1e733e0b1\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":6574.80315,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"5fce5dcec0e48e03\",\"FootprintName\":\"{\\\"uuid\\\":\\\"11900ba4f7a1e8cc\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":37,\"id\":\"f726aba1e733e0b18254c919c2c06b60\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"f726aba1e733e0b1\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP1\",\"x\":6574.80315,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":38,\"id\":\"f726aba1e733e0b106b60db5cc652c7e\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"f726aba1e733e0b1\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"11900ba4f7a1e8cc\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":39,\"id\":\"[\\\"PAD_NET\\\",\\\"f726aba1e733e0b1\\\",\\\"1\\\",\\\"d385fff51bdcffe7\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_1_2\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":40,\"id\":\"4bc47b241a4518f0\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":6850.393701,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"92fc8b89113927ae\",\"FootprintName\":\"{\\\"uuid\\\":\\\"11900ba4f7a1e8cc\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":41,\"id\":\"4bc47b241a4518f0b4262b44605117f9\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"4bc47b241a4518f0\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP2\",\"x\":6850.393701,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":42,\"id\":\"4bc47b241a4518f0c38db7928ae8f875\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"4bc47b241a4518f0\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"11900ba4f7a1e8cc\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":43,\"id\":\"[\\\"PAD_NET\\\",\\\"4bc47b241a4518f0\\\",\\\"1\\\",\\\"d385fff51bdcffe7\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_1_2\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":44,\"id\":\"18795c9bde591d9f\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":7125.984252,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"f78e456749b14696\",\"FootprintName\":\"{\\\"uuid\\\":\\\"11900ba4f7a1e8cc\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":45,\"id\":\"18795c9bde591d9f49ecef4538f5d728\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"18795c9bde591d9f\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP3\",\"x\":7125.984252,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":46,\"id\":\"18795c9bde591d9fb7bf139ff5fb2f87\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"18795c9bde591d9f\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"11900ba4f7a1e8cc\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":47,\"id\":\"[\\\"PAD_NET\\\",\\\"18795c9bde591d9f\\\",\\\"1\\\",\\\"d385fff51bdcffe7\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_3_4\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":48,\"id\":\"e532f3782256a7b4\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":7401.574803,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"f16b6d6938422615\",\"FootprintName\":\"{\\\"uuid\\\":\\\"11900ba4f7a1e8cc\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":49,\"id\":\"e532f3782256a7b43e542fbeef383435\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"e532f3782256a7b4\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP4\",\"x\":7401.574803,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":50,\"id\":\"e532f3782256a7b4ff5318ae393d02ec\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"e532f3782256a7b4\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"11900ba4f7a1e8cc\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":51,\"id\":\"[\\\"PAD_NET\\\",\\\"e532f3782256a7b4\\\",\\\"1\\\",\\\"d385fff51bdcffe7\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_3_4\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":52,\"id\":\"c8db26df021d70a8\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":7677.165354,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"b8c90c3f1bd102da\",\"FootprintName\":\"{\\\"uuid\\\":\\\"11900ba4f7a1e8cc\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":53,\"id\":\"c8db26df021d70a8066821ef951e9c22\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"c8db26df021d70a8\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP5\",\"x\":7677.165354,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":54,\"id\":\"c8db26df021d70a85886d043770bd9ad\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"c8db26df021d70a8\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"11900ba4f7a1e8cc\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":55,\"id\":\"[\\\"PAD_NET\\\",\\\"c8db26df021d70a8\\\",\\\"1\\\",\\\"d385fff51bdcffe7\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"OPEN_5\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"LINE\",\"ticket\":56,\"id\":\"e2978760157fc957\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"PAIR_1_2\",\"layerId\":1,\"startX\":6574.80315,\"startY\":-649.606299,\"endX\":6850.393701,\"endY\":-649.606299,\"width\":12}|\n{\"type\":\"LINE\",\"ticket\":57,\"id\":\"998b26335925ade4\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"PAIR_3_4\",\"layerId\":1,\"startX\":7125.984252,\"startY\":-649.606299,\"endX\":7401.574803,\"endY\":-649.606299,\"width\":12}|\n",
+    "FP_07974965_B/FP_07974965_B.eprj3": "{\n  \"name\": \"FP_07974965_B\",\n  \"created_at\": \"2026-12-30 03:11:34\",\n  \"updated_at\": \"2026-12-30 03:11:34\",\n  \"archive\": false,\n  \"cbb_project\": 0,\n  \"ticket\": 1,\n  \"g_ticket\": 1,\n  \"boards\": [],\n  \"block_symbol_attrs_groups\": {},\n  \"default_sheet\": \"584c3d006f1048f7\",\n  \"branch_uuid\": \"\",\n  \"pcb_count\": 1,\n  \"format\": \"folder\",\n  \"profile\": {\n    \"boards\": {\n      \"22c55d8bb7a52db4\": {\n        \"uuid\": \"22c55d8bb7a52db4\",\n        \"title\": \"FP_07974965_B\",\n        \"zIndex\": 1\n      }\n    },\n    \"schematics\": {},\n    \"sheets\": {},\n    \"pcbs\": {\n      \"584c3d006f1048f7\": {\n        \"uuid\": \"584c3d006f1048f7\",\n        \"title\": \"FP_07974965_B\",\n        \"board\": \"22c55d8bb7a52db4\",\n        \"parent_uuid\": \"\",\n        \"source\": \"\",\n        \"version\": \"1798600294034\",\n        \"updateTime\": 1798600294034\n      }\n    },\n    \"panels\": {},\n    \"blockSymbols\": {},\n    \"owner\": {},\n    \"simSchematics\": {},\n    \"simulations\": {}\n  },\n  \"config\": {\n    \"defaultSheet\": \"584c3d006f1048f7\",\n    \"settings\": {}\n  }\n}",
+    "FP_07974965_B/pcb/FP_07974965_B.epcb2": "{\"type\":\"DOCHEAD\",\"ticket\":1}||{\"docType\":\"FOOTPRINT\",\"client\":\"4b0117edfe34d829\",\"uuid\":\"fbd3b2e810f2f707\",\"updateTime\":1798600294034,\"version\":\"1798600294034\",\"editVersion\":\"4.1.140\",\"user\":{}}|\n{\"type\":\"META\",\"ticket\":2,\"id\":\"META\"}||{\"title\":\"Probe-50-Top\",\"description\":\"Single probe contact\",\"tags\":[],\"source\":\"\"}|\n{\"type\":\"CANVAS\",\"ticket\":3,\"id\":\"CANVAS\"}||{\"originX\":0,\"originY\":0,\"unit\":\"mil\",\"gridXSize\":25,\"gridYSize\":25,\"snapXSize\":5,\"snapYSize\":5,\"altSnapXSize\":1,\"altSnapYSize\":1,\"gridType\":\"OUTLETS\",\"multiGridType\":\"NONE\",\"multiGridRatio\":5,\"highlightValue\":0.5,\"layerBrightness\":\"NORMAL\"}|\n{\"type\":\"LAYER\",\"ticket\":4,\"id\":\"[\\\"LAYER\\\",1]\"}||{\"layerId\":1,\"layerType\":\"TOP\",\"layerName\":\"TOP\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#EB5537\",\"activateTransparency\":1,\"inactiveColor\":\"#EB5537\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":5,\"id\":\"[\\\"LAYER\\\",2]\"}||{\"layerId\":2,\"layerType\":\"BOTTOM\",\"layerName\":\"BOTTOM\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#3587D4\",\"activateTransparency\":1,\"inactiveColor\":\"#3587D4\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":6,\"id\":\"[\\\"LAYER\\\",3]\"}||{\"layerId\":3,\"layerType\":\"TOP_SILK\",\"layerName\":\"TOP SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#FFF3D0\",\"activateTransparency\":1,\"inactiveColor\":\"#FFF3D0\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":7,\"id\":\"[\\\"LAYER\\\",4]\"}||{\"layerId\":4,\"layerType\":\"BOT_SILK\",\"layerName\":\"BOT SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#E6DCC3\",\"activateTransparency\":1,\"inactiveColor\":\"#E6DCC3\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":8,\"id\":\"[\\\"LAYER\\\",5]\"}||{\"layerId\":5,\"layerType\":\"TOP_SOLDER_MASK\",\"layerName\":\"TOP SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#65BA92\",\"activateTransparency\":1,\"inactiveColor\":\"#65BA92\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":9,\"id\":\"[\\\"LAYER\\\",6]\"}||{\"layerId\":6,\"layerType\":\"BOT_SOLDER_MASK\",\"layerName\":\"BOT SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#548967\",\"activateTransparency\":1,\"inactiveColor\":\"#548967\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":10,\"id\":\"[\\\"LAYER\\\",11]\"}||{\"layerId\":11,\"layerType\":\"OUTLINE\",\"layerName\":\"OUTLINE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#D9A5FF\",\"activateTransparency\":1,\"inactiveColor\":\"#D9A5FF\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":11,\"id\":\"[\\\"LAYER\\\",12]\"}||{\"layerId\":12,\"layerType\":\"MULTI\",\"layerName\":\"MULTI\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#F6BD56\",\"activateTransparency\":1,\"inactiveColor\":\"#F6BD56\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":12,\"id\":\"[\\\"LAYER\\\",47]\"}||{\"layerId\":47,\"layerType\":\"HOLE\",\"layerName\":\"HOLE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#999999\",\"activateTransparency\":1,\"inactiveColor\":\"#999999\",\"inactiveTransparency\":0.4}|\n{\"type\":\"ACTIVE_LAYER\",\"ticket\":13,\"id\":\"ACTIVE_LAYER\"}||{\"layerId\":1}|\n{\"type\":\"NET\",\"ticket\":14,\"id\":\"[\\\"NET\\\",\\\"\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"PAD\",\"ticket\":15,\"id\":\"a351e26ea3c4317c\"}||{\"groupId\":0,\"layerId\":1,\"netName\":\"\",\"num\":\"1\",\"centerX\":0,\"centerY\":0,\"padAngle\":0,\"hole\":null,\"plated\":false,\"padType\":\"TEST\",\"defaultPad\":{\"padType\":\"ELLIPSE\",\"width\":50,\"height\":50},\"specialPad\":[],\"padOffsetX\":0,\"padOffsetY\":0,\"relativeAngle\":null,\"topSolderExpansion\":3,\"bottomSolderExpansion\":null,\"topPasteExpansion\":-25,\"bottomPasteExpansion\":null,\"locked\":false,\"zIndex\":1,\"connectMode\":null,\"spokeSpace\":null,\"spokeWidth\":null,\"spokeAngle\":null,\"padLen\":0}|\n{\"type\":\"DOCHEAD\",\"ticket\":16}||{\"docType\":\"PCB\",\"client\":\"4b0117edfe34d829\",\"uuid\":\"584c3d006f1048f7\",\"updateTime\":1798600294034,\"version\":\"1798600294034\",\"editVersion\":\"4.1.140\",\"user\":{}}|\n{\"type\":\"META\",\"ticket\":17,\"id\":\"META\"}||{\"title\":\"FP_07974965_B\",\"parent\":\"\",\"source\":\"\",\"board\":\"22c55d8bb7a52db4\",\"zIndex\":1}|\n{\"type\":\"CANVAS\",\"ticket\":18,\"id\":\"CANVAS\"}||{\"originX\":0,\"originY\":0,\"unit\":\"mil\",\"gridXSize\":25,\"gridYSize\":25,\"snapXSize\":5,\"snapYSize\":5,\"altSnapXSize\":1,\"altSnapYSize\":1,\"gridType\":\"OUTLETS\",\"multiGridType\":\"NONE\",\"multiGridRatio\":5,\"highlightValue\":0.5,\"layerBrightness\":\"NORMAL\"}|\n{\"type\":\"LAYER\",\"ticket\":19,\"id\":\"[\\\"LAYER\\\",1]\"}||{\"layerId\":1,\"layerType\":\"TOP\",\"layerName\":\"TOP\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#EB5537\",\"activateTransparency\":1,\"inactiveColor\":\"#EB5537\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":20,\"id\":\"[\\\"LAYER\\\",2]\"}||{\"layerId\":2,\"layerType\":\"BOTTOM\",\"layerName\":\"BOTTOM\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#3587D4\",\"activateTransparency\":1,\"inactiveColor\":\"#3587D4\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":21,\"id\":\"[\\\"LAYER\\\",3]\"}||{\"layerId\":3,\"layerType\":\"TOP_SILK\",\"layerName\":\"TOP SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#FFF3D0\",\"activateTransparency\":1,\"inactiveColor\":\"#FFF3D0\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":22,\"id\":\"[\\\"LAYER\\\",4]\"}||{\"layerId\":4,\"layerType\":\"BOT_SILK\",\"layerName\":\"BOT SILK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#E6DCC3\",\"activateTransparency\":1,\"inactiveColor\":\"#E6DCC3\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":23,\"id\":\"[\\\"LAYER\\\",5]\"}||{\"layerId\":5,\"layerType\":\"TOP_SOLDER_MASK\",\"layerName\":\"TOP SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#65BA92\",\"activateTransparency\":1,\"inactiveColor\":\"#65BA92\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":24,\"id\":\"[\\\"LAYER\\\",6]\"}||{\"layerId\":6,\"layerType\":\"BOT_SOLDER_MASK\",\"layerName\":\"BOT SOLDER MASK\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#548967\",\"activateTransparency\":1,\"inactiveColor\":\"#548967\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":25,\"id\":\"[\\\"LAYER\\\",11]\"}||{\"layerId\":11,\"layerType\":\"OUTLINE\",\"layerName\":\"OUTLINE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#D9A5FF\",\"activateTransparency\":1,\"inactiveColor\":\"#D9A5FF\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":26,\"id\":\"[\\\"LAYER\\\",12]\"}||{\"layerId\":12,\"layerType\":\"MULTI\",\"layerName\":\"MULTI\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#F6BD56\",\"activateTransparency\":1,\"inactiveColor\":\"#F6BD56\",\"inactiveTransparency\":0.4}|\n{\"type\":\"LAYER\",\"ticket\":27,\"id\":\"[\\\"LAYER\\\",47]\"}||{\"layerId\":47,\"layerType\":\"HOLE\",\"layerName\":\"HOLE\",\"use\":true,\"show\":true,\"locked\":false,\"activeColor\":\"#999999\",\"activateTransparency\":1,\"inactiveColor\":\"#999999\",\"inactiveTransparency\":0.4}|\n{\"type\":\"ACTIVE_LAYER\",\"ticket\":28,\"id\":\"ACTIVE_LAYER\"}||{\"layerId\":1}|\n{\"type\":\"NET\",\"ticket\":29,\"id\":\"[\\\"NET\\\",\\\"\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":30,\"id\":\"[\\\"NET\\\",\\\"OPEN_1\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":31,\"id\":\"[\\\"NET\\\",\\\"PAIR_2_3\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"NET\",\"ticket\":32,\"id\":\"[\\\"NET\\\",\\\"PAIR_4_5\\\"]\"}||{\"netType\":null,\"specialColor\":null,\"retLine\":true,\"differentialName\":null,\"isPositiveNet\":false,\"equalLengthGroupName\":null}|\n{\"type\":\"BOARD\",\"ticket\":33,\"id\":\"BOARD\"}||{\"path\":[[\"R\",6454.484252,-349.606299,1343,510,0,30]]}|\n{\"type\":\"POLY\",\"ticket\":34,\"id\":\"6955d897a68cc973\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"\",\"layerId\":11,\"width\":4,\"path\":[\"R\",6454.484252,-349.606299,1343,510,0,30],\"polyType\":\"BOARD_OUTLINE\"}|\n{\"type\":\"STRING\",\"ticket\":35,\"id\":\"b8f3c55937676079\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupId\":0,\"x\":7125.984252,\"y\":-409.606299,\"text\":\"FP_07974965_B\",\"fontSize\":30}|\n{\"type\":\"COMPONENT\",\"ticket\":36,\"id\":\"18580f74cc618dee\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":6574.80315,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"7da1e4e3b25d4b89\",\"FootprintName\":\"{\\\"uuid\\\":\\\"fbd3b2e810f2f707\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":37,\"id\":\"18580f74cc618dee504f456027797f48\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"18580f74cc618dee\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP1\",\"x\":6574.80315,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":38,\"id\":\"18580f74cc618deef0345734087413b6\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"18580f74cc618dee\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"fbd3b2e810f2f707\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":39,\"id\":\"[\\\"PAD_NET\\\",\\\"18580f74cc618dee\\\",\\\"1\\\",\\\"a351e26ea3c4317c\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"OPEN_1\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":40,\"id\":\"abd026785bc4bc0b\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":6850.393701,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"403d9e4132aff0e9\",\"FootprintName\":\"{\\\"uuid\\\":\\\"fbd3b2e810f2f707\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":41,\"id\":\"abd026785bc4bc0b7856d52196aa39b9\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"abd026785bc4bc0b\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP2\",\"x\":6850.393701,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":42,\"id\":\"abd026785bc4bc0b5462d365159c7131\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"abd026785bc4bc0b\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"fbd3b2e810f2f707\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":43,\"id\":\"[\\\"PAD_NET\\\",\\\"abd026785bc4bc0b\\\",\\\"1\\\",\\\"a351e26ea3c4317c\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_2_3\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":44,\"id\":\"8902d64016cc461a\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":7125.984252,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"41c61d2418746744\",\"FootprintName\":\"{\\\"uuid\\\":\\\"fbd3b2e810f2f707\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":45,\"id\":\"8902d64016cc461a28caf5c2d4fa74ee\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"8902d64016cc461a\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP3\",\"x\":7125.984252,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":46,\"id\":\"8902d64016cc461af22fa451bc9e3501\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"8902d64016cc461a\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"fbd3b2e810f2f707\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":47,\"id\":\"[\\\"PAD_NET\\\",\\\"8902d64016cc461a\\\",\\\"1\\\",\\\"a351e26ea3c4317c\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_2_3\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":48,\"id\":\"a568de71e70a0954\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":7401.574803,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"0a867ddcb76fbe71\",\"FootprintName\":\"{\\\"uuid\\\":\\\"fbd3b2e810f2f707\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":49,\"id\":\"a568de71e70a0954672ffd15007e9c33\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"a568de71e70a0954\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP4\",\"x\":7401.574803,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":50,\"id\":\"a568de71e70a09541a688618a88c7400\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"a568de71e70a0954\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"fbd3b2e810f2f707\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":51,\"id\":\"[\\\"PAD_NET\\\",\\\"a568de71e70a0954\\\",\\\"1\\\",\\\"a351e26ea3c4317c\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_4_5\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"COMPONENT\",\"ticket\":52,\"id\":\"0341cc4d09248bc2\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"layerId\":1,\"x\":7677.165354,\"y\":-649.606299,\"angle\":0,\"attrs\":{\"Unique ID\":\"eceda4de5de4082c\",\"FootprintName\":\"{\\\"uuid\\\":\\\"fbd3b2e810f2f707\\\",\\\"name\\\":\\\"Probe-50-Top\\\",\\\"source\\\":\\\"\\\"}\"},\"pinSwap\":false,\"pinSwapInfo\":{},\"footprintPrimitives\":true}|\n{\"type\":\"ATTR\",\"ticket\":53,\"id\":\"0341cc4d09248bc2194ab328e0e1053f\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":90,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"0341cc4d09248bc2\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Designator\",\"value\":\"TP5\",\"x\":7677.165354,\"y\":-537.606299,\"valueVisible\":true}|\n{\"type\":\"ATTR\",\"ticket\":54,\"id\":\"0341cc4d09248bc2e8b1172298449c66\"}||{\"partitionId\":\"\",\"layerId\":3,\"fontFamily\":\"default\",\"strokeWidth\":4,\"bold\":false,\"italic\":false,\"origin\":\"CENTER_MIDDLE\",\"angle\":0,\"reverse\":false,\"expansion\":0,\"mirror\":false,\"locked\":false,\"zIndex\":-1,\"groupID\":0,\"parentId\":\"0341cc4d09248bc2\",\"keyVisible\":false,\"fontSize\":24,\"key\":\"Footprint\",\"value\":\"fbd3b2e810f2f707\",\"x\":null,\"y\":null,\"valueVisible\":false}|\n{\"type\":\"PAD_NET\",\"ticket\":55,\"id\":\"[\\\"PAD_NET\\\",\\\"0341cc4d09248bc2\\\",\\\"1\\\",\\\"a351e26ea3c4317c\\\"]\"}||{\"partitionId\":\"\",\"padNet\":\"PAIR_4_5\",\"padLen\":null,\"propagationDelay\":null,\"attrsMap\":{}}|\n{\"type\":\"LINE\",\"ticket\":56,\"id\":\"844126f8e0dcbeb7\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"PAIR_2_3\",\"layerId\":1,\"startX\":6850.393701,\"startY\":-649.606299,\"endX\":7125.984252,\"endY\":-649.606299,\"width\":12}|\n{\"type\":\"LINE\",\"ticket\":57,\"id\":\"81e2669f772a01e3\"}||{\"partitionId\":\"\",\"groupId\":0,\"locked\":false,\"zIndex\":-1,\"netName\":\"PAIR_4_5\",\"layerId\":1,\"startX\":7401.574803,\"startY\":-649.606299,\"endX\":7677.165354,\"endY\":-649.606299,\"width\":12}|\n",
+    "README.txt": "先验夹具 · 无源自检板方案\r\n方案编号 07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4\r\n\r\n原板 PCB1   元件面\r\n顶面坐标按工程数据原点，X 向右、Y 向上。\r\n定位坐标仅对应选中触点，不含原板机械基准。自检板为独立板，外形不等同于待测板。\r\n请核准板面、方向、接点、通道与自检板接法。取下待测板，切断电源。不要在带电板上跨接。\r\n按板上方案编号最后的 A、B、C 等字母顺序，每轮只换一块板。配套索引和 pcb 子目录要一起保留。\r\nscan.csv 留空待填。每对按两个方向记录，通填 1，断填 0，未测请留空。expected.csv 只列应通的线对。\r\n只有自检板的每条连线都已独立核准，才适合据此排查夹具。未验证制造、机械适配或实物性能。\r\n50 mil 顶层无孔圆焊盘，12 mil 直线，10 mil 铜边间距。交给制板前请用嘉立创 EDA 单独复核 DRC。\r\n记录含设计位号、网络名、坐标和仪表通道，请仅向获准人员分享。",
+    "expected.csv": "﻿round,probe_a,channel_a,probe_b,channel_b,expected\r\n1,1,CH01,2,CH02,通\r\n1,3,CH03,4,CH04,通\r\n2,2,CH02,3,CH03,通\r\n2,4,CH04,5,CH05,通\r\n",
+    "pinmap.csv": "﻿source,face,probe,channel,ref,pin,line,x_mm,y_mm,side,net,verified\r\nsha256:62d162a0e429792a20c366e6d15c6ed13e3cfda508ce198eaff4e4f4321e9853,top,1,CH01,ref:@PAD,pin:TP_VBUS,5013,167,-16.5,top,net:VBUS_RAW,1\r\nsha256:62d162a0e429792a20c366e6d15c6ed13e3cfda508ce198eaff4e4f4321e9853,top,2,CH02,ref:@PAD,pin:TP_5V_SYS,5015,174,-16.5,top,net:$6N2,0\r\nsha256:62d162a0e429792a20c366e6d15c6ed13e3cfda508ce198eaff4e4f4321e9853,top,3,CH03,ref:@PAD,pin:TP_3V3,5017,181,-16.5,top,net:+3V3,0\r\nsha256:62d162a0e429792a20c366e6d15c6ed13e3cfda508ce198eaff4e4f4321e9853,top,4,CH04,ref:@PAD,pin:TP_5V_LED,5019,188,-16.5,top,net:5V_LED,0\r\nsha256:62d162a0e429792a20c366e6d15c6ed13e3cfda508ce198eaff4e4f4321e9853,top,5,CH05,ref:@PAD,pin:TP_GND,5021,195,-16.5,top,net:GND,1\r\n",
+    "plan.json": "{\n  \"format\": \"fixture-proof-eda/1\",\n  \"id\": \"07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4\",\n  \"binding\": {\n    \"name\": \"PCB1\",\n    \"uuid\": \"8bf9f6eb056cf9d0\",\n    \"version\": \"1796130789772\",\n    \"pcbName\": \"PCB1.epcb2\",\n    \"projectHash\": \"7ec541f7169e8933a92d863030456e2297209f0f2899e25d5632ad8a141fd6b0\",\n    \"pcbHash\": \"8805912fc023358a7435ecc25ac76e2e53324968b2dc8419fc07405f2180e842\"\n  },\n  \"face\": \"top\",\n  \"goal\": \"resilient\",\n  \"points\": [\n    {\n      \"id\": 1,\n      \"channel\": \"CH01\",\n      \"key\": \"[\\\"8bf9f6eb056cf9d0\\\",null,\\\"6544af2603fb5481\\\"]\",\n      \"ref\": \"@PAD\",\n      \"pin\": \"TP_VBUS\",\n      \"line\": 5013,\n      \"net\": \"VBUS_RAW\",\n      \"side\": \"top\",\n      \"sourceX\": 167,\n      \"sourceY\": -16.5,\n      \"x\": 167,\n      \"y\": -16.5,\n      \"verified\": true\n    },\n    {\n      \"id\": 2,\n      \"channel\": \"CH02\",\n      \"key\": \"[\\\"8bf9f6eb056cf9d0\\\",null,\\\"bd688435ad4ac49e\\\"]\",\n      \"ref\": \"@PAD\",\n      \"pin\": \"TP_5V_SYS\",\n      \"line\": 5015,\n      \"net\": \"$6N2\",\n      \"side\": \"top\",\n      \"sourceX\": 174,\n      \"sourceY\": -16.5,\n      \"x\": 174,\n      \"y\": -16.5,\n      \"verified\": false\n    },\n    {\n      \"id\": 3,\n      \"channel\": \"CH03\",\n      \"key\": \"[\\\"8bf9f6eb056cf9d0\\\",null,\\\"bfed0cf9ff4c8e7c\\\"]\",\n      \"ref\": \"@PAD\",\n      \"pin\": \"TP_3V3\",\n      \"line\": 5017,\n      \"net\": \"+3V3\",\n      \"side\": \"top\",\n      \"sourceX\": 181,\n      \"sourceY\": -16.5,\n      \"x\": 181,\n      \"y\": -16.5,\n      \"verified\": false\n    },\n    {\n      \"id\": 4,\n      \"channel\": \"CH04\",\n      \"key\": \"[\\\"8bf9f6eb056cf9d0\\\",null,\\\"74deaeb14a813f97\\\"]\",\n      \"ref\": \"@PAD\",\n      \"pin\": \"TP_5V_LED\",\n      \"line\": 5019,\n      \"net\": \"5V_LED\",\n      \"side\": \"top\",\n      \"sourceX\": 188,\n      \"sourceY\": -16.5,\n      \"x\": 188,\n      \"y\": -16.5,\n      \"verified\": false\n    },\n    {\n      \"id\": 5,\n      \"channel\": \"CH05\",\n      \"key\": \"[\\\"8bf9f6eb056cf9d0\\\",null,\\\"ee6b0e7f9da55065\\\"]\",\n      \"ref\": \"@PAD\",\n      \"pin\": \"TP_GND\",\n      \"line\": 5021,\n      \"net\": \"GND\",\n      \"side\": \"top\",\n      \"sourceX\": 195,\n      \"sourceY\": -16.5,\n      \"x\": 195,\n      \"y\": -16.5,\n      \"verified\": true\n    }\n  ],\n  \"fixed\": [\n    1,\n    5\n  ],\n  \"rounds\": [\n    [\n      [\n        1,\n        2\n      ],\n      [\n        3,\n        4\n      ]\n    ],\n    [\n      [\n        2,\n        3\n      ],\n      [\n        4,\n        5\n      ]\n    ]\n  ],\n  \"manifest\": [\n    {\n      \"projectHash\": \"2c40a1fb37902a3fd4b3c0ae288c644b7f6c71b1ed35865d06a60489aaa901ca\",\n      \"pcbHash\": \"deec0f75bc1a4d29795b423c7c6b648101340c67bc9f683bb4ebe4d90f00ea67\"\n    },\n    {\n      \"projectHash\": \"4e95635a3303685f84abbc3c4452c5c0c95d62287b2c69eb4d7a802b83165bc9\",\n      \"pcbHash\": \"17a6383f06a2bc5ac7d1aa49ee0ac40ab26ccf7b78ce87868a1308dfd8905388\"\n    }\n  ],\n  \"edit\": null,\n  \"reason\": null,\n  \"total\": 3,\n  \"detected\": 3,\n  \"localized\": 3,\n  \"missed\": [],\n  \"permutations\": \"1\",\n  \"witness\": null,\n  \"loss\": {\n    \"unique\": true,\n    \"cases\": [\n      {\n        \"missing\": null,\n        \"permutations\": \"1\"\n      },\n      {\n        \"missing\": 1,\n        \"permutations\": \"1\"\n      },\n      {\n        \"missing\": 2,\n        \"permutations\": \"1\"\n      },\n      {\n        \"missing\": 3,\n        \"permutations\": \"1\"\n      },\n      {\n        \"missing\": 4,\n        \"permutations\": \"1\"\n      },\n      {\n        \"missing\": 5,\n        \"permutations\": \"1\"\n      }\n    ]\n  }\n}\n",
+    "scan.csv": "﻿方案ID,轮次,针A,通道A,针B,通道B,AB,BA,来源\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,2,CH02,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,3,CH03,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,4,CH04,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,3,CH03,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,4,CH04,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,3,CH03,4,CH04,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,3,CH03,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,4,CH04,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,2,CH02,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,3,CH03,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,4,CH04,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,3,CH03,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,4,CH04,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,3,CH03,4,CH04,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,3,CH03,5,CH05,,,人工填写（未核实）\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,4,CH04,5,CH05,,,人工填写（未核实）\r\n"
+  },
+  "checks": [
+    {
+      "name": "FP_07974965_A",
+      "uuid": "de72590ba5cb5fa0",
+      "version": "4.1.140.8cc86230",
+      "padCount": 5,
+      "inventoryCount": 5,
+      "lineCount": 2,
+      "pairs": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "pads": [
+        {
+          "placement": {
+            "xMil": 6574.80315,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "f726aba1e733e0b1",
+          "padId": "f726aba1e733e0b1d385fff51bdcffe7",
+          "ref": "TP1",
+          "pin": "1",
+          "net": "PAIR_1_2",
+          "x": 166.99992,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 6850.393701000001,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "4bc47b241a4518f0",
+          "padId": "4bc47b241a4518f0d385fff51bdcffe7",
+          "ref": "TP2",
+          "pin": "1",
+          "net": "PAIR_1_2",
+          "x": 174.00016,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 7125.984252,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "18795c9bde591d9f",
+          "padId": "18795c9bde591d9fd385fff51bdcffe7",
+          "ref": "TP3",
+          "pin": "1",
+          "net": "PAIR_3_4",
+          "x": 181.00039999999998,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 7401.574803000001,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "e532f3782256a7b4",
+          "padId": "e532f3782256a7b4d385fff51bdcffe7",
+          "ref": "TP4",
+          "pin": "1",
+          "net": "PAIR_3_4",
+          "x": 188.00064,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 7677.165354,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "c8db26df021d70a8",
+          "padId": "c8db26df021d70a8d385fff51bdcffe7",
+          "ref": "TP5",
+          "pin": "1",
+          "net": "OPEN_5",
+          "x": 195.00088,
+          "y": -16.49984,
+          "side": "top"
+        }
+      ],
+      "lines": [
+        {
+          "net": "PAIR_1_2",
+          "layer": 1,
+          "width": 12,
+          "startX": 6574.80315,
+          "startY": -649.606299,
+          "endX": 6850.393701000001,
+          "endY": -649.606299
+        },
+        {
+          "net": "PAIR_3_4",
+          "layer": 1,
+          "width": 12,
+          "startX": 7125.984252,
+          "startY": -649.606299,
+          "endX": 7401.574803000001,
+          "endY": -649.606299
+        }
+      ],
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798600327944,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      },
+      "ok": true,
+      "native": {
+        "ok": true,
+        "error": 0,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "REF_UNVERIFIABLE": 1
+        },
+        "uuid": "de72590ba5cb5fa0",
+        "records": 57,
+        "problems": [
+          {
+            "line": 17,
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info"
+          }
+        ],
+        "sha256": "deec0f75bc1a4d29795b423c7c6b648101340c67bc9f683bb4ebe4d90f00ea67"
+      },
+      "planId": "07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4",
+      "projectHash": "2c40a1fb37902a3fd4b3c0ae288c644b7f6c71b1ed35865d06a60489aaa901ca",
+      "pcbHash": "deec0f75bc1a4d29795b423c7c6b648101340c67bc9f683bb4ebe4d90f00ea67",
+      "picture": {
+        "file": "FP_07974965_A.png",
+        "sha256": "514fc8c1ab84cf5b9e319a369eb89bc8d46289e54b3425fb9f4f93cfacb02187"
+      }
+    },
+    {
+      "name": "FP_07974965_B",
+      "uuid": "584c3d006f1048f7",
+      "version": "4.1.140.8cc86230",
+      "padCount": 5,
+      "inventoryCount": 5,
+      "lineCount": 2,
+      "pairs": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "pads": [
+        {
+          "placement": {
+            "xMil": 6574.80315,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "18580f74cc618dee",
+          "padId": "18580f74cc618deea351e26ea3c4317c",
+          "ref": "TP1",
+          "pin": "1",
+          "net": "OPEN_1",
+          "x": 166.99992,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 6850.393701000001,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "abd026785bc4bc0b",
+          "padId": "abd026785bc4bc0ba351e26ea3c4317c",
+          "ref": "TP2",
+          "pin": "1",
+          "net": "PAIR_2_3",
+          "x": 174.00016,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 7125.984252,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "8902d64016cc461a",
+          "padId": "8902d64016cc461aa351e26ea3c4317c",
+          "ref": "TP3",
+          "pin": "1",
+          "net": "PAIR_2_3",
+          "x": 181.00039999999998,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 7401.574803000001,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "a568de71e70a0954",
+          "padId": "a568de71e70a0954a351e26ea3c4317c",
+          "ref": "TP4",
+          "pin": "1",
+          "net": "PAIR_4_5",
+          "x": 188.00064,
+          "y": -16.49984,
+          "side": "top"
+        },
+        {
+          "placement": {
+            "xMil": 7677.165354,
+            "yMil": -649.606299,
+            "angle": 0,
+            "layer": 1
+          },
+          "ownerId": "0341cc4d09248bc2",
+          "padId": "0341cc4d09248bc2a351e26ea3c4317c",
+          "ref": "TP5",
+          "pin": "1",
+          "net": "PAIR_4_5",
+          "x": 195.00088,
+          "y": -16.49984,
+          "side": "top"
+        }
+      ],
+      "lines": [
+        {
+          "net": "PAIR_2_3",
+          "layer": 1,
+          "width": 12,
+          "startX": 6850.393701000001,
+          "startY": -649.606299,
+          "endX": 7125.984252,
+          "endY": -649.606299
+        },
+        {
+          "net": "PAIR_4_5",
+          "layer": 1,
+          "width": 12,
+          "startX": 7401.574803000001,
+          "startY": -649.606299,
+          "endX": 7677.165354,
+          "endY": -649.606299
+        }
+      ],
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "checkedAt": 1798600355356,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "violations": []
+      },
+      "ok": true,
+      "native": {
+        "ok": true,
+        "error": 0,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "REF_UNVERIFIABLE": 1
+        },
+        "uuid": "584c3d006f1048f7",
+        "records": 57,
+        "problems": [
+          {
+            "line": 17,
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info"
+          }
+        ],
+        "sha256": "17a6383f06a2bc5ac7d1aa49ee0ac40ab26ccf7b78ce87868a1308dfd8905388"
+      },
+      "planId": "07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4",
+      "projectHash": "4e95635a3303685f84abbc3c4452c5c0c95d62287b2c69eb4d7a802b83165bc9",
+      "pcbHash": "17a6383f06a2bc5ac7d1aa49ee0ac40ab26ccf7b78ce87868a1308dfd8905388",
+      "picture": {
+        "file": "FP_07974965_B.png",
+        "sha256": "23b8caf3a2406d62212c678f9e515e6be233da0c0d1fa07e3e524aa04f144f23"
+      }
+    }
+  ],
+  "first": "﻿方案ID,轮次,针A,通道A,针B,通道B,AB,BA,来源\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,2,CH02,1,1,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,3,CH03,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,3,CH03,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,4,CH04,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,2,CH02,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,3,CH03,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,3,CH03,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,4,CH04,5,CH05,1,1,软件模拟\r\n",
+  "again": "﻿方案ID,轮次,针A,通道A,针B,通道B,AB,BA,来源\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,2,CH02,1,1,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,1,CH01,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,2,CH02,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,3,CH03,4,CH04,1,1,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,3,CH03,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,1,4,CH04,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,2,CH02,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,3,CH03,1,1,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,1,CH01,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,3,CH03,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,2,CH02,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,3,CH03,4,CH04,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,3,CH03,5,CH05,0,0,软件模拟\r\nsha256:07974965914eb1358df12500a7eb7541e94500b6cfbdd3ca36badd9a915240d4,2,4,CH04,5,CH05,1,1,软件模拟\r\n",
+  "license": "CERN Open Hardware Licence Version 2 - Permissive\n\n\nPreamble\n\nCERN has developed this licence to promote collaboration among\nhardware designers and to provide a legal tool which supports the\nfreedom to use, study, modify, share and distribute hardware designs\nand products based on those designs. Version 2 of the CERN Open\nHardware Licence comes in three variants: this licence, CERN-OHL-P\n(permissive); and two reciprocal licences: CERN- OHL-W (weakly\nreciprocal) and CERN-OHL-S (strongly reciprocal).\n\nThe CERN-OHL-P is copyright CERN 2020. Anyone is welcome to use it, in\nunmodified form only.\n\nUse of this Licence does not imply any endorsement by CERN of any\nLicensor or their designs nor does it imply any involvement by CERN in\ntheir development.\n\n\n1 Definitions\n\n  1.1 'Licence' means this CERN-OHL-P.\n\n  1.2 'Source' means information such as design materials or digital\n      code which can be applied to Make or test a Product or to\n      prepare a Product for use, Conveyance or sale, regardless of its\n      medium or how it is expressed. It may include Notices.\n\n  1.3 'Covered Source' means Source that is explicitly made available\n      under this Licence.\n\n  1.4 'Product' means any device, component, work or physical object,\n      whether in finished or intermediate form, arising from the use,\n      application or processing of Covered Source.\n\n  1.5 'Make' means to create or configure something, whether by\n     manufacture, assembly, compiling, loading or applying Covered\n     Source or another Product or otherwise.\n\n  1.6 'Notice' means copyright, acknowledgement and trademark notices,\n      references to the location of any Notices, modification notices\n      (subsection 3.3(b)) and all notices that refer to this Licence\n      and to the disclaimer of warranties that are included in the\n      Covered Source.\n\n  1.7 'Licensee' or 'You' means any person exercising rights under\n      this Licence.\n\n  1.8 'Licensor' means a person who creates Source or modifies Covered\n      Source and subsequently Conveys the resulting Covered Source\n      under the terms and conditions of this Licence. A person may be\n      a Licensee and a Licensor at the same time.\n\n  1.9 'Convey' means to communicate to the public or distribute.\n\n\n2 Applicability\n\n  2.1 This Licence governs the use, copying, modification, Conveying\n      of Covered Source and Products, and the Making of Products. By\n      exercising any right granted under this Licence, You irrevocably\n      accept these terms and conditions.\n\n  2.2 This Licence is granted by the Licensor directly to You, and\n      shall apply worldwide and without limitation in time.\n\n  2.3 You shall not attempt to restrict by contract or otherwise the\n      rights granted under this Licence to other Licensees.\n\n  2.4 This Licence is not intended to restrict fair use, fair dealing,\n      or any other similar right.\n\n\n3 Copying, modifying and Conveying Covered Source\n\n  3.1 You may copy and Convey verbatim copies of Covered Source, in\n      any medium, provided You retain all Notices.\n\n  3.2 You may modify Covered Source, other than Notices.\n\n      You may only delete Notices if they are no longer applicable to\n      the corresponding Covered Source as modified by You and You may\n      add additional Notices applicable to Your modifications.\n\n  3.3 You may Convey modified Covered Source (with the effect that You\n      shall also become a Licensor) provided that You:\n\n       a) retain Notices as required in subsection 3.2; and\n\n       b) add a Notice to the modified Covered Source stating that You\n          have modified it, with the date and brief description of how\n          You have modified it.\n\n  3.4 You may Convey Covered Source or modified Covered Source under\n      licence terms which differ from the terms of this Licence\n      provided that:\n\n       a) You comply at all times with subsection 3.3; and\n\n       b) You provide a copy of this Licence to anyone to whom You\n          Convey Covered Source or modified Covered Source.\n\n\n4 Making and Conveying Products\n\nYou may Make Products, and/or Convey them, provided that You ensure\nthat the recipient of the Product has access to any Notices applicable\nto the Product.\n\n\n5 DISCLAIMER AND LIABILITY\n\n  5.1 DISCLAIMER OF WARRANTY -- The Covered Source and any Products\n      are provided 'as is' and any express or implied warranties,\n      including, but not limited to, implied warranties of\n      merchantability, of satisfactory quality, non-infringement of\n      third party rights, and fitness for a particular purpose or use\n      are disclaimed in respect of any Source or Product to the\n      maximum extent permitted by law. The Licensor makes no\n      representation that any Source or Product does not or will not\n      infringe any patent, copyright, trade secret or other\n      proprietary right. The entire risk as to the use, quality, and\n      performance of any Source or Product shall be with You and not\n      the Licensor. This disclaimer of warranty is an essential part\n      of this Licence and a condition for the grant of any rights\n      granted under this Licence.\n\n  5.2 EXCLUSION AND LIMITATION OF LIABILITY -- The Licensor shall, to\n      the maximum extent permitted by law, have no liability for\n      direct, indirect, special, incidental, consequential, exemplary,\n      punitive or other damages of any character including, without\n      limitation, procurement of substitute goods or services, loss of\n      use, data or profits, or business interruption, however caused\n      and on any theory of contract, warranty, tort (including\n      negligence), product liability or otherwise, arising in any way\n      in relation to the Covered Source, modified Covered Source\n      and/or the Making or Conveyance of a Product, even if advised of\n      the possibility of such damages, and You shall hold the\n      Licensor(s) free and harmless from any liability, costs,\n      damages, fees and expenses, including claims by third parties,\n      in relation to such use.\n\n\n6 Patents\n\n  6.1 Subject to the terms and conditions of this Licence, each\n      Licensor hereby grants to You a perpetual, worldwide,\n      non-exclusive, no-charge, royalty-free, irrevocable (except as\n      stated in this section 6, or where terminated by the Licensor\n      for cause) patent license to Make, have Made, use, offer to\n      sell, sell, import, and otherwise transfer the Covered Source\n      and Products, where such licence applies only to those patent\n      claims licensable by such Licensor that are necessarily\n      infringed by exercising rights under the Covered Source as\n      Conveyed by that Licensor.\n\n  6.2 If You institute patent litigation against any entity (including\n      a cross-claim or counterclaim in a lawsuit) alleging that the\n      Covered Source or a Product constitutes direct or contributory\n      patent infringement, or You seek any declaration that a patent\n      licensed to You under this Licence is invalid or unenforceable\n      then any rights granted to You under this Licence shall\n      terminate as of the date such process is initiated.\n\n\n7 General\n\n  7.1 If any provisions of this Licence are or subsequently become\n      invalid or unenforceable for any reason, the remaining\n      provisions shall remain effective.\n\n  7.2 You shall not use any of the name (including acronyms and\n      abbreviations), image, or logo by which the Licensor or CERN is\n      known, except where needed to comply with section 3, or where\n      the use is otherwise allowed by law. Any such permitted use\n      shall be factual and shall not be made so as to suggest any kind\n      of endorsement or implication of involvement by the Licensor or\n      its personnel.\n\n  7.3 CERN may publish updated versions and variants of this Licence\n      which it considers to be in the spirit of this version, but may\n      differ in detail to address new problems or concerns. New\n      versions will be published with a unique version number and a\n      variant identifier specifying the variant. If the Licensor has\n      specified that a given variant applies to the Covered Source\n      without specifying a version, You may treat that Covered Source\n      as being released under any version of the CERN-OHL with that\n      variant. If no variant is specified, the Covered Source shall be\n      treated as being released under CERN-OHL-S. The Licensor may\n      also specify that the Covered Source is subject to a specific\n      version of the CERN-OHL or any later version in which case You\n      may apply this or any later version of CERN-OHL with the same\n      variant identifier published by CERN.\n\n  7.4 This Licence shall not be enforceable except by a Licensor\n      acting as such, and third party beneficiary rights are\n      specifically excluded.\n"
+}

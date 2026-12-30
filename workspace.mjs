@@ -7,6 +7,21 @@ const byNumber=(a,b)=>natural(a.ref,b.ref)||natural(a.pin,b.pin)||a.line-b.line
 export const otherSide=face=>face==='top'?'bottom':'top'
 const label=pad=>(pad.ref+'.'+pad.pin).toLowerCase()
 
+// Use the complete set of locations. The first two wiring examples can
+// both describe the same missing pin even when others remain possible.
+export function lossLabel(possibleMissing){
+  if(!possibleMissing.length)return '没有相容的接法'
+  const pins=possibleMissing.filter(id=>id!==null)
+  if(!pins.length)return '未见失联'
+  const open=pins.length>2?pins.join('、')+' 号针中有一针失联':pins.join(' 号或 ')+' 号针失联'
+  return possibleMissing.includes(null)?'可能没有失联，也可能是 '+open:open
+}
+
+export function channelChanges(points,mapping){
+  return mapping.map((m,j)=>m===j+1?'':'针 '+(j+1)+' → 通道 '+points[m-1].channel)
+    .filter(Boolean).join('，')||'针序与标称相同。'
+}
+
 export function contactSet(source,pads){
   if(!pads.length)throw Error('选区为空。请重新选择器件或测试焊盘。')
   const count=face=>pads.filter(x=>eligible(x,face)).length
@@ -49,11 +64,13 @@ export function findContacts(p){
   const matches=[],issues=[]
   let reverse=0
   if(batch){
-    const index=new Map()
+    const index=new Map(),refs=new Map()
     for(const pad of pads){
       const k=label(pad)
       if(!index.has(k))index.set(k,[])
       index.get(k).push(pad)
+      const ref=pad.ref.toLowerCase(),sample=refs.get(ref)
+      if(!sample||here(pad)&&(!here(sample)||byNumber(pad,sample)<0))refs.set(ref,pad)
     }
     const seen=new Set()
     for(const name of tokens){
@@ -63,7 +80,11 @@ export function findContacts(p){
       const chosen=candidates.filter(here)
       const n=candidates.filter(across).length
       reverse+=n
-      if(!chosen.length)issues.push(name+(n?' 在另一面':' 未找到'))
+      if(!chosen.length){
+        const example=!candidates.length&&refs.get(name)
+        if(example&&here(example))issues.push(example.ref+' 缺脚号，请核对后填写，如 '+example.ref+'.'+example.pin)
+        else issues.push(name+(n||example&&across(example)?' 在另一面':' 未找到'))
+      }
       if(chosen.length>1)issues.push(name+' 有多个位置，请按来源行选取')
       matches.push(...chosen)
     }

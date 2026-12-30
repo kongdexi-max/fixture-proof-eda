@@ -366,6 +366,45 @@ function readPads(fp, pcb, expected) {
   return pads
 }
 
+// Only explain a rejection. An endpoint can miss the centre while the trace
+// still overlaps the disk. Neither case authorises a different card format.
+function explainEndpoints(t, hits, planned) {
+  const a = {x:t.startX, y:t.startY}, b = {x:t.endX, y:t.endY}
+  if ([a.x,a.y,b.x,b.y].some(v=> !Number.isFinite(v) || Math.abs(v)>mil(10000)))
+    return '端点坐标无效或超出自检板范围'
+  const coords = `端点 (${a.x}, ${a.y}) → (${b.x}, ${b.y}) mil`
+  if (a.x===b.x && a.y===b.y) return '铜线起点与终点重合，'+coords
+  const {a:p,b:q} = planned
+  const reversed = hits[0]?.id===q.id || hits[1]?.id===p.id ||
+    (!hits[0] && !hits[1] && distance(a,q)+distance(b,p) < distance(a,p)+distance(b,q))
+  const targets = reversed ? [q,p] : [p,q]
+  const notes = []
+  let gap = false
+  for (const [i,end] of [a,b].entries()) {
+    const target = targets[i], hit = hits[i]
+    if (hit?.id===target.id) continue
+    const name = i===0 ? '起点' : '终点'
+    if (hit) {
+      notes.push(`${name}接错焊盘，读到 TP${hit.id}，应为 TP${target.id}`)
+      continue
+    }
+    const offset = distance(end,target)
+    const separation = pointLine(target,{a,b}) - (DIAMETER+WIDTH)/2
+    let reason
+    if (separation>=1e-6) {
+      gap = true
+      reason = `按标称尺寸，铜线与焊盘间隔 ${round(separation)} mil`
+    } else if(separation>0) {
+      reason = '名义间隔不足 0.000001 mil，需核对边缘'
+    } else if (offset<DIAMETER/2) reason = '线头仍在焊盘内'
+    else if (offset<=(DIAMETER+WIDTH)/2) reason = '线头在焊盘边缘附近'
+    else reason = '线段经过焊盘附近'
+    const delta=offset<1e-6?'不足 0.000001':' '+round(offset)
+    notes.push(`${name}偏离 TP${target.id} 中心${delta} mil，${reason}`)
+  }
+  return (gap ? '断线（几何检查），' : '') + notes.join('。') + '。' + coords + '。请将两端吸附到对应焊盘中心后重新核对。'
+}
+
 function readCopper(pcb, pads, expected) {
   const pending = new Set(expected.map(line => line.net))
   const lines = []
@@ -375,8 +414,10 @@ function readCopper(pcb, pads, expected) {
     requireThat(t.layerId === 1 && t.width === WIDTH && t.locked === false && t.partitionId === ''
       && t.groupId === 0 && t.zIndex === -1 && Object.keys(t).length === 11 && pending.delete(net), where + ' 线宽、顶层或网络错误，或有多余连线或分组锁定')
     const a = find(t.startX, t.startY), b = find(t.endX, t.endY)
-    requireThat(a && b && a !== b && a.net === net && b.net === net,
-      `${where} ${net} 断线或接错焊盘，端点 (${t.startX}, ${t.startY}) → (${t.endX}, ${t.endY}) mil`)
+    if (!a || !b || a === b || a.net !== net || b.net !== net) {
+      const planned = expected.find(line=>line.net===net)
+      throw new Error(`${where} ${net} ` + explainEndpoints(t,[a,b],planned))
+    }
     lines.push({a, b, net})
   }
   requireThat(!pending.size, '漏接 ' + [...pending].join('、'))

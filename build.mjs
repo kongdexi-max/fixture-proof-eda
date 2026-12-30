@@ -33,7 +33,7 @@ await mkdir(new URL('dist/site/',import.meta.url),{recursive:true})
 // The movie is opt-in for the hosted version only. Offline builds never
 // fetch a remote asset. No recording or voice model is bundled with the source.
 const clips=[]
-for(const [id,label] of [['quick','入门 30 秒'],['film','换排 48 秒'],['proof','复核 2 分钟']]){
+for(const [id,label] of [['quick','入门 30 秒'],['film','换排 48 秒'],['proof','完整演示']]){
   const flag='--'+id
   if(!process.argv.includes(flag))continue
   const path=process.argv[process.argv.indexOf(flag)+1]

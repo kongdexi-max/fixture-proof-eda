@@ -139,6 +139,36 @@ test('断线、漏接、线宽或图层被改、额外铜线和不支持的铺�
   reject({...card, pcbText:card.pcbText+extra.replace('"LINE"','"POUR"')}, /不支持/)
 })
 
+test('中心对齐是回读要求，线头仍在焊盘内、靠近边缘或越过焊盘时不报断线', () => {
+  for (const [endY, reason] of [[-605,/焊盘内/],[-600,/边缘/],[-596,/边缘/],[-594,/边缘/],[-680,/经过/]]) {
+    const result = verifyCard(four, pair, edit(card, 'LINE', t => { t.endY=endY }))
+    assert.equal(result.ok, false)
+    const issue = result.issues[0]
+    assert.match(issue,/第 52 行 PAIR_1_3 .*TP3.*中心/)
+    assert.match(issue,new RegExp(Math.abs(endY+625)+' mil'))
+    assert.match(issue,reason)
+    assert.doesNotMatch(issue,/断线|接错焊盘|已导通/)
+  }
+  reject(edit(card,'LINE', t=>{t.endX=312;t.endY=-609}),/TP3.*20 mil.*焊盘内/)
+  reject(edit(card,'LINE', t=>{t.endY=-593}),/断线.*TP3.*间隔 1 mil/)
+  reject(edit(card,'LINE', t=>{t.endY=-624.9999997}),/中心不足 0\.000001 mil/)
+  // Do not turn sub-resolution rounding at the tangent into a proven open.
+  const tiny=verifyCard(four,pair,edit(card,'LINE',t=>{t.endY=-593.9999997}))
+  assert.equal(tiny.ok,false)
+  assert.match(tiny.issues[0],/间隔不足 0\.000001 mil/)
+  assert.doesNotMatch(tiny.issues[0],/断线/)
+})
+
+test('反向连线同样验中心，异常坐标、同点、错脚、同时偏移各自定位', () => {
+  const flipped=t=>{ [t.startY,t.endY]=[t.endY,t.startY] }
+  assert.equal(verifyCard(four,pair,edit(card,'LINE',flipped)).ok,true)
+  reject(edit(card,'LINE', t=>{flipped(t);t.startY=-605}),/起点.*TP3.*20 mil/)
+  reject(edit(card,'LINE', t=>{t.startX=301;t.endY=-623}),/TP1.*1 mil.*TP3.*2 mil/)
+  reject(edit(card,'LINE', t=>{t.endX=900}),/接错焊盘.*TP4.*TP3/)
+  reject(edit(card,'LINE', t=>{t.endY=t.startY}),/重合/)
+  for(const bad of [null,'-625',1e200]) reject(edit(card,'LINE', t=>{t.endY=bad}),/坐标/)
+})
+
 test('工程索引错绑、图层篡改、重复标识、删除标记及损坏输入均拒绝', () => {
   reject({...card, projectText:buildCard(four,pair).projectText}, /绑定/)
   reject({...card, pcbName:'Other.epcb2'}, /文件名/)

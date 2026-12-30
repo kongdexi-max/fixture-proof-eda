@@ -1,5 +1,5 @@
 import {boardGeometry, readBoard} from './eda.mjs'
-import {digest, eligible, faceLabels} from './workflow.mjs'
+import {digest, eligible, faceLabels, planDigest, selectedMirrorX} from './workflow.mjs'
 
 const mm = n => n * 0.0254
 const positive = n => Number.isFinite(n) && n > 0
@@ -102,25 +102,67 @@ export async function datumData(source,plan,pcbText,focus=1) {
   const seen = new Set()
   ensure(Array.isArray(plan.points) && plan.points.length >= 2 && plan.points.length <= 64 &&
     Number.isInteger(focus) && focus > 0 && focus <= plan.points.length, '请指定有效的针号')
+  const mirrorX=plan.face==='bottom'?selectedMirrorX(plan.points):null
   const pins = plan.points.map((point,index) => {
     const pad = byKey.get(point.key)
     ensure(pad && !seen.has(pad.key) && point.id === index+1 && eligible(pad,plan.face) &&
       ['ref','pin','line','net','side'].every(k => point[k] === pad[k]) &&
       point.sourceX === Number(pad.x.toFixed(6)) && point.sourceY === Number(pad.y.toFixed(6)),
       '第 '+(index+1)+' 针与 PCB 原始焊盘不符')
+    const cardX=mirrorX===null?point.sourceX:Number((2*mirrorX-point.sourceX).toFixed(6))
+    ensure(point.x===cardX && point.y===point.sourceY,'第 '+point.id+' 针的自检板坐标与接触面不符')
     seen.add(pad.key)
     const {size,hole,line} = pads.get(point.key)
-    return {id:point.id,name:pad.ref+'.'+pad.pin,channel:point.channel,
+    return {id:point.id,name:pad.ref+'.'+pad.pin,channel:point.channel,cardX,cardY:point.y,
       side:pad.side === 'both' ? '双面' : faceLabels[pad.side],x:pad.x,y:pad.y,
       line:pad.line,padLine:line,size,hole}
   })
-  return {name:board.name,version:board.version,hash:source.binding.pcbHash,face:faceLabels[plan.face],
+  ensure(await planDigest(plan)===plan.id,'定位图与方案编号不符，请重新设计后导出')
+  return {name:board.name,version:board.version,hash:source.binding.pcbHash,face:faceLabels[plan.face],mirrorX,
     focus,pins,holes,plated,unknown,frame:frame(records)}
 }
 
-// This function is serialized into the standalone file. It has no imports
-// or captured state. All project-supplied strings enter the DOM as text.
-function render() {
+// Centres are immutable. Move only the leaders and their labels, keeping
+// clear of up to two selected pads, two reference holes and the origin.
+// Reserve the rightmost 100 units of the 720 × 250 view for the axes.
+export function labelSites(marks,other=[]) {
+  const sites=[]
+  const near=(p,q,w,h)=>Math.abs(p.x-q.x)<w && Math.abs(p.y-q.y)<h
+  const passes=(a,b,q,r)=>{
+    const dx=b.x-a.x, dy=b.y-a.y
+    const t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/(dx*dx+dy*dy)))
+    return (q.x-a.x-t*dx)**2+(q.y-a.y-t*dy)**2<r*r
+  }
+  for(const m of marks){
+    let best, cost=Infinity
+    function trySite(x,y){
+      if(x<30||x>590||y<14||y>236)return
+      const s={x,y}
+      if(marks.some(t=>near(t,s,33,18))||sites.some(t=>near(t,s,58,27)))return
+      let score=Math.hypot(x-m.x,y-m.y)+((y-m.y)*m.dy<0?10:0)
+      if(other.some(t=>near(s,t,29,15)))score+=100
+      if(other.some(t=>passes(m,s,t,5)))score+=60
+      if(marks.some(t=>t!==m && passes(m,s,t,1.7)))score+=50
+      for(const [i,t] of sites.entries()){
+        const p=marks[i]
+        if(passes(p,t,s,23)||passes(m,s,t,23))score+=100
+        const cross=(u,v,w)=>(v.x-u.x)*(w.y-u.y)-(v.y-u.y)*(w.x-u.x)
+        if(cross(p,t,m)*cross(p,t,s)<0 && cross(m,s,p)*cross(m,s,t)<0)score+=90
+      }
+      if(score<cost){best=s;cost=score}
+    }
+    for(const v of [1,-1,0,2,-2,3,-3])for(const u of [0,-1,1,-2,2])
+      trySite(m.x+u*49,m.y+v*32*m.dy)
+    // An independent grid also covers a pathological cluster at a corner.
+    if(!best)for(let y=18;y<=234;y+=30)for(let x=33;x<=590;x+=62)trySite(x,y)
+    sites.push(best)
+  }
+  return sites
+}
+
+// Both functions are serialized into the standalone file. They have no
+// imports or captured state. Project-supplied strings enter the DOM as text.
+function render(place) {
   const get = id => document.getElementById(id)
   const data = JSON.parse(get('data').textContent)
   const {pins,holes,frame,face,plated,unknown} = data
@@ -163,6 +205,12 @@ function render() {
   text('hash','PCB SHA-256  '+data.hash)
   text('face',face+'接触')
   text('count',pins.length+' 针')
+  const mirror=data.mirrorX!==null
+  get('mirror').hidden=get('cardHead').hidden=!mirror
+  if(mirror){
+    const axis=Number(data.mirrorX.toFixed(7))
+    text('mirror','背面自检板沿所选针位的中线 X = '+axis+' mm 左右翻转，Y 不变。对照原板时请读原板列。')
+  }
   text('outline',frame ? '板框 '+num(frame.w)+' × '+num(frame.h)+' · 第 '+frame.line+' 行' :
     '板框未识别 · 仅显示已读点位')
   const status = holes.length ? holes.length+' 个非镀圆孔候选，用途待核实' :
@@ -233,53 +281,71 @@ function render() {
     const y = t => 125-(t.y-(low+high)/2)*scale
     if (frame) svg(root,'rect',{x:x(frame),y:y(frame),width:frame.w*scale,height:frame.h*scale,
       rx:frame.r*scale,fill:'#edf3ed',stroke:'#7b978d','stroke-width':1.4})
-    if (x(origin)>15 && x(origin)<605 && y(origin)>16 && y(origin)<235) {
-      cross(root,x(origin),y(origin),5)
-      svg(root,'text',{x:x(origin)+7,y:y(origin)-7},'O')
-    }
+    const showOrigin=x(origin)>15 && x(origin)<605 && y(origin)>16 && y(origin)<235
     for (const t of holes) {
       svg(root,'circle',{cx:x(t),cy:y(t),r:t.d*scale/2,fill:'#fffefa',stroke:'#78877f','stroke-width':1})
     }
     for (const t of pins) {
       svg(root,'circle',{cx:x(t),cy:y(t),r:3.5,fill:'#78968b'})
     }
-    const mark = (pt,label,color,dy) => {
-      const px = x(pt), py = y(pt)
-      svg(root,'circle',{cx:px,cy:py,r:4.5,fill:color,stroke:'#fffefa','stroke-width':1})
-      svg(root,'path',{d:'M'+px+' '+py+'v'+dy,stroke:color})
-      svg(root,'text',{x:px,y:py+dy+(dy<0?-4:14),'text-anchor':'middle',fill:color,
-        stroke:'#fffefa','stroke-width':4,'paint-order':'stroke','font-weight':700},label)
-    }
     if (h && k) svg(root,'line',{x1:x(h),y1:y(h),x2:x(k),y2:y(k),stroke:'#456d87','stroke-dasharray':'5 3'})
-    if (h) mark(h,'A','#456d87',-24)
-    if (k) mark(k,'B','#456d87',24)
     svg(root,'line',{x1:x(p),y1:y(p),x2:x(q),y2:y(q),stroke:'#af4e1b','stroke-width':1.6})
-    const delta = y(p) <= y(q) ? -22 : 22
+    const marks=[]
+    const mark=(t,label,color,dy)=>marks.push({x:x(t),y:y(t),label,color,dy})
+    const delta = y(p)<=y(q)?-1:1
     mark(p,p.id+' 号','#a34014',delta)
     mark(q,q.id+' 号','#a34014',-delta)
+    if(h)mark(h,'A','#365e82',-1)
+    if(k)mark(k,'B','#365e82',1)
+    if(showOrigin)mark(origin,'O','#173b38',-1)
+    const other=pts.filter(t=>t!==p&&t!==q&&t!==h&&t!==k).map(t=>({x:x(t),y:y(t)}))
+    const sites=place(marks,other)
+    for(const [i,m] of marks.entries()){
+      svg(root,'line',{x1:m.x,y1:m.y,x2:sites[i].x,y2:sites[i].y,stroke:m.color,'stroke-width':1.2})
+    }
+    for(const [i,m] of marks.entries()){
+      const close=marks.some(t=>t!==m&&Math.hypot(t.x-m.x,t.y-m.y)<10)
+      if(m.label==='O')cross(root,m.x,m.y,5)
+      else svg(root,'circle',{cx:m.x,cy:m.y,r:close?1.5:4.5,fill:m.color,stroke:'#fffefa','stroke-width':close ? 0.4 : 1})
+      svg(root,'text',{x:sites[i].x,y:sites[i].y+5,'text-anchor':'middle',fill:m.color,
+        stroke:'#fffefa','stroke-width':5,'paint-order':'stroke','font-weight':700},m.label)
+    }
     svg(root,'path',{d:'M650 66V20l-5 8m5-8l5 8M650 66h44l-8-5m8 5l-8 5',
       stroke:'#173b38',fill:'none','stroke-width':2})
     svg(root,'text',{x:661,y:25},'+Y')
     svg(root,'text',{x:674,y:85},'+X')
-    svg(root,'text',{x:635,y:176,fill:'#a34014'},'所选针位')
-    svg(root,'text',{x:635,y:199,fill:'#52665f'},'其余针位')
-    if (holes.length) svg(root,'text',{x:635,y:222,fill:'#456d87'},'参考孔')
+    const legend=(y,color,label,fill=color)=>{
+      svg(root,'circle',{cx:633,cy:y-5,r:4,stroke:color,fill})
+      svg(root,'text',{x:645,y,fill:color},label)
+    }
+    legend(176,'#a34014','所选针位')
+    legend(199,'#52665f','其余针位','#78968b')
+    if(holes.length)legend(222,'#456d87','参考孔',h?'#456d87':'#fffefa')
   }
   function update() {
     const p = pins[first.value-1], q = pins[second.value-1]
-    const h = holes[a.value], k = holes[b.value]
+    const h = holes[a.value]
     b.disabled = !h
-    for (const c of b.options) c.disabled = !!c.value && a.value === c.value
+    for (const c of b.options) {
+      const candidate=holes[c.value]
+      c.disabled=!!(h && candidate && num(h.x)===num(candidate.x) && num(h.y)===num(candidate.y))
+    }
+    if(!h||b.selectedOptions[0]?.disabled)b.value=''
+    const k=holes[b.value]
     get('reference').hidden = !h
     text('pair',p.id+' 号 → '+q.id+' 号')
     text('distance',relative(p,q))
-    text('axis',k ? 'A → B' : '工程 +X')
+    text('axis',k ? 'A → B 供辨向，坐标轴沿用工程方向' : '工程 +X')
     get('coordsTable').classList.toggle('one',!h)
     get('coordsTable').classList.toggle('two',!k)
     detail(1,p)
     detail(2,q)
     get('coords').replaceChildren()
-    for (const t of [p,q]) row('coords',[t.id+' 号',xy(t,origin),h ? xy(t,h) : '—',k ? xy(t,k) : '—'])
+    for (const t of [p,q]) {
+      const cells=[t.id+' 号',xy(t,origin),h ? xy(t,h) : '—',k ? xy(t,k) : '—']
+      if(mirror)cells.push(xy({x:t.cardX,y:t.cardY},origin))
+      row('coords',cells)
+    }
     get('holes').replaceChildren()
     for (const [label,t] of [['A',h],['B',k]]) {
       if (t) row('holes',[label,t.name,'Ø'+num(t.d),xy(t,origin),t.placement ? t.placement+' / '+t.line : t.line])
@@ -306,8 +372,8 @@ function render() {
 }
 const css = `
 *{box-sizing:border-box}
-body{margin:0;background:#ecebe5;color:#193c37;font:14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
-main,form{max-width:920px;margin:20px auto;padding:28px 36px;background:#fffefa}
+body{margin:0;background:#ecebe5;color:#193c37;font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,form{max-width:960px;margin:20px auto;padding:28px 36px;background:#fffefa}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px 18px;align-items:center}
 select,button{font:inherit;color:inherit;border:1px solid #9eaea4;background:white;padding:7px 10px;border-radius:5px}
 select{display:block;width:100%;min-width:0;margin-top:4px}
@@ -319,31 +385,33 @@ h2{font-size:18px}
 h3{font-size:16px}
 header,.summary,.title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 header{border-bottom:2px solid #1b564c;padding-bottom:10px}
-header span{font-size:13px}
+header span{font-size:1rem}
 section{margin-top:16px}
-.muted,footer{color:#52665f;font-size:13px}
+.muted,footer{color:#52665f;font-size:1rem}
 strong{font-weight:700;color:#a34014}
-#plot{width:100%;max-height:310px;display:block;border-bottom:1px solid #dde1da;font-size:14px}
+#plot{width:100%;max-height:328px;display:block;border-bottom:1px solid #dde1da;font-size:16px}
 .summary{padding:8px 0;border-bottom:1px solid #dde1da}
 .pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 article{display:flex;gap:16px;align-items:center;min-width:0}
 article svg{flex:0 0 24%;max-width:112px}
 article div{min-width:0}
-article p{font-size:13px}
+article p{font-size:1rem}
 table{border-collapse:collapse;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere}
 td,th{padding:5px 7px;border-bottom:1px solid #d9dfd6}
-th{background:#edf2ec;font-weight:500;font-size:13px}
+th{background:#edf2ec;font-weight:600}
+#mirror{margin-top:7px;color:#84380f}
+#coordsTable td:nth-child(5){font-weight:600}
 #coordsTable.one tr>:nth-child(3),#coordsTable.two tr>:nth-child(4){display:none}
 tr{break-inside:avoid}
-#all{font-size:12px}
+#all{font-size:1rem}
 footer{border-top:1px solid #dde1da;margin-top:16px;padding-top:8px}
-#hash{font:11px/1.5 Consolas,monospace}
+#hash{font:16px/1.5 Consolas,monospace}
 @media(max-width:660px){
  main,form{padding:16px;margin:0 auto}
  form,.pads{grid-template-columns:1fr;gap:14px}
  form{border-bottom:1px solid #bccbc1}
- table{font-size:12px}
- td,th{padding:4px 3px;font-size:12px}
+ table{font-size:1rem}
+ td,th{padding:5px}
  .scroll{overflow-x:auto}
  #all{min-width:680px}
 }
@@ -357,7 +425,8 @@ footer{border-top:1px solid #dde1da;margin-top:16px;padding-top:8px}
  #plot{height:65mm}
  section{margin-top:3mm}
  header,.summary,td,th{padding:1mm}
- article p,.muted,th,footer{font-size:9pt}
+ article p,.muted,th,footer,header span{font-size:9.5pt}
+ #hash{font-size:9pt}
  article svg{max-width:22mm}
  #appendix{break-before:page}
  #all{font-size:9pt}
@@ -421,10 +490,11 @@ export async function datumHTML(source,plan,pcbText,focus=1) {
   <section class="pads">${panel(1)}${panel(2)}</section>
   <section>
     <h2>焊盘中心坐标</h2>
-    <table id="coordsTable">
-      <thead><tr><th>针号</th><th>相对 O (X，Y)</th><th>相对 A (ΔX，ΔY)</th><th>相对 B (ΔX，ΔY)</th></tr></thead>
+    <div class="scroll"><table id="coordsTable">
+      <thead><tr><th>针号</th><th>原板 (X，Y)</th><th>相对 A (ΔX，ΔY)</th><th>相对 B (ΔX，ΔY)</th><th id="cardHead" hidden>自检板 (X，Y)</th></tr></thead>
       <tbody id="coords"></tbody>
-    </table>
+    </table></div>
+    <p id="mirror" hidden></p>
   </section>
   <section>
     <h2>定位孔需实物确认</h2>
@@ -450,7 +520,7 @@ export async function datumHTML(source,plan,pcbText,focus=1) {
   </section>
 </main>
 <script type="application/json" id="data">${json}</script>
-<script>(${render.toString()})();</script>
+<script>(${render.toString()})(${labelSites.toString()});</script>
 </body>
 </html>`
 }

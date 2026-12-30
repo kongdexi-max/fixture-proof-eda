@@ -516,6 +516,62 @@ test('双击启动限于一个可见本地工程，未打开或多个工程时�
 })
 
 
+test('只在要求回传画布时缩放到已选对象，确认目标脚位落在原标签的可视边界内',async()=>{
+  const s=mock(),zoom=[]
+  s.eda.dmt_EditorControl.zoomToSelectedPrimitives=(...args)=>{
+    assert.deepEqual(s.selected,['c1'])
+    zoom.push(args);return {left:60,right:140,top:-160,bottom:-240}
+  }
+  await locatePad({...options(),select:true},s.run)
+  assert.equal(zoom.length,0)
+  const hit=await locatePad({...options(),select:true,preview:true},s.run)
+  assert.equal(hit.framed,true)
+  assert.deepEqual(hit.viewport,{left:60,right:140,top:-160,bottom:-240})
+  assert.deepEqual(zoom,[['tab1'],['tab1']])
+})
+test('回图前重新对照视野，边界变化、图像不一致或复核失败都不把标记交给网页',async()=>{
+  for(const event of ['bounds','declined','pixels']){
+    const s=mock()
+    const bounds={left:60,right:140,top:-160,bottom:-240}
+    let n=0
+    s.eda.dmt_EditorControl.zoomToSelectedPrimitives=()=>{
+      if(++n===1)return bounds
+      if(event==='pixels'){
+        s.eda.dmt_EditorControl.getCurrentRenderedAreaImage=()=>new Blob(['different'],{type:'image/png'})
+        return {...bounds}
+      }
+      return event==='declined'?false:{...bounds,right:141}
+    }
+    await assert.rejects(locatePad({...options(),select:true,preview:true},s.run),/视野|画布/)
+    assert.equal(n,2)
+  }
+})
+test('不支持适应选区时显示普通画布。错位、空范围、切换画布或选区时不发图',async()=>{
+  for(const event of ['missing','refused','tab','selection','elsewhere','incomplete','degenerate']){
+    const s=mock()
+    let frames=0
+    s.onPreview=()=>frames++
+    if(event!=='missing')s.eda.dmt_EditorControl.zoomToSelectedPrimitives=()=>{
+      if(event==='tab')s.document.tabId='different'
+      if(event==='selection')s.selected=['other']
+      if(event==='elsewhere')return {left:0,right:90,top:0,bottom:-220}
+      if(event==='incomplete')return {left:0,right:101}
+      if(event==='degenerate')return {left:100,right:100,top:0,bottom:-220}
+      return event!=='refused'
+    }
+    const run=locatePad({...options(),select:true,preview:true},s.run)
+    if(['missing','refused'].includes(event)){
+      const result=await run
+      assert.equal(result.framed,false)
+      assert.equal(result.viewport,null)
+      assert.ok(result.image.startsWith('iVBOR'))
+    }else{
+      await assert.rejects(run)
+      assert.equal(frames,0)
+    }
+  }
+})
+
 test('先丢掉可能含旧高亮的首帧，后续画面连续两次逐字节一致才显示',async()=>{
   const s=mock()
   const read=s.eda.dmt_EditorControl.getCurrentRenderedAreaImage
@@ -530,6 +586,18 @@ test('先丢掉可能含旧高亮的首帧，后续画面连续两次逐字节�
   assert.equal(n,4)
 })
 
+test('适应选区时不把第二、三帧停留的同一条临时十字线误当成最终画面',async()=>{
+  const s=mock(),read=s.eda.dmt_EditorControl.getCurrentRenderedAreaImage
+  s.eda.dmt_EditorControl.zoomToSelectedPrimitives=()=>({left:60,right:140,top:-160,bottom:-240})
+  let n=0
+  s.eda.dmt_EditorControl.getCurrentRenderedAreaImage=async()=>{
+    const blob=await read()
+    return new Blob([blob,++n===1?'A':n<4?'B':'C'],{type:'image/png'})
+  }
+  const hit=await locatePad({...options(),select:true,preview:true},s.run)
+  assert.equal(Buffer.from(hit.image,'base64').at(-1),'C'.charCodeAt(0))
+  assert.ok(n>=6&&n<=7)
+})
 test('画布持续变化时有界退出，连拍期间换过选区或标签页也不发图',async()=>{
   for(const event of ['moving','tab','selection']){
     const s=mock(), read=s.eda.dmt_EditorControl.getCurrentRenderedAreaImage
