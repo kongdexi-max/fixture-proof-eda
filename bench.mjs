@@ -4,6 +4,8 @@ import {envelope,frameLens} from './lens.mjs'
 import {hitPads} from './reference.mjs'
 import {drawReference} from './reference-layer.mjs'
 import {headerRows,couplingAt,withCouplers} from './row-motion.mjs'
+import {meterFrame,meterPose} from './inspection.mjs'
+import {testInstrument} from './tester.mjs'
 
 const mil = .0254
 const clamp = THREE.MathUtils.clamp
@@ -92,7 +94,7 @@ function texture(width, height, paint, alpha = false) {
 
 // Printed directly in board space, including the 90° TP designators.
 // The imported-board mode is only a coordinate field, with no fabricated outline.
-function surface({w,h,name,points,labels,outline,holes}, source) {
+function surface({w,h,name,points,labels,outline,holes,checking}, source) {
   const density = Math.min(86, 2304 / Math.max(w,h))
   const W = Math.max(1, Math.round(w*density)), H = Math.max(1, Math.round(h*density))
   return texture(W, H, ctx => {
@@ -124,9 +126,9 @@ function surface({w,h,name,points,labels,outline,holes}, source) {
       }
     } else {
       const mask = ctx.createLinearGradient(-w*.38,-h*.6,w*.35,h*.6)
-      mask.addColorStop(0,'#328570')
-      mask.addColorStop(.55,'#166454')
-      mask.addColorStop(1,'#0c4a40')
+      mask.addColorStop(0,checking?'#46535c':'#328570')
+      mask.addColorStop(.55,checking?'#242f36':'#166454')
+      mask.addColorStop(1,checking?'#141b1f':'#0c4a40')
       ctx.fillStyle = mask
       ctx.fillRect(-w/2,-h/2,w,h)
       // A small, deterministic woven grain, independent of zoom and frame rate.
@@ -475,7 +477,7 @@ function overview(model,view) {
     height:view==='source'?h:(sin*w+cos*h)*Math.cos(tilt)+depth*Math.sin(tilt)}
 }
 
-export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}={}) {
+export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject,onPlug=()=>{}}={}) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power'})
   if (!context) throw new Error('三维视图需要 WebGL 2，请使用平面视图。')
@@ -488,6 +490,8 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   let hull,lens
   const product = new THREE.Group(), traces = new THREE.Group()
   const targets = new Map(), ray = new THREE.Raycaster()
+  const connector=Symbol('test lead')
+  let tester=null,reading=null,changing=null
   scene.add(product,traces,new THREE.HemisphereLight(0xfffcf4,0xc2cbc7,1.64))
   for (const [x,y,z,value] of [[-7,-4,11,1.55],[3,9,5,1.28],[4,-2,1,.52]]) {
     const light = new THREE.DirectionalLight(0xfffdf8,value)
@@ -564,6 +568,20 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     return blend
   }
   const request = () => {if (!dead && !raf) raf=requestAnimationFrame(draw)}
+  function stopExchange(){
+    if(!changing)return
+    changing=null
+    tester.show(reading)
+    request()
+  }
+  function exchangeLeads(done){
+    if(!tester||!motion||!width||!height||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return done()
+    if(changing)return
+    if(flight||!pose.fit||Math.abs(pose.yaw-homePose.yaw)>.44||Math.abs(pose.tilt-homePose.tilt)>.25)home()
+    hoverAt(null)
+    changing={done,start:performance.now()+(flight?520:0)}
+    request()
+  }
   function draw(now) {
     raf=0
     if (!pose || !width || !height || dead) return
@@ -575,10 +593,28 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       if (t<1) request()
       else flight=null
     }
+    if(changing){
+      const t=clamp((now-changing.start)/1120,0,1)
+      if(t>=1){
+        const {done}=changing
+        changing=null
+        done()
+      }else{
+        if(t>0)tester.show(reading,t)
+        request()
+      }
+    }
     const {x,y,z,tilt,yaw} = pose
     const active=transit?.old.visible?transit.hull:hull
     const {distance}=active
     const fit=frameLens(active,pose,width,height)
+    if(tester&&active===hull){
+      // The original envelope reserves room for the pin callouts on every
+      // side. On the combined rig the far margins contain only the casing
+      // and the loose cord. Use that space without shifting world anchors.
+      const fill=1.07
+      fit.scale/=fill;fit.dx*=fill;fit.dy*=fill
+    }
     const mix=swap?slideRows(now):0
     if(mix>0){
       const lifted=frameLens(swap.hull,pose,width,height)
@@ -624,6 +660,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
 
   function highlight() {
     const row=swap?swap.coupled:swapped
+    tester?.highlight(hover===connector&&!changing)
     if(model?.selectNet)model.selectNet(model.points[selected[0]-1]?.net)
     for (const [id,{ring,outline,band}] of targets) {
       const hot = id===hover, bad=fault.includes(id), active=selected.includes(id)
@@ -642,7 +679,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     if (id===hover) return
     hover=id
     canvas.style.cursor = id?'pointer':'grab'
-    canvas.title=typeof id==='string'?model.layer.pads.get(id)?.label||'':Array.isArray(id)?'多个焊盘重叠，请点按确认':''
+    canvas.title=id===connector?'对调两根测试线':typeof id==='string'?model.layer.pads.get(id)?.label||'':Array.isArray(id)?'多个焊盘重叠，请点按确认':''
     highlight()
     onHover(id)
   }
@@ -673,10 +710,12 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     const target=closeup(id)
     if(target)moveCamera(target)
   }
-  function update({points,pairs=[],selected:next=[],fault:wrong=[],view:mode='card',animate=true,name='Check_A',jumpers=false,sheet=null,trace=null,rowSwap=null}) {
+  function update({points,pairs=[],selected:next=[],fault:wrong=[],view:mode='card',animate=true,name='Check_A',jumpers=false,sheet=null,trace=null,rowSwap=null,meter=null}) {
     clearSwap()
+    stopExchange()
     swapped=rowSwap
-    const geometry = JSON.stringify([name,sheet?.hash,sheet?.face,points.map(({id,x,y,key})=>[id,x,y,key])])
+    const showMeter=mode==='fixture'&&!!meter
+    const geometry = JSON.stringify([name,showMeter,sheet?.hash,sheet?.face,points.map(({id,x,y,key})=>[id,x,y,key])])
     const sameLayer=view===mode && mode==='source' && sheet?.layer && model?.layer===sheet.layer
     if(sameLayer)model.only=sheet.only
     const changed = key!==geometry
@@ -708,19 +747,27 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       view=mode
       routes=null
       model=view==='source'?sourceLayout(points,sheet):layout(points,name)
+      model.checking=!!meter?.scan
       board(product,model,view==='source')
       if(model.layer)model.selectNet=drawReference(product,model.layer)
       pads(product,model.points,targets,view==='source')
       if (view==='fixture') fixture(product,model,targets)
+      tester=showMeter?testInstrument(product,model,{add,satin,polished,plate,texture,turn,shadow,flat}):null
       hull=envelope(model,view,jumpers)
       homePose=overview(model,view)
+      if(tester){hull=meterFrame(hull);homePose=meterPose()}
       if(match){
         flight=null
         const to=closeup(trace)
         transit={...match,to,dest:{...match.via,x:to.x,y:to.y},start:performance.now()}
+      }else if(!pose&&tester&&animate){
+        pose={...homePose,yaw:.39,tilt:.84}
+        moveCamera(homePose)
       }else if(trace||!sameLayer)moveCamera(trace?closeup(trace):homePose,!changed && animate)
       hoverAt(null)
     }
+    reading=meter
+    if(tester)tester.show(reading)
     const routing = JSON.stringify([pairs,jumpers])
     if (routes!==routing) {
       dispose(traces)
@@ -731,7 +778,7 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
   }
 
   function pick(e) {
-    if (!model||swap||transit?.old.visible) return null
+    if (!model||swap||changing||transit?.old.visible) return null
     const r=canvas.getBoundingClientRect()
     const x=e.clientX-r.left, y=e.clientY-r.top
     const ndc = new THREE.Vector2(2*x/r.width-1,1-2*y/r.height)
@@ -748,8 +795,11 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
       // Do not let a second screen-space search undo a selection boundary.
       return null
     }
-    const hit = ray.intersectObject(product).find(({object})=>object.visible && object.userData.id)
+    const hits=ray.intersectObject(product)
+    if(tester&&!reading.scan&&hits.find(({object})=>object.visible&&!object.material.transparent)?.object.userData.connector)return connector
+    const hit = hits.find(({object})=>object.visible && object.userData.id)
     if (hit) return hit.object.userData.id
+    if(tester&&!reading.scan&&e.pointerType==='touch'&&tester.nearPlug(camera,ndc,r.width,r.height))return connector
     // Subpixel pads at low zoom have a small nearest-centre fallback. Rays
     // hitting real geometry always win. No second projection or reordered IDs.
     let closest = model.layer?4:e.pointerType==='touch'?18:10, id = null
@@ -835,7 +885,8 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     const id=click?pick(e):null
     canvas.style.cursor='grab'
     hoverAt(null)
-    if (id) onPick(id)
+    if(id===connector)onPlug()
+    else if(id)onPick(id)
   }
   for (const name of ['pointerup','pointercancel','lostpointercapture']) listen(name,finish)
   listen('pointerleave',()=>hoverAt(null))
@@ -855,5 +906,5 @@ export function createBench(container, {onPick=()=>{},onHover=()=>{},onProject}=
     renderer.dispose()
     canvas.remove()
   }
-  return {update,home,focus,swapRows,clearSwap,get swapping(){return !!swap},destroy}
+  return {update,home,focus,swapRows,clearSwap,get swapping(){return !!swap},exchangeLeads,stopExchange,destroy}
 }

@@ -77,7 +77,7 @@ h3{font-size:20px;line-height:1.45}
 .pin.picked,.pin:hover,.pin.hot{background:var(--green)}
 .pin.wrong{background:var(--red)}
 #flat{display:grid;place-items:center}#flat svg{width:100%;height:100%;position:absolute;inset:0}
-#flat [data-pin]{cursor:pointer}
+#flat :is([data-pin],[data-act]){cursor:pointer}
 #under{gap:15px;justify-content:center;min-height:40px;text-align:center;padding:0 6px;line-height:1.55;font-size:16px}
 #under .readout{color:#41433d;display:flex;gap:15px;flex-wrap:wrap;align-items:baseline;justify-content:center}
 #under b{color:var(--ink)}
@@ -469,3 +469,68 @@ body.four #under{flex-wrap:wrap;gap:8px 21px}
   body.four #under .viewnote{font-size:16px}
 }
 @media(max-width:410px){body.four .readings dd{gap:10px}}
+
+/* The four-pin lesson starts with the specimen and meter, before the pin table. */
+.inspection .theatre{grid-template-columns:clamp(342px,30.3vw,494px) minmax(0,1fr);gap:clamp(12px,1.3vw,30px)}
+.inspection #panel h1{font-size:clamp(51px,5vw,84px);font-weight:750;letter-spacing:-.036em;line-height:1.14}
+.inspection #panel .lead{font-size:clamp(18px,1.44vw,23px);max-width:20em;line-height:1.6;margin-top:22px}
+.inspection #panel>*{animation:none}
+.inspection .truth{display:flex;gap:32px;align-items:center;margin:clamp(22px,3.2vh,36px) 0;line-height:1.45}
+.inspection .truth>div{display:grid;gap:3px}
+.inspection .truth>div+div{padding-left:32px;border-left:1px solid var(--line)}
+.inspection .truth dt{font-size:17px;color:var(--dim)}
+.inspection .truth dd{font-size:clamp(24px,2.15vw,36px);line-height:1.25;font-weight:700}
+.inspection .actions{gap:clamp(16px,1.65vw,28px)}
+.inspection .action{min-width:202px;font-size:19px;min-height:56px}
+.inspection .actions .plain{font-size:17px}
+.inspection .instrument-bar{padding:0 9px 0 16px}
+.inspection #under{gap:24px;flex-wrap:wrap}
+.inspection #under .plain{border-bottom:1px solid var(--line);min-height:31px;color:var(--dim)}
+.inspection.retesting .action{cursor:progress;background:#823516}
+.inspection.retesting [aria-disabled=true]{cursor:progress}
+.inspection #under button.plain:hover{color:var(--red);border-color:currentColor}
+#testResult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:741px){
+  .inspection #panel h1{white-space:nowrap}
+  .inspection #panel .lead{font-size:clamp(17px,1.44vw,23px)}
+  .four:not(.inspection) h1.sm{font-size:clamp(35px,3.42vw,58px)}
+}
+@media(max-width:1200px) and (min-width:741px){
+  .inspection .theatre{grid-template-columns:clamp(295px,33vw,355px) minmax(0,1fr);gap:5px}
+  .inspection .action{min-width:0;gap:10px;font-size:17px;padding:0 14px}
+  .inspection .actions .plain{font-size:16px}
+  .inspection #panel h1{font-size:clamp(40px,4.95vw,59px)}
+  .inspection #panel .lead{margin-top:16px}
+  .inspection .truth{gap:21px}
+  .inspection .truth>div+div{padding-left:21px}
+}
+@media(max-width:740px){
+  .inspection .theatre{gap:0}
+  .inspection #panel h1{font-size:clamp(28px,7.8vw,45px);margin-top:18px}
+  .inspection #panel .lead{font-size:17px;line-height:1.55;margin-top:10px;max-width:none}
+  .inspection #panel h1{letter-spacing:-.04em}
+  .inspection .instrument{padding:11px 0 14px;grid-template-rows:auto clamp(195px,60vw,338px) auto}
+  .inspection .instrument-bar{padding:0}
+  .inspection #under{gap:14px}
+  .inspection .truth{justify-content:center;gap:26px;margin:5px 0 16px}
+  .inspection .truth>div{display:flex;align-items:center;gap:9px}
+  .inspection .truth>div+div{padding-left:26px}
+  .inspection .truth dd{font-size:22px}
+  .inspection .truth dt{font-size:16px}
+  .inspection .actions{justify-content:center;margin-bottom:20px;gap:19px}
+  .inspection .action{min-width:0;min-height:50px;font-size:18px}
+}
+@media(max-width:430px){
+  .inspection .truth{gap:12px;justify-content:space-around}
+  .inspection .truth>div+div{border:none;padding:0}
+  .inspection .actions{justify-content:space-around;gap:4px}
+  .inspection .action{padding:0 14px;gap:7px}
+  .inspection .actions .plain{font-size:16px}
+  .inspection .truth>div{gap:6px}
+  .inspection .truth dd{font-size:20px}
+}
+@media(max-width:366px){
+  .inspection .truth>div{display:grid;gap:3px}
+  .inspection #panel h1{font-size:26px}
+  .inspection .action{font-size:17px;padding:0 11px}
+}

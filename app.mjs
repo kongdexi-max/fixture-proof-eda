@@ -1,5 +1,6 @@
 import {zipSync,strToU8} from 'fflate'
 import {createBench} from './bench.mjs'
+import {measureFour,normalBoard,swapped,flatInstrument} from './inspection.mjs'
 import {showComparison,handleProof} from './compare.mjs'
 import {openFive,fiveFiles} from './kb84.mjs'
 import {openSource,exampleFile,eligible,pickRows,pinCSV,design,exportPlan,
@@ -157,7 +158,7 @@ function stageView(model,caption) {
   frame=model
   const active=flat?'flat':view
   const choices=mode==='forty'?[['fixture','针床'],['card','自检板'],['source','原板'],['flat','俯视']]:
-    model.sourceOnly?[['source','触点'],['flat','俯视']]:[['fixture','针床'],['card',model.jumpers?'被测板':'板面'],['flat','俯视']]
+    model.sourceOnly?[['source','触点'],['flat','俯视']]:[['fixture',model.meter?'测试台':'针床'],['card',model.jumpers?'被测板':'板面'],['flat','俯视']]
   $('#views').innerHTML=choices.map(([v,n])=>btn('view:'+v,n,'',chosen(active===v))).join('')
   $('#under').innerHTML=caption
   $('#canvas').hidden=flat
@@ -169,7 +170,7 @@ function stageView(model,caption) {
     try{
       bench=createBench($('#canvas'),{onPick:id=>{try{typeof id==='number'?pick(id):inspectContact(id)}catch(e){fail(e)}},onHover:id=>{
         for(const m of marks)m.classList.toggle('hot',Number(m.dataset.pin)===id)
-      },onProject:layoutPins})
+      },onProject:layoutPins,onPlug:retest})
       const canvas=$('#canvas canvas')
       canvas.addEventListener('webglcontextlost',event=>{
         event.preventDefault()
@@ -199,12 +200,14 @@ function flatView(m){
   const pts=m.points,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y)
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
   const zoom=focus&&pts.length>9?pts[focus-1]:null
-  const W=830,H=460,r=pts.length<=8?23:pts.length<=40?13:10
+  const W=m.meter?378:830,H=m.meter?325:460,r=m.meter?36:pts.length<=8?23:pts.length<=40?13:10
   const k=zoom?Math.min(66,Math.max(30,Math.min(2300/(x1-x0||1),1600/(y1-y0||1)))):Math.min((W-130)/(x1-x0||1),(H-155)/(y1-y0||1))
   const pos=pts.map(p=>[W/2+(p.x-(zoom?.x??(x0+x1)/2))*k,H/2-(p.y-(zoom?.y??(y0+y1)/2))*k])
   const cut=m.jumpers?' stroke-dasharray="17 4"':''
   const label=m.sourceOnly?'原板触点俯视图':m.jumpers?'被测板接线俯视图':'自检板接线俯视图'
-  let art='<svg role="group" aria-label="'+label+'" viewBox="0 0 '+W+' '+H+'"><rect x="12" y="15" width="806" height="430" rx="18" fill="'+(m.sourceOnly?'#ece9df':'#155645')+'"/>'
+  const boardColor=m.meter?.scan?'#29333b':m.sourceOnly?'#ece9df':'#155645'
+  let art='<svg role="group" aria-label="'+label+'" viewBox="0 0 830 460"><rect x="12" y="15" width="'+(W-24)+'" height="'+(H-30)+'" rx="18" fill="'+boardColor+'"/>'
+  if(m.meter)art+=flatInstrument(m.meter)
   for(const [i,[a,b]] of (m.pairs||[]).entries()){
     const [x1,y1]=pos[a-1],[x2,y2]=pos[b-1]
     art+='<path fill="none" stroke="'+(m.jumpers?(i?'#efe9da':'#ff6945'):'#edbd72')+'" stroke-width="'+(pts.length<=8?9:5)+'" d="M'+x1+' '+y1+'L'+x2+' '+y2+'"'+cut+'/>'
@@ -216,24 +219,72 @@ function flatView(m){
   $('#flat').innerHTML=art+'</svg>'
 }
 
-const swapped=[1,2,4,3],wrongBoard=[[1,4],[2,3]],normalBoard=[[1,3],[2,4]]
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-let goodDUT=false
+let goodDUT=false,quickCheck=false
+
+function retest(fromTest=false){
+  if(mode!=='four'||![0,3].includes(step)||document.body.classList.contains('retesting'))return
+  const keyboard=document.activeElement?.matches(':focus-visible')
+  if(!flat&&view!=='fixture'){view='fixture';focus=null;render()}
+  const done=()=>{
+    quickCheck=step===0&&!fromTest
+    step=step===0?3:0
+    focus=null
+    render()
+    $('#testResult').textContent='已对调测试线。'+(goodDUT?'好板':'坏板')+'复测结果为'+$('#verdict').textContent+'。'
+    if(keyboard)$('#panel .action')?.focus({preventScroll:true})
+  }
+  if(flat||reduced.matches||!bench)return done()
+  document.body.classList.add('retesting')
+  const status=$('#verdict')
+  $('#testResult').textContent='正在对调测试线。'
+  status.textContent='复测中'
+  status.className=''
+  const detail=$('#under [data-act="why"]')
+  if(detail)detail.textContent='正在对调插头'
+  for(const key of document.querySelectorAll('#under button,#strip [data-act^="step:"],#panel button'))key.setAttribute('aria-disabled','true')
+  $('#panel .action').textContent='正在换线…'
+  if(fromTest){
+    $('#panel h1').innerHTML='放回原板，<br>只换<strong>测试线。</strong>'
+    $('#panel .lead').textContent='把 3、4 号线接回对应的插孔，再测一次。'
+  }
+  bench.exchangeLeads(done)
+}
+
+function opening(passes){
+  const fixed=step===3
+  const headline=fixed?
+    (goodDUT?'板子没换，<br><strong>好板</strong>通过了。':'板子没换，<br><strong>坏板</strong>没通过。'):
+    (goodDUT?'明明是<strong>好板</strong>，<br>却没通过。':'明明是<strong>坏板</strong>，<br>却合格了。')
+  const story=fixed?
+    (quickCheck?'只接对两根测试线，结果就变了。<br>一开始怎么知道是哪两根线错了？':
+      '3、4 号线接对，机器就判对了。<br>接下来，试着生成一块自检板。'):
+    (goodDUT?'测试线接反，好板也可能被送去返修。<br>先查测试机的线，避免这次误判。':
+      '电路板和测试机接反了同一对线。<br>先验夹具帮你在测板前找出错线。')
+  const verdict=passes?'合格':'不合格'
+  const label=goodDUT?'接对了':'接错了'
+  const values='<dl class="truth"><div><dt>电路板接线</dt><dd class="'+(goodDUT?'ok':'bad')+'">'+label+'</dd></div>'+
+    '<div><dt>测试机显示</dt><dd id="verdict" class="'+(passes?'ok':'bad')+'">'+verdict+'</dd></div></dl>'
+  const buttons=fixed?
+    cmds(quickCheck?cta('step:1','试试自检板'):cta('start4','生成自检板'),btn('rewire','再接反一次','plain')):
+    cmds(cta('rewire','把测试线接对'),btn('step:1','怎么找出错线？','plain'))
+  return '<h1>'+headline+'</h1><p class="lead">'+story+'</p>'+values+buttons
+}
+
 function four(){
   const state=cache.get('four'),{board}=state.source
   const points=board.pads.map((p,i)=>({...p,id:i+1}))
-  const dut=goodDUT?normalBoard:wrongBoard
+  const trial=measureFour(goodDUT,step===3)
+  const {dut,passes}=trial
   const specimen=goodDUT?'好板':'坏板'
-  const reading=remapPairs(dut,step===3?[1,2,3,4]:swapped)
-  const passes=same(reading,normalBoard)
+  const inspect=step===0||step===3
+  document.body.classList.toggle('inspection',inspect)
   let pairs=[],jumpers=false,fault=[],selected=[],headline='',caption=''
-  if(step===0){
+  let meter=trial
+  if(inspect){
     pairs=dut;jumpers=true
-    headline=title('测电路板前，先查测试机的线',goodDUT?'好板怎么<br>也<strong>被拦了？</strong>':'坏板怎么<br>也<strong>合格</strong>了？',
-      '测试机接错线，好坏就可能判反。用嘉立创 EDA 工程生成一块自检板，先查这几根线。')+
-      readouts([specimen+'的实际接线',links(dut),goodDUT?'ok':'bad'],['机器判为'+(passes?'合格':'不合格'),links(reading),passes?'ok':'bad'])+
-      cmds(cta('step:1','换上自检板'),btn('why',goodDUT?'为什么误判？':'为什么漏检？','plain'))
-    caption=tip(goodDUT?'两根线接对了，机器却说接反。':'两根线交叉但不相通。')
+    headline=opening(passes)
+    caption=btn('why','3、4 号'+(step===3?'已接对':'插反了')+' ↗','plain','aria-label="查看板上接线和机器读数的对照"')
   }else if(step===1){
     const complete=picking.length===2
     selected=picking.slice()
@@ -242,10 +293,11 @@ function four(){
     const diff=complete&&!same(measured,pairs)
     const attempt=complete?diagnoseCards(points,[pairs],[{fullScan:true,pairs:measured}],{fixed:[1,2]}):null
     const ask=attempt?.next?.pair
-    headline=title('已取下'+specimen+' · 1、2 针已单独核准',diff?'抓到了。<br>编号<strong>变了。</strong>':complete?'还是分不清。':'换块空板，<br>接哪两针？',
-      diff?'自检板上的接线是已知的。机器却报了另一对，问题就在夹具这边。':
+    meter={wiring:swapped,scan:measured}
+    headline=title('已取下'+specimen+' · 1、2 号针已核对',diff?'连的是 '+along(pairs)+'，<br>却读到 <strong>'+along(measured)+'。</strong>':complete?'还是分不清。':'换上自检板，<br>单独查测试机。',
+      diff?pairs[0][0]+' 号已经核对过。用它去试 '+pairs[0][1]+' 号，机器却认成了 '+measured[0][1]+' 号。错的是测试线。':
       complete?(pairs[0][0]===3?'3 和 4 对调以后，还是 3 和 4。只测这一对，分不清哪根线插错了。':'这次只查到了已经确认的上排。需要一根已知的针去查下排。'):
-      '点两根探针，把它们接起来。上排 1、2 已经核对过，试试只接下面的 3 和 4。',true)+
+      '换一块接法已知的板，重演刚才的接线错误。点两根针连起来，看机器认不认得出。',true)+
       readouts(['自检板接线',complete?links(pairs):picking.length?('已选 '+picking[0]+'，再选一针'):'请点两针'],
         ['测试机读到',complete?links(measured):'等待选针',diff?'bad':''])+
       cmds(diff?cta('step:2','看哪两根接反了'):cta('bridge:'+(ask||[1,3]).join(','),'试接 '+(ask||[1,3]).join(' 和 ')),btn('clearPair','重选','plain'))
@@ -256,28 +308,20 @@ function four(){
     const scan=remapPairs(pairs,swapped)
     const result=diagnoseCards(points,[pairs],[{fullScan:true,pairs:scan}],{fixed:[1,2]})
     fault=result.candidates[0]||[]
-    headline=title('假设接触可靠 · 最多一对接反','下排两根线，<br><strong>插反了。</strong>',
-      goodDUT?'夹具把探针接到仪表。好板上的线接对了，夹具却把 3、4 号互换了。':
-      '夹具把探针接到仪表。它和坏板错在同一对，两次接反恰好抵消。',true)+
-      readouts(['探针 '+fault[0]+' 实际接到','仪表 '+swapped[fault[0]-1]+' 号','bad'],['探针 '+fault[1]+' 实际接到','仪表 '+swapped[fault[1]-1]+' 号','bad'])+
-      cmds(cta('step:3','只换回夹具的线'),btn('step:1','再试一次','plain'))
-    caption=tip('保留那块'+specimen+'，下一步只动测试机的接线。')
-  }else{
-    pairs=dut;jumpers=true
-    headline=title('同一块'+specimen+' · 更正夹具后复测',passes?'这次，<br>好板<strong>通过了。</strong>':'这次，<br>坏板被<strong>拦下。</strong>',
-      passes?'板子一处没改。机器读到的两路和要求一致，好板不用返修了。':
-      '板子一处没改。现在测到的两路和要求不符，机器终于能把它挑出来了。')+
-      readouts(['好板应该是',links(normalBoard)],['复测读到',links(reading),passes?'ok':'bad'])+
-      cmds(cta('start4','生成自检板'),btn('follow','再藏一个故障 ↗','plain'))
-    caption=tip('被测板没变，机器读到的通路变了。')
+    meter={wiring:swapped,scan}
+    headline=title('已核对 1、2 号针 · 假设接触可靠','找到了。<br><strong>'+fault.join('、')+' 号线接反了。</strong>',
+      '连的是 '+along(pairs)+'，机器读到 '+along(scan)+'。假设最多有一对接反，只有这一种接法能解释读数。',true)+
+      readouts(['探针 '+fault[0]+' 接到','测试机 '+swapped[fault[0]-1]+' 号','bad'],['探针 '+fault[1]+' 接到','测试机 '+swapped[fault[1]-1]+' 号','bad'])+
+      cmds(cta('step:3','换回测试线再测'),btn('step:1','再试一对','plain'))
+    caption=tip('下一步放回原来的'+specimen+'，只改测试机接线。')
   }
   panel.innerHTML=headline
-  if(focus&&step!==1)caption=tip('物理针 '+focus+'　→　仪表 '+(step===3?focus:swapped[focus-1])+' 号')
-  if(step===0)caption='<div class="toggles specimen" role="group" aria-label="只换被测板，测试机接线不变">'+
+  if(focus&&step!==1)caption=btn('resetView','第 '+focus+' 针接到测试机 '+trial.wiring[focus-1]+' 号 · 返回','plain')
+  if(inspect)caption='<div class="toggles specimen" role="group" aria-label="只换被测板，测试机接线不变">'+
     btn('dut:bad','测坏板','',chosen(!goodDUT))+btn('dut:good','测好板','',chosen(goodDUT))+'</div>'+caption
-  stageView({points,pairs,jumpers,fault,selected:focus?[focus]:selected,name:jumpers?'DUT':'Check_A'},caption)
-  trail([goodDUT?'好板误判':'错板过关','接两根针','找出错线','同板复测'])
-  $('#scope').textContent='四针模拟 · 只看断电后的通断，读数由接线关系计算。'
+  stageView({points,pairs,jumpers,fault,selected:focus?[focus]:selected,name:jumpers?'DUT':'Check_A',meter},caption)
+  trail([goodDUT?'好板被拦':'坏板过关','换自检板','找出错线','同板复测'])
+  $('#scope').textContent='用嘉立创 EDA 工程生成自检板，先查测试机，再测电路板。当前为软件模拟。'
   more.replaceChildren()
 }
 
@@ -419,7 +463,7 @@ function forty(exchange=false){
   const meter='<div class="meter" aria-live="polite">'+meterFor(exchange?!target:target)+'</div>'
   let h,s
   if(step<2){
-    h=reverse?'40 根都接反，<br><strong>竟然通过了。</strong>':'两根接反能查出，<br><strong>整排呢？</strong>'
+    h=reverse?'40 根全接错，<br><strong>竟然通过了。</strong>':'两根接反能查出，<br><strong>整排呢？</strong>'
     s=reverse?(step===1?'第二轮换了接法，6、7 号和 34、35 号仍然都通。两轮读数和接对时完全一样。':'5、6 号和 35、36 号交换了位置。两对本来就都通，整张通断表看不出差别。'):'40 根测试线里，任意两根接反，至少有一轮能发现。要是把两排插头一起换个位置呢？'
   }else if(step===2){
     h='少接一条线，<br><strong>反而查清了。</strong>'
@@ -431,7 +475,7 @@ function forty(exchange=false){
   if(loss&&step===2){h='针没碰到，<br>答案<strong>又多了。</strong>';s='同一根针在每轮都断开，可能会抹掉区分线序的证据。切换到三块板，再查一次。'}
   const primary=step<2?(reverse?cta('step:2','试试少接 5–6'):cta('reverse','把两排对调')):step===2?cta('step:3','再加一块板'):cta('start40','打开这套方案')
   const stats=small?readouts(['做了几轮',plan.rounds.length+' 轮'],[loss?'相容的接法与失联位置':'符合读数的针序',count+' 种',count==='1'?'ok':'bad']):
-    readouts(['检出的单对互换',plan.audit.detected+' / '+plan.audit.total,'ok'],['两轮读数',matched?'和正常相同':'出现差异',matched&&reverse?'bad':'ok'])
+    readouts(['仅两根接反',plan.audit.detected+' / '+plan.audit.total+' 种能查出','ok'],['两轮读数',matched?'和正常相同':'出现差异',matched&&reverse?'bad':'ok'])
   panel.innerHTML=title('40 针挑战 · 通断推演',h,s,true)+stats+cmds(primary,btn('options40',small?'改失联位置':'看读数','plain'))
   const fault=loss?[loss]:[]
   const source=view==='source'&&!flat
@@ -1187,6 +1231,7 @@ function inspectContact(key){
   work();bench?.focus(focus)
 }
 function pick(id,move=true){
+  if(mode==='four'&&document.body.classList.contains('retesting'))return
   if(!frame||!Number.isInteger(id)||id<1||id>frame.points.length)return
   if(mode==='follow'&&lesson.history.at(-1).report.next?.pair){
     picking=picking.includes(id)?picking.filter(n=>n!==id):picking.length===2?[id]:[...picking,id]
@@ -1329,6 +1374,8 @@ function operateFive(op){
 }
 
 function render(){
+  bench?.stopExchange()
+  $('#testResult').textContent=''
   document.body.className=mode
   $('#viewport').hidden=false
   for(const n of document.querySelectorAll('nav a')){
@@ -1352,7 +1399,7 @@ function route(){
   checkEpoch++;drawVersion++
   mode=['#project','#follow','#forty','#compare','#kb84'].includes(location.hash)?location.hash.slice(1):'four'
   if(modal.open)modal.close()
-  step=0;picking=[];focus=null;trace40=null;loss=0;reverse=false;goodDUT=false
+  step=0;picking=[];focus=null;trace40=null;loss=0;reverse=false;goodDUT=false;quickCheck=false
   if(mode==='follow')restartLesson()
   if(mode==='kb84')prepareFive()
   if(mode==='project'&&project?.origin==='lesson'){
@@ -1459,6 +1506,7 @@ async function action(value){
   const [what,arg]=value.split(':'),n=Number(arg),p=project
   if(what==='close'){modal.close();return}
   if(!ready)throw Error('正在生成初始示例，请稍候。')
+  if(document.body.classList.contains('retesting')&&['why','dut','step','rewire'].includes(what))return
   if(what==='follow'){location.hash='follow';return}
   if(what==='kb84'){modal.close();location.hash='kb84';return}
   if(what==='five'&&mode==='kb84'&&five?.case)return operateFive(arg)
@@ -1506,18 +1554,23 @@ async function action(value){
     return useSample(what==='start4'?'four':'forty',what==='start4'?'auto':mode==='forty'?(step<2?'reference':step===2?'economy':'resilient'):'resilient')
   }
   if(what==='sample4'||what==='sample40')return downloadSample(what==='sample4'?'four':'forty')
-  if(what==='dut'&&mode==='four'&&step===0){
+  if(what==='dut'&&mode==='four'&&(step===0||step===3)){
     const keyboard=document.activeElement?.matches(':focus-visible')
     goodDUT=arg==='good'
     four()
     if(keyboard)$('[data-act="'+value+'"]').focus({preventScroll:true})
     return
   }
-  if(what==='why'&&goodDUT)return show('<h2>板是好的，读数却反了</h2><p>这块好板上，1 通 3、2 通 4。测试机把 3 号和 4 号的线接反了，于是读到 1 通 4、2 通 3。</p>'+
-    '<p>换上一块接法已知的自检板，看看测试机能不能报对编号。</p>'+cmds(cta('step:1','动手试一对')))
-  if(what==='why')return show('<h2>两次接反，正好抵消</h2><p>我们想检查一块板的两条线。好板应该是 1 通 3、2 通 4。这块坏板却是 1 通 4、2 通 3。</p>'+
-    '<p>如果仪表也把 3 号叫成 4 号、4 号叫成 3 号，它看到的就会是好板的答案。</p>'+
-    '<p>取下被测板，换一块接法已知的板，先单独查夹具。</p>'+cmds(cta('step:1','动手试一对')))
+  if(what==='rewire')return retest()
+  if(what==='why'){
+    const fixed=step===3,{dut,wiring,reading,passes}=measureFour(goodDUT,fixed)
+    return show('<h2>'+(fixed?'换回测试线，板子没动':goodDUT?'好板被误判':'两次接反，刚好抵消')+'</h2>'+
+      readouts(['好板应该是',links(normalBoard)],['这块板上实际是',links(dut),goodDUT?'ok':'bad'],['测试机读到',links(reading),passes?'ok':'bad'])+
+      '<p>看 1 号这一路。它本该连到 3 号，板上实际连到 '+dut[0][1]+' 号。'+dut[0][1]+' 号测试线插在 '+wiring[dut[0][1]-1]+' 号孔，机器就读成了 <b>'+along([reading[0]])+'</b>。</p>'+
+      '<p>'+(fixed?'插头和插孔的编号对上了，读数也和板上的接线一致。':'3、4 号插头互相插错了孔，机器把'+(goodDUT?'好板判成了坏板。':'坏板判成了好板。'))+'</p>'+
+      '<p>图中只展开了 3、4 号测试线，1、2 号已核对。颜色用来区分导线，交叉处有绝缘层。判断对错要看两端连到了哪里。</p>'+
+      cmds(cta('step:1',fixed?'重演自检过程':'换上自检板')))
+  }
   if(what==='about')return show('<h2>先检查用来测板的夹具</h2><p>根据工程焊盘和实物针表，设计只有几条已知连线的独立自检板。移走被测板，断电，换上自检板，按表测通断。如果读数仍有多种解释，工具会试着挑出有用的下一对。</p>'+
     '<h3>哪些条件要先确认</h3><p>自检板自身已复核，每针独立对应一个通道，换板期间接线固定，每一轮都完整双向扫描。允许至多一针持续失联。异常接触、额外短路、间歇性故障和错误的核准标记都可能误导判断。不能直接据此放行。</p>'+
     '<p>内置案例为软件模拟。外形、夹具装配、定位、间距规则和制造还要在实际工程中复核。请勿在带电板或原板上照图跨接。</p>'+
@@ -1545,7 +1598,14 @@ async function action(value){
     const previously=step
     step=n;focus=null
     if(mode==='four'){
+      quickCheck=false
+      if(!flat)view='fixture'
       if(n<=1)picking=[]
+      if(n===3&&previously!==3){
+        step=0
+        render()
+        return retest(previously===2)
+      }
     }else if(mode==='forty'){
       if(view==='source')view='fixture'
       if(n<2)loss=0
@@ -1797,18 +1857,21 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{$('#notice').hidden=true;change(e.target).catch(fail)})
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act],[data-pin]')
-  if(!b||b.disabled)return
+  if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return
   $('#notice').hidden=true
   if(b.dataset.pin){try{pick(Number(b.dataset.pin))}catch(x){fail(x)}}
   else action(b.dataset.act).catch(fail)
 })
 document.addEventListener('keydown',e=>{
+  if(e.target.closest('#flat [data-act="rewire"]')&&['Enter',' '].includes(e.key)){
+    e.preventDefault();if(!e.repeat)retest();return
+  }
   const pin=e.target.closest('#flat [data-pin]')
   if(pin&&['Enter',' '].includes(e.key)){e.preventDefault();pick(Number(pin.dataset.pin))}
 })
 modal.addEventListener('close',()=>{if(!modal.open){pending=null;orderEpoch++;order=null}})
 window.addEventListener('hashchange',route)
-reduced.addEventListener('change',()=>{if(reduced.matches)bench?.clearSwap()})
+reduced.addEventListener('change',()=>{if(reduced.matches){bench?.clearSwap();if(document.body.classList.contains('retesting'))render()}})
 
 const film=$('#film')
 if(film){

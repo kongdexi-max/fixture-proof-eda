@@ -1,8 +1,14 @@
 # 先验夹具 · 嘉立创 EDA 自检板设计与漏检验证工具
 
-**板子接错了，测试机却说合格。** 如果测试线恰好也接反，两处错误就会抵消。测试工程师验收新夹具或刚换过线时，可以取下产品，用一组接法已知的独立自检板，先查测试机自己的线。
+[![明明是坏板，却合格了。点击进入交互演示，换回两根测试线，再测同一块板。](first-test.png)](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#four)
 
-[项目演示视频与复现步骤](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/review.html) · [30 秒操作](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-a8ffbd5a34219392.mp4) · [试四针](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#four) · [试 KB84 五针](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#kb84) · [工程图册](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/gallery.html)
+[动手换一次线](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#four) · [看 30 秒短片](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda-e76c79b4524613d8.mp4) · [项目演示视频与复现步骤](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/review.html) · [试 KB84 五针](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/eda.html#kb84) · [工程图册](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/gallery.html)
+
+**电路板和测试机碰巧接反了同一对线。两个错，刚好抵消。** 换过测试线后，怎么知道测试机还认得准每根针？先验夹具从嘉立创 EDA 工程里取出测试点，设计接法已知的自检板，帮你在测产品之前查出错线。
+
+在四针演示里点橙色或黑色插头，看看同一块板的结果怎么变。再点「换自检板」，试着只连 3 和 4，接着改连 1 和 3。前一次分不出对错，后一次机器却读成了 1 和 4。
+
+这是软件通断模拟。已单独核对 1、2 号针，假设接触可靠、最多一对线接反。三维仪表只展开两根可对调的测试线，不代表实物测量。[复现本例的测试代码](inspection.test.mjs) · [12 月 30 日交件时的工作台](https://hd.cjh7891.xyz/fixture/WK3lFwbpDk_l2GjgLtw8dF1v/submitted-20261230.html#four) · [对应代码](https://github.com/kongdexi-max/fixture-proof-eda/tree/review-20261230)
 
 #嘉立创EDA AI生态热身赛
 
